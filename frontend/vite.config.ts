@@ -11,7 +11,7 @@ export default defineConfig({
   server: {
     // Leitet API-Aufrufe im Entwicklungsmodus an das lokale Django-Backend weiter.
     proxy: {
-      '/api': 'http://localhost:8000',
+      '/api': process.env.BACKEND_URL ?? 'http://localhost:8000',
     },
   },
   test: {
