@@ -17,6 +17,8 @@ quellen:
     url: https://laravel.com/docs/controllers
   - titel: Laravel – Responses
     url: https://laravel.com/docs/responses
+  - titel: Laravel – Middleware
+    url: https://laravel.com/docs/middleware
   - titel: Laravel – Konfiguration
     url: https://laravel.com/docs/configuration
   - titel: Laravel – Deployment
@@ -65,9 +67,12 @@ abschnitte:
       laravel new example-app
       ```
 
-      Danach startest du alles mit einem Befehl im Projektordner:
+      Vorab brauchst du PHP, Composer, die Laravel CLI und Node mit NPM. Im Projektordner
+      baust du einmal die Assets und startest dann alles:
 
       ```
+      cd example-app
+      npm install && npm run build
       composer run dev
       ```
 
@@ -88,7 +93,7 @@ abschnitte:
       * `vendor/` enthält die Pakete von Composer.
 
       Dazu kommt die Datei `.env` im Hauptordner. Sie enthält Werte, die je nach Umgebung
-      anders sind, zum Beispiel Zugangsdaten. Die Laravel-Doku sagt: Die `.env` gehört nicht in
+      anders sind, zum Beispiel Zugangsdaten. Die Laravel-Doku sagt: Die `.env` gehört (unverschlüsselt) nicht in
       die Versionskontrolle.
 
       **Bild:** `public/index.php` ist die Haustür. Alles, was ins Haus will, geht dort durch.
@@ -310,7 +315,7 @@ abschnitte:
           - "Spieler {id}"
         richtig: 0
       - typ: fehler_finden
-        anweisung: Tippe die Zeile an, die ein Risiko ist, wenn sie vergessen wird.
+        anweisung: Tippe die Testroute an, die interne Daten ausgibt und deshalb gelöscht werden muss.
         erklaerung: "Die Testroute `/debug-info` gibt interne Daten ohne Schutz aus. Vergessene Testrouten sind für jeden offen und müssen gelöscht werden."
         code:
           - "Route::get('/spieler/{id}', [SpielerController::class, 'zeigen']);"
@@ -441,7 +446,7 @@ abschnitte:
       ```
 
       Laut Laravel-Doku legt der Befehl `routes/api.php` an und installiert Laravel Sanctum für
-      die Anmeldung. Routen in dieser Datei bekommen automatisch das Präfix `/api`. Eine Route
+      die Anmeldung per Token. Routen in dieser Datei bekommen standardmäßig das Präfix `/api`. Eine Route
       `/kennzahlen` in `routes/api.php` ist also unter `/api/kennzahlen` erreichbar.
 
       ```php
@@ -523,12 +528,12 @@ abschnitte:
 test:
   zeitlimit_minuten: 30
   fragen:
-    - frage: "Welche Laravel-Version ist laut Laravel-Doku im Dezember 2026 die aktuelle Hauptversion?"
-      erklaerung: "Die Release-Notes nennen Laravel 13 als aktuelle Hauptversion."
+    - frage: "Welche dieser Laravel-Versionen läuft laut Release-Notes mit PHP 8.3 bis 8.6?"
+      erklaerung: "Laravel 13 unterstützt PHP 8.3 bis 8.6. Prüfe die Version vor jedem Projekt auf laravel.com/docs."
       antworten:
         - { text: "Laravel 13", richtig: true }
-        - { text: "Laravel 9", richtig: false }
         - { text: "Laravel 5", richtig: false }
+        - { text: "Laravel 6", richtig: false }
     - frage: "Mit welchem Befehl legst du ein neues Laravel-Projekt an?"
       erklaerung: "Die Installationsseite nennt `laravel new` mit dem Projektnamen."
       antworten:
