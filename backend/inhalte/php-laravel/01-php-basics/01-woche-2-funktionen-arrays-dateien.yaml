@@ -1,0 +1,608 @@
+titel: "Woche 2: Funktionen, Arrays und Dateien"
+zusammenfassung: Die zweite Woche der Stufe 1. Du packst Code in Funktionen, arbeitest mit Listen, fängst Fehler ab und liest eine Datei ein.
+woche: 2
+ziel: Du kannst Funktionen mit Typen schreiben, mit Arrays arbeiten, Fehler mit Exceptions abfangen und eine Datei sicher einlesen. Daraus berechnest du Dauer und Durchschnittspuls.
+sinn: Das Jahresprojekt liest Trainingsdateien ein. Wer Funktionen, Typen und Fehlerbehandlung beherrscht, schreibt Code, der bei kaputten Dateien nicht einfach abstürzt oder falsche Zahlen liefert.
+zeit: "5 Kapitel à 20 bis 30 Minuten, dazu der Projekttag am Freitag"
+quellen:
+  - titel: PHP-Handbuch – Functions
+    url: https://www.php.net/manual/en/language.functions.php
+  - titel: PHP-Handbuch – Function arguments
+    url: https://www.php.net/manual/en/functions.arguments.php
+  - titel: PHP-Handbuch – Arrays
+    url: https://www.php.net/manual/en/language.types.array.php
+  - titel: PHP-Handbuch – array_filter
+    url: https://www.php.net/manual/en/function.array-filter.php
+  - titel: PHP-Handbuch – array_sum
+    url: https://www.php.net/manual/en/function.array-sum.php
+  - titel: PHP-Handbuch – Type declarations
+    url: https://www.php.net/manual/en/language.types.declarations.php
+  - titel: PHP-Handbuch – Exceptions
+    url: https://www.php.net/manual/en/language.exceptions.php
+  - titel: PHP-Handbuch – file_get_contents
+    url: https://www.php.net/manual/en/function.file-get-contents.php
+  - titel: PHP-Handbuch – is_readable
+    url: https://www.php.net/manual/en/function.is-readable.php
+  - titel: PHP-Handbuch – filter_var
+    url: https://www.php.net/manual/en/function.filter-var.php
+  - titel: PHP-Handbuch – fgetcsv
+    url: https://www.php.net/manual/en/function.fgetcsv.php
+projekttag:
+  titel: Kaputte und böswillige Dateien
+  bauteil: datei-einlesen-kennzahlen
+  beschreibung: |
+    Du liest eine Trainingsdatei ein und berechnest Dauer und Durchschnittspuls. Es gibt nur
+    erfundene Beispieldaten, keine echten Daten.
+
+    **Aufgabe 1:** Lege eine Datei `training.csv` an. Jede Zeile hat das Format
+    `Datum,Minuten,Puls`, zum Beispiel `2027-04-05,45,152`. Dein Skript liest sie ein und gibt
+    die Gesamtdauer in Minuten und den Durchschnittspuls aus. Schreibe die Berechnung in
+    Funktionen mit Typen (`declare(strict_types=1);`). Fehlt die Datei, wirft dein Skript eine
+    Exception und gibt eine kurze, verständliche Meldung aus.
+
+    **Aufgabe 2 – die Datei wird kaputt oder böswillig.** Baue diese Dateien nach und prüfe,
+    was dein Skript tut. Es darf nie abstürzen und nie eine falsche Zahl ausgeben:
+
+    - eine leere Datei (Vorsicht: Teilen durch 0),
+    - eine Zeile mit Text statt Zahl, zum Beispiel `2027-04-05,viel,abc`,
+    - eine Zeile mit zu wenigen oder zu vielen Spalten,
+    - ein Puls von `-5` oder `9999`,
+    - eine sehr große Datei (setze vorher ein Größenlimit mit `filesize`).
+
+    **Aufgabe 3:** Der Dateiname darf nicht von außen kommen, sonst könnte jemand mit `../` an
+    fremde Dateien. Dein Skript benutzt einen festen Pfad.
+
+    Starte das Skript mit `php skript.php`.
+abschnitte:
+  - titel: Funktionen
+    schwierigkeit: 1
+    inhalt: |
+      Eine **Funktion** ist ein kleines Werkzeug mit einem Namen. Du baust es einmal und
+      benutzt es, so oft du willst.
+
+      ```php
+      <?php
+
+      function begruessen(string $name): string
+      {
+          return "Hallo $name!";
+      }
+
+      echo begruessen("Nico"); // Hallo Nico!
+      ```
+
+      Vor dem Namen steht `function`. In den Klammern stehen die **Parameter**. Mit `return`
+      gibt die Funktion einen Wert zurück. Hat sie nichts zurückzugeben, schreibst du `: void`.
+
+      **Standardwerte** machen einen Parameter optional. **Benannte Argumente** (seit PHP 8.0)
+      lassen dich beim Aufruf den Namen nennen, dann ist die Reihenfolge egal:
+
+      ```php
+      function bewerte(int $puls, string $einheit = "bpm"): string
+      {
+          return "$puls $einheit";
+      }
+
+      echo bewerte(152);                       // 152 bpm
+      echo bewerte(einheit: "Schläge", puls: 150); // 150 Schläge
+      ```
+
+      **Bild:** Eine Funktion ist eine Küchenmaschine mit eigener Schüssel. Was in der
+      Schüssel passiert, bleibt dort. Variablen von außen sieht die Funktion nicht, du musst
+      sie als Parameter hineingeben.
+
+      *Python-Brücke:* Statt `def` schreibst du `function`, statt Einrückung nimmst du
+      geschweifte Klammern, und jede Variable beginnt mit `$`.
+    quiz:
+      - frage: "Mit welchem Schlüsselwort gibt eine Funktion einen Wert zurück?"
+        erklaerung: "`return` beendet die Funktion und liefert den Wert."
+        antworten:
+          - { text: "return", richtig: true }
+          - { text: "yield all", richtig: false }
+          - { text: "give", richtig: false }
+      - frage: "Sieht eine Funktion Variablen, die außerhalb von ihr angelegt wurden?"
+        erklaerung: "Eine Funktion hat ihren eigenen Gültigkeitsbereich. Werte gibst du als Parameter hinein."
+        antworten:
+          - { text: "Nein, du übergibst sie als Parameter.", richtig: true }
+          - { text: "Ja, alle Variablen sind überall sichtbar.", richtig: false }
+          - { text: "Nur wenn sie großgeschrieben sind.", richtig: false }
+      - frage: "Was bewirkt `string $einheit = \"bpm\"` in der Parameterliste?"
+        erklaerung: "Der Parameter hat einen Standardwert und darf beim Aufruf fehlen."
+        antworten:
+          - { text: "Der Parameter ist optional und hat den Standardwert „bpm“.", richtig: true }
+          - { text: "Der Parameter darf nie geändert werden.", richtig: false }
+          - { text: "Der Parameter ist ein Pflichtfeld.", richtig: false }
+    aufgaben:
+      - typ: ausgabe_vorhersagen
+        anweisung: Was gibt dieses Skript aus?
+        erklaerung: "`verdoppeln(4)` liefert 8, dann wird 1 addiert."
+        code: |
+          function verdoppeln(int $x): int
+          {
+              return $x * 2;
+          }
+
+          echo verdoppeln(4) + 1;
+        optionen:
+          - "9"
+          - "10"
+          - "81"
+        richtig: 0
+      - typ: begriff_finden
+        anweisung: Welches Wort ist gemeint?
+        erklaerung: "Mit `return` gibt eine Funktion ihr Ergebnis an den Aufrufer."
+        beschreibung: Das Schlüsselwort, mit dem eine Funktion ihr Ergebnis zurückgibt.
+        begriff: return
+        modus: auswahl
+        optionen:
+          - return
+          - output
+          - result
+  - titel: Arrays
+    schwierigkeit: 1
+    inhalt: |
+      Ein **Array** ist eine Liste von Werten. Es ist die wichtigste Datenstruktur in PHP.
+      Es gibt zwei Arten, die du frei mischen kannst:
+
+      ```php
+      $werte = [140, 152, 160];           // Liste, Zählung ab 0
+      $spieler = ['name' => 'Testspieler', 'puls' => 152]; // Schlüssel und Wert
+
+      echo $werte[0];          // 140
+      echo $spieler['name'];   // Testspieler
+
+      $werte[] = 171;          // hängt hinten an
+      echo count($werte);      // 4
+      ```
+
+      Mit `foreach` gehst du alle Einträge durch:
+
+      ```php
+      foreach ($spieler as $schluessel => $wert) {
+          echo "$schluessel: $wert\n";
+      }
+      ```
+
+      Nützliche Helfer: `count` (Anzahl), `array_sum` (Summe), `array_map` (jeden Wert
+      umrechnen), `array_filter` (Werte auswählen).
+
+      **Achtung:** `array_filter` behält die alten Schlüssel. Aus `[140, 152, 160, 171]` wird
+      mit `array_filter($werte, fn($w) => $w > 150)` das Array `[1 => 152, 2 => 160, 3 => 171]`.
+      Mit `array_values(...)` zählst du wieder ab 0.
+
+      **Fehlerfalle:** Greifst du auf einen Eintrag zu, den es nicht gibt, bricht PHP nicht ab.
+      Es meldet nur eine Warnung (`Undefined array key`) und liefert `null`. Ein Rechenfehler
+      mit diesem `null` fällt dann erst später auf.
+
+      *Python-Brücke:* Ein PHP-Array ist Liste und Dictionary in einem. In Python gibt ein
+      fehlender Schlüssel einen `KeyError`, in PHP nur eine Warnung.
+    quiz:
+      - frage: "Mit welchem Index beginnt ein Array wie `[140, 152, 160]`?"
+        erklaerung: "Die Zählung beginnt bei 0."
+        antworten:
+          - { text: "mit 0", richtig: true }
+          - { text: "mit 1", richtig: false }
+          - { text: "mit -1", richtig: false }
+      - frage: "Was passiert bei `$werte[10]`, wenn es den Eintrag nicht gibt?"
+        erklaerung: "PHP gibt eine Warnung aus und liefert `null`. Es gibt keinen `KeyError` wie in Python."
+        antworten:
+          - { text: "Warnung und der Wert `null`", richtig: true }
+          - { text: "ein KeyError wie in Python", richtig: false }
+          - { text: "der letzte Eintrag", richtig: false }
+      - frage: "Was liefert `count([5, 6, 7])`?"
+        erklaerung: "`count` zählt die Einträge."
+        antworten:
+          - { text: "3", richtig: true }
+          - { text: "18", richtig: false }
+          - { text: "7", richtig: false }
+    aufgaben:
+      - typ: ausgabe_vorhersagen
+        anweisung: Was gibt dieses Skript aus?
+        erklaerung: "`$p[] = 40;` hängt einen vierten Eintrag an. Er hat den Index 3."
+        code: |
+          $p = [10, 20, 30];
+          $p[] = 40;
+          echo count($p) . "-" . $p[3];
+        optionen:
+          - "4-40"
+          - "3-40"
+          - "4-30"
+        richtig: 0
+      - typ: fehler_finden
+        anweisung: Tippe die Zeile an, die auf einen Eintrag zugreift, den es nicht gibt.
+        erklaerung: "Das Array hat drei Einträge mit den Indizes 0 bis 2. `count($werte)` ist 3, diesen Index gibt es nicht. Der letzte Eintrag hat `count($werte) - 1`."
+        code:
+          - '$werte = [140, 152, 160];'
+          - '$letzter = $werte[count($werte)];'
+          - 'echo $letzter;'
+        fehlerzeile: 2
+      - typ: code_puzzle
+        anweisung: Ordne die Zeilen, so dass der Durchschnitt 150 ausgegeben wird.
+        erklaerung: "Erst die Liste, dann die Summe, dann geteilt durch die Anzahl, am Ende die Ausgabe. `length` gibt es in PHP nicht, es heißt `count`."
+        zeilen:
+          - '$werte = [140, 150, 160];'
+          - '$summe = array_sum($werte);'
+          - '$durchschnitt = $summe / count($werte);'
+          - 'echo $durchschnitt;'
+        ablenker:
+          - '$durchschnitt = $summe / length($werte);'
+  - titel: Typdeklarationen
+    schwierigkeit: 2
+    inhalt: |
+      Mit **Typdeklarationen** sagst du, welche Werte eine Funktion annimmt und zurückgibt.
+      PHP prüft das, sobald die Funktion läuft.
+
+      ```php
+      declare(strict_types=1);
+
+      function minutenZuStunden(int $minuten): float
+      {
+          return $minuten / 60;
+      }
+
+      echo minutenZuStunden(90); // 1.5
+      ```
+
+      Zwei Betriebsarten:
+
+      * **Ohne** `declare(strict_types=1);` wandelt PHP passende Werte um. Der Text `"90"`
+        wird zur Zahl 90.
+      * **Mit** `declare(strict_types=1);` ganz oben in der Datei wirft PHP bei `"90"` einen
+        `TypeError`. Eine Ausnahme: Ein `int` darf dort, wo `float` verlangt ist, übergeben
+        werden.
+
+      Ein Text wie `"abc"` für einen `int` ist in beiden Fällen ein `TypeError`.
+
+      Weitere Schreibweisen: `?int` heißt „`int` oder `null`“. `int|string` heißt „eines von
+      beiden“. `void` heißt „gibt nichts zurück“.
+
+      **Warum das Sicherheit ist:** Typen fangen falsche Eingaben früh ab, bevor sie in
+      Berechnungen, Datenbanken oder Vergleiche geraten. Setze `strict_types=1` in jede
+      neue Datei.
+
+      *Python-Brücke:* Python-Typhinweise prüft die Sprache nicht. PHP prüft Typdeklarationen
+      zur Laufzeit.
+    quiz:
+      - frage: "Was passiert mit `strict_types=1` bei `minutenZuStunden(\"90\")`, wenn der Parameter `int` ist?"
+        erklaerung: "Im strikten Modus wird der Text nicht umgewandelt, PHP wirft einen `TypeError`."
+        antworten:
+          - { text: "Ein TypeError wird geworfen.", richtig: true }
+          - { text: "Der Text wird zu 90.", richtig: false }
+          - { text: "Es wird `null` übergeben.", richtig: false }
+      - frage: "Was bedeutet `?int`?"
+        erklaerung: "Das Fragezeichen erlaubt zusätzlich `null`."
+        antworten:
+          - { text: "`int` oder `null`", richtig: true }
+          - { text: "nur eine positive Zahl", richtig: false }
+          - { text: "eine Zahl, die man erraten muss", richtig: false }
+      - frage: "Wo steht `declare(strict_types=1);`?"
+        erklaerung: "Die Anweisung muss ganz oben in der Datei stehen und gilt für diese Datei."
+        antworten:
+          - { text: "ganz oben in der Datei", richtig: true }
+          - { text: "in der `.env`-Datei", richtig: false }
+          - { text: "hinter jeder Funktion", richtig: false }
+    aufgaben:
+      - typ: ausgabe_vorhersagen
+        anweisung: "Es steht kein `declare(strict_types=1);` in der Datei. Was gibt das Skript aus?"
+        erklaerung: "Ohne strikten Modus wandelt PHP den Text `\"5\"` in die Zahl 5 um. Es kommt 8 heraus."
+        code: |
+          function plus(int $a, int $b): int
+          {
+              return $a + $b;
+          }
+
+          echo plus("5", 3);
+        optionen:
+          - "8"
+          - "53"
+          - "einen TypeError"
+        richtig: 0
+      - typ: begriff_finden
+        anweisung: Welches Wort ist gemeint?
+        erklaerung: "In `declare(strict_types=1);` steckt der Name `strict_types`."
+        beschreibung: Der Name der Einstellung, die PHP bei Typen streng macht.
+        begriff: strict_types
+        modus: auswahl
+        optionen:
+          - strict_types
+          - type_guard
+          - hard_types
+      - typ: fehler_finden
+        anweisung: Tippe die Zeile an, die im strikten Modus einen TypeError auslöst.
+        erklaerung: "Die Funktion verlangt einen `int`. Der Aufruf übergibt den Text `\"45\"`, und im strikten Modus wandelt PHP nicht um."
+        code:
+          - 'declare(strict_types=1);'
+          - 'function dauer(int $minuten): int { return $minuten * 60; }'
+          - 'echo dauer("45");'
+        fehlerzeile: 3
+  - titel: Exceptions
+    schwierigkeit: 2
+    inhalt: |
+      Eine **Exception** meldet, dass etwas schiefgegangen ist. Mit `throw` löst du sie aus,
+      mit `try` und `catch` fängst du sie ab.
+
+      ```php
+      function teile(int $a, int $b): float
+      {
+          if ($b === 0) {
+              throw new InvalidArgumentException("Der Teiler darf nicht 0 sein.");
+          }
+          return $a / $b;
+      }
+
+      try {
+          echo teile(10, 0);
+      } catch (InvalidArgumentException $e) {
+          echo "Fehler: " . $e->getMessage();
+      } finally {
+          echo " (fertig)";
+      }
+      // Fehler: Der Teiler darf nicht 0 sein. (fertig)
+      ```
+
+      Der `finally`-Block läuft immer, ob ein Fehler auftrat oder nicht. Gut zum Aufräumen.
+
+      Gut zu wissen:
+
+      * Seit PHP 8 wirft auch `10 / 0` einen Fehler (`DivisionByZeroError`). Er und `TypeError`
+        sind **Errors**, keine Exceptions. Beide Arten haben den gemeinsamen Typ `Throwable`.
+      * Mehrere Fälle fängst du mit mehreren `catch`-Blöcken oder mit `catch (A | B $e)`.
+      * Ein leerer `catch`-Block verschluckt den Fehler. Das ist fast immer ein Fehler. Melde
+        oder protokolliere ihn.
+
+      **Sicherheit:** Zeige Nutzern nie die rohe Fehlermeldung oder den Stack-Trace. Dort
+      stehen Pfade und Interna. Gib eine kurze Meldung aus und protokolliere die Einzelheiten.
+
+      *Python-Brücke:* `raise` heißt `throw`, `except` heißt `catch`, `finally` ist gleich.
+    quiz:
+      - frage: "Mit welchem Schlüsselwort löst du eine Exception aus?"
+        erklaerung: "`throw` wirft das Exception-Objekt."
+        antworten:
+          - { text: "throw", richtig: true }
+          - { text: "raise", richtig: false }
+          - { text: "emit", richtig: false }
+      - frage: "Wann läuft ein `finally`-Block?"
+        erklaerung: "`finally` läuft immer, mit oder ohne Fehler."
+        antworten:
+          - { text: "immer, mit oder ohne Fehler", richtig: true }
+          - { text: "nur bei einem Fehler", richtig: false }
+          - { text: "nur ohne Fehler", richtig: false }
+      - frage: "Was solltest du Nutzern bei einem Fehler nicht zeigen?"
+        erklaerung: "Der Stack-Trace verrät Pfade und den Aufbau der Anwendung."
+        antworten:
+          - { text: "den rohen Stack-Trace", richtig: true }
+          - { text: "eine kurze verständliche Meldung", richtig: false }
+          - { text: "einen Hinweis, wie es weitergeht", richtig: false }
+    aufgaben:
+      - typ: ausgabe_vorhersagen
+        anweisung: Was gibt dieses Skript aus?
+        erklaerung: "Die Exception wird geworfen, `catch` gibt „Fehler“ aus, danach läuft `finally` mit „Ende“."
+        code: |
+          try {
+              throw new RuntimeException("kaputt");
+              echo "A";
+          } catch (RuntimeException $e) {
+              echo "Fehler ";
+          } finally {
+              echo "Ende";
+          }
+        optionen:
+          - "Fehler Ende"
+          - "A Ende"
+          - "Fehler"
+        richtig: 0
+      - typ: code_puzzle
+        anweisung: Ordne die Zeilen zu einem gültigen try-catch-Block.
+        erklaerung: "Erst `try`, dann der Code, dann `catch` mit Typ und Variable. `except` ist Python, in PHP heißt es `catch`."
+        zeilen:
+          - 'try {'
+          - '    echo teile(10, 0);'
+          - '} catch (Exception $e) {'
+          - '    echo "Fehler";'
+          - '}'
+        ablenker:
+          - '} except (Exception $e) {'
+      - typ: begriff_finden
+        anweisung: Welches Wort ist gemeint?
+        erklaerung: "Mit `throw` wirfst du einen Fehler, den ein `catch` fangen kann."
+        beschreibung: Das Schlüsselwort, mit dem du eine Exception auslöst.
+        begriff: throw
+        modus: auswahl
+        optionen:
+          - throw
+          - raise
+          - fail
+  - titel: Dateien lesen
+    schwierigkeit: 3
+    inhalt: |
+      Jetzt kommt alles zusammen. Das Jahresprojekt liest Trainingsdateien. Eine kleine
+      CSV-Datei (Werte mit Komma getrennt) sieht so aus:
+
+      ```
+      2027-04-05,45,152
+      2027-04-06,60,148
+      ```
+
+      So liest du sie ein:
+
+      ```php
+      declare(strict_types=1);
+
+      $pfad = __DIR__ . '/training.csv';
+
+      if (!is_readable($pfad)) {
+          throw new RuntimeException("Die Datei ist nicht lesbar.");
+      }
+
+      $inhalt = file_get_contents($pfad);
+      if ($inhalt === false) {
+          throw new RuntimeException("Die Datei konnte nicht gelesen werden.");
+      }
+
+      $zeilen = explode("\n", trim($inhalt));
+      ```
+
+      `file_get_contents` liefert den ganzen Inhalt als Text. Klappt das nicht, liefert es
+      `false` und meldet eine Warnung. Prüfe darum mit `===`, wie in Woche 1. Bei großen Dateien
+      liest du Zeile für Zeile mit `fopen`, `fgetcsv` und `fclose`.
+
+      **Jede Zeile ist unzuverlässig.** Eine Datei ist Eingabe von außen, also prüfen:
+
+      * Hat die Zeile genau 3 Spalten? (`count(explode(',', $zeile))`)
+      * Ist der Wert eine Zahl? `(int) "abc"` ergibt still 0, das ist gefährlich.
+        `filter_var($text, FILTER_VALIDATE_INT)` liefert `false`, wenn es keine ganze Zahl ist.
+      * Liegt der Wert in einem sinnvollen Bereich, zum Beispiel Puls 30 bis 230?
+      * Ist die Datei nicht riesig? Prüfe `filesize($pfad)` vor dem Lesen.
+      * Teile nie durch `count(...)`, ohne zu prüfen, dass es nicht 0 ist.
+
+      **Pfad nie von außen übernehmen.** Würdest du einen Dateinamen aus einer Eingabe in den
+      Pfad setzen, könnte jemand mit `../` an andere Dateien kommen. Nimm einen festen Pfad
+      oder eine Liste erlaubter Namen.
+
+      *Python-Brücke:* Statt `with open(...)` und `csv.reader` nimmst du `file_get_contents`
+      oder `fgetcsv`. Anders als `open` wirft `file_get_contents` bei einer fehlenden Datei keine
+      Exception, du musst `false` selbst prüfen.
+    quiz:
+      - frage: "Was liefert `file_get_contents`, wenn die Datei nicht gelesen werden kann?"
+        erklaerung: "Die Funktion gibt `false` zurück und meldet eine Warnung."
+        antworten:
+          - { text: "`false`", richtig: true }
+          - { text: "einen leeren Text", richtig: false }
+          - { text: "eine Exception, immer", richtig: false }
+      - frage: "Was ergibt `(int) \"abc\"`?"
+        erklaerung: "Die Umwandlung ergibt still die Zahl 0. Prüfe Werte lieber mit `filter_var`."
+        antworten:
+          - { text: "0", richtig: true }
+          - { text: "einen TypeError", richtig: false }
+          - { text: "`null`", richtig: false }
+      - frage: "Warum setzt du keinen Dateinamen aus einer Nutzereingabe in einen Pfad?"
+        erklaerung: "Mit `../` könnte jemand an Dateien außerhalb des Ordners kommen."
+        antworten:
+          - { text: "Mit `../` kämen Fremde an andere Dateien.", richtig: true }
+          - { text: "PHP kann keine Dateinamen verarbeiten.", richtig: false }
+          - { text: "Dateinamen sind immer zu lang.", richtig: false }
+    aufgaben:
+      - typ: ausgabe_vorhersagen
+        anweisung: Was gibt dieses Skript aus?
+        erklaerung: "`explode` teilt am Komma. Der Eintrag mit Index 2 ist der dritte Wert."
+        code: |
+          $zeile = "2027-04-05,45,152";
+          $teile = explode(",", $zeile);
+          echo $teile[2];
+        optionen:
+          - "152"
+          - "45"
+          - "2027-04-05"
+        richtig: 0
+      - typ: fehler_finden
+        anweisung: Tippe die Zeile an, die einen Angriff über den Dateinamen erlaubt.
+        erklaerung: "Der Dateiname kommt aus der Anfrage. Mit `../` kann jemand den Ordner verlassen und fremde Dateien lesen."
+        code:
+          - '$name = $_GET["datei"];'
+          - '$inhalt = file_get_contents(__DIR__ . "/daten/" . $name);'
+          - 'echo $inhalt;'
+        fehlerzeile: 2
+      - typ: code_puzzle
+        anweisung: Ordne die Zeilen, so dass die Datei erst geprüft und dann gelesen wird.
+        erklaerung: "Erst der feste Pfad, dann die Prüfung mit Exception, dann das Lesen. `file_exists_and_ok` gibt es nicht, die Funktion heißt `is_readable`."
+        zeilen:
+          - '$pfad = __DIR__ . "/training.csv";'
+          - 'if (!is_readable($pfad)) {'
+          - '    throw new RuntimeException("Datei fehlt");'
+          - '}'
+          - '$inhalt = file_get_contents($pfad);'
+        ablenker:
+          - 'if (!file_exists_and_ok($pfad)) {'
+test:
+  zeitlimit_minuten: 30
+  fragen:
+    - frage: "Mit welchem Schlüsselwort gibt eine Funktion einen Wert zurück?"
+      erklaerung: "`return` liefert den Wert an den Aufrufer."
+      antworten:
+        - { text: "return", richtig: true }
+        - { text: "send", richtig: false }
+        - { text: "back", richtig: false }
+    - frage: "Was heißt der Rückgabetyp einer Funktion, die nichts zurückgibt?"
+      erklaerung: "`void` steht für „kein Rückgabewert“."
+      antworten:
+        - { text: "void", richtig: true }
+        - { text: "empty", richtig: false }
+        - { text: "none", richtig: false }
+    - frage: "Welche Zahl liefert `count([4, 8, 15])`?"
+      erklaerung: "Das Array hat drei Einträge."
+      antworten:
+        - { text: "3", richtig: true }
+        - { text: "15", richtig: false }
+        - { text: "27", richtig: false }
+    - frage: "Welchen Index hat der erste Eintrag eines Arrays wie `[7, 8, 9]`?"
+      erklaerung: "Die Zählung beginnt bei 0."
+      antworten:
+        - { text: "0", richtig: true }
+        - { text: "1", richtig: false }
+        - { text: "-1", richtig: false }
+    - frage: "Was passiert, wenn du auf einen nicht vorhandenen Array-Schlüssel zugreifst?"
+      erklaerung: "PHP gibt eine Warnung aus und liefert `null`."
+      antworten:
+        - { text: "Warnung und `null`", richtig: true }
+        - { text: "ein KeyError", richtig: false }
+        - { text: "der erste Eintrag", richtig: false }
+    - frage: "Was liefert `array_sum([140, 150, 160])`?"
+      erklaerung: "140 + 150 + 160 ergibt 450."
+      antworten:
+        - { text: "450", richtig: true }
+        - { text: "150", richtig: false }
+        - { text: "3", richtig: false }
+    - frage: "Was fällt bei `array_filter` im Ergebnis auf?"
+      erklaerung: "`array_filter` behält die ursprünglichen Schlüssel. Mit `array_values` zählst du neu ab 0."
+      antworten:
+        - { text: "Die alten Schlüssel bleiben erhalten.", richtig: true }
+        - { text: "Die Schlüssel werden neu ab 0 gezählt.", richtig: false }
+        - { text: "Es entsteht immer ein Text.", richtig: false }
+    - frage: "Was ergibt `minutenZuStunden(\"abc\")` bei einem `int`-Parameter?"
+      erklaerung: "Ein Text ohne Zahl kann nicht umgewandelt werden, PHP wirft einen `TypeError`."
+      antworten:
+        - { text: "einen TypeError", richtig: true }
+        - { text: "0", richtig: false }
+        - { text: "`null`", richtig: false }
+    - frage: "Was macht `declare(strict_types=1);`?"
+      erklaerung: "Die Datei prüft Typen bei Funktionsaufrufen streng, ohne stille Umwandlung."
+      antworten:
+        - { text: "Es schaltet die strenge Typprüfung für die Datei ein.", richtig: true }
+        - { text: "Es lädt alle Klassen vorab.", richtig: false }
+        - { text: "Es verbietet `echo`.", richtig: false }
+    - frage: "Was bedeutet `int|string` als Typ?"
+      erklaerung: "Der senkrechte Strich bedeutet „eines von beiden“."
+      antworten:
+        - { text: "ein `int` oder ein `string`", richtig: true }
+        - { text: "ein `int` mit dem Wert „string“", richtig: false }
+        - { text: "beide gleichzeitig", richtig: false }
+    - frage: "Wann läuft ein `finally`-Block?"
+      erklaerung: "`finally` läuft immer."
+      antworten:
+        - { text: "immer", richtig: true }
+        - { text: "nur bei einem Fehler", richtig: false }
+        - { text: "nie", richtig: false }
+    - frage: "Was passiert seit PHP 8 bei `10 / 0`?"
+      erklaerung: "PHP wirft einen `DivisionByZeroError`."
+      antworten:
+        - { text: "Ein DivisionByZeroError wird geworfen.", richtig: true }
+        - { text: "Das Ergebnis ist 0.", richtig: false }
+        - { text: "Das Ergebnis ist `null`.", richtig: false }
+    - frage: "Warum ist ein leerer `catch`-Block schlecht?"
+      erklaerung: "Der Fehler verschwindet still und fällt erst später auf."
+      antworten:
+        - { text: "Er verschluckt den Fehler.", richtig: true }
+        - { text: "Er ist in PHP verboten.", richtig: false }
+        - { text: "Er macht das Skript langsam.", richtig: false }
+    - frage: "Womit prüfst du, ob ein Text eine ganze Zahl ist, ohne still auf 0 zu fallen?"
+      erklaerung: "`filter_var` mit `FILTER_VALIDATE_INT` liefert `false`, wenn es keine ganze Zahl ist."
+      antworten:
+        - { text: "mit `filter_var($text, FILTER_VALIDATE_INT)`", richtig: true }
+        - { text: "mit `(int) $text`", richtig: false }
+        - { text: "mit `strlen($text)`", richtig: false }
+    - frage: "Warum setzt du keinen Dateinamen aus einer Anfrage in einen Pfad?"
+      erklaerung: "Mit `../` könnte jemand den erlaubten Ordner verlassen."
+      antworten:
+        - { text: "Mit `../` kämen Fremde an andere Dateien.", richtig: true }
+        - { text: "Dateinamen dürfen keine Buchstaben enthalten.", richtig: false }
+        - { text: "PHP liest nur feste Dateinamen.", richtig: false }
