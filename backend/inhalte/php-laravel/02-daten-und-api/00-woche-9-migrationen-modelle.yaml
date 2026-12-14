@@ -15,10 +15,14 @@ quellen:
     url: https://laravel.com/docs/13.x/configuration
   - titel: Laravel – Strings (Str::plural)
     url: https://laravel.com/docs/13.x/strings
+  - titel: Laravel – Lokalisierung, Sprache der Mehrzahlbildung
+    url: https://laravel.com/docs/13.x/localization
+  - titel: Django – Migrationen
+    url: https://docs.djangoproject.com/en/stable/topics/migrations/
   - titel: Laravel – Artisan-Konsole
     url: https://laravel.com/docs/13.x/artisan
   - titel: DSGVO (EUR-Lex), Artikel 5 und 9
-    url: https://eur-lex.europa.eu/legal-content/DE/TXT/?uri=CELEX:32016R0679
+    url: https://eur-lex.europa.eu/eli/reg/2016/679/oj/deu
 projekttag:
   titel: Datensparsamkeit, was nicht in die Tabelle gehört
   bauteil: datenbank-import-openapi-tests
@@ -60,6 +64,24 @@ abschnitte:
 
       * `up()` baut die Tabelle auf oder ändert sie.
       * `down()` macht das wieder rückgängig.
+
+      So sieht das im Kleinen aus. Die Einzelheiten erklärt Kapitel 2:
+
+      ```php
+      public function up(): void
+      {
+          Schema::create('players', function (Blueprint $table) {
+              $table->id();
+          });
+      }
+
+      public function down(): void
+      {
+          Schema::dropIfExists('players');
+      }
+      ```
+
+      `up()` legt die Tabelle `players` an. `down()` löscht sie wieder, wenn es sie gibt.
 
       **Bild:** Eine Migration ist wie ein Bauplan mit einer Rückbauanleitung. Jede Änderung an
       der Datenbank steht in einer eigenen Datei, in der Reihenfolge, in der du sie gemacht hast.
@@ -116,12 +138,12 @@ abschnitte:
           php artisan migrate
         optionen:
           - "Die Migration läuft nicht noch einmal, es gibt nichts zu tun."
-          - "Die Tabelle wird gelöscht und danach neu angelegt."
+          - "Die Tabelle wird gelöscht und danach neu angelegt, ohne Fehler."
           - "Die Tabelle wird doppelt angelegt und bekommt eine Nummer."
         richtig: 0
       - typ: fehler_finden
-        anweisung: Tippe die Zeile an, die das Zurückrollen unmöglich macht.
-        erklaerung: "`down()` muss die Tabelle `players` löschen, die `up()` angelegt hat. Hier steht ein anderer Name."
+        anweisung: Tippe die Zeile an, in der `down()` die falsche Tabelle anspricht.
+        erklaerung: "`down()` muss die Tabelle `players` löschen, die `up()` angelegt hat. Mit dem falschen Namen bleibt `players` stehen, und das nächste `migrate` meldet, dass sie schon existiert."
         code:
           - "public function up(): void"
           - "{ Schema::create('players', function (Blueprint $table) { $table->id(); }); }"
@@ -191,12 +213,10 @@ abschnitte:
           - Route
       - typ: code_puzzle
         anweisung: Ordne den Aufbau einer Tabelle in `up()`.
-        erklaerung: "Erst `Schema::create` mit dem Namen, dann die Spalten, am Ende schließt `});` den Aufruf."
+        erklaerung: "Erst `Schema::create` mit dem Namen, dann die Spalte in der Mitte, am Ende schließt `});` den Aufruf."
         zeilen:
           - "Schema::create('players', function (Blueprint $table) {"
           - "    $table->id();"
-          - "    $table->string('kuerzel', 10)->unique();"
-          - "    $table->timestamps();"
           - "});"
         ablenker:
           - "    $table->create('players');"
@@ -236,8 +256,9 @@ abschnitte:
       Case**) und in die **Mehrzahl** gesetzt. `Player` gehört zur Tabelle `players`,
       `TrainingSession` zu `training_sessions`.
 
-      **Wichtig:** Die Mehrzahl bildet Laravel nach englischen Regeln. Die Doku sagt, dass diese
-      Funktion nur Englisch unterstützt. Darum nennst du Modelle englisch (`Player`,
+      **Wichtig:** Standardmäßig bildet Laravel die Mehrzahl nach englischen Regeln. Die Doku
+      nennt als Alternativen nur Französisch, Norwegisch (Bokmål), Portugiesisch, Spanisch und
+      Türkisch, aber nicht Deutsch. Darum nennst du Modelle englisch (`Player`,
       `TrainingSession`). Bei einem deutschen Namen wie `Spieler` käme eine unpassende Mehrzahl
       heraus.
 
@@ -257,9 +278,9 @@ abschnitte:
           - { text: "Ein Modell und eine passende Migration", richtig: true }
           - { text: "Ein Modell und die Tabelle selbst, ohne Migration", richtig: false }
       - frage: "Warum nennst du Modelle englisch, zum Beispiel `Player` statt `Spieler`?"
-        erklaerung: "Laravel bildet die Mehrzahl für den Tabellennamen nach englischen Regeln."
+        erklaerung: "Laravel bildet die Mehrzahl des Tabellennamens standardmäßig nach englischen Regeln. Deutsch wird nicht unterstützt."
         antworten:
-          - { text: "Die Mehrzahl für den Tabellennamen folgt englischen Regeln.", richtig: true }
+          - { text: "Laravel bildet die Mehrzahl standardmäßig nach englischen Regeln.", richtig: true }
           - { text: "PHP erlaubt in Klassennamen keine deutschen Wörter.", richtig: false }
           - { text: "Deutsche Namen funktionieren nur mit einer Zusatzmigration.", richtig: false }
     aufgaben:
@@ -274,28 +295,24 @@ abschnitte:
           - Service
           - Alias
       - typ: ausgabe_vorhersagen
-        anweisung: Zu welcher Tabelle gehört dieses Modell?
-        erklaerung: "`TrainingSession` wird zu Snake Case und Mehrzahl: `training_sessions`."
+        anweisung: In welcher Datei liegt das neue Modell nach diesem Befehl?
+        erklaerung: "Modelle liegen im Ordner `app/Models`, die Datei heißt wie die Klasse."
         code: |
-          class TrainingSession extends Model
-          {
-          }
+          php artisan make:model TrainingSession -m
         optionen:
-          - "trainingsessions"
-          - "training_sessions"
-          - "training_session"
+          - "app/TrainingSession.php"
+          - "app/Models/TrainingSession.php"
+          - "app/Models/training_sessions.php"
         richtig: 1
       - typ: code_puzzle
-        anweisung: Ordne den Befehl, der Modell und Migration für Spieler anlegt.
-        erklaerung: "Der Befehl heißt `php artisan make:model`, dann der Name, am Ende `-m` für die Migration."
+        anweisung: Ordne die Klasse für das Modell Player.
+        erklaerung: "Erst die Kopfzeile mit `extends Model`, dann die öffnende und die schließende Klammer."
         zeilen:
-          - "php"
-          - "artisan"
-          - "make:model"
-          - "Player"
-          - "-m"
+          - "class Player extends Model"
+          - "{"
+          - "}"
         ablenker:
-          - "make:route"
+          - "class Player extends Table"
   - titel: Migrationen sicher ausführen
     schwierigkeit: 2
     inhalt: |
@@ -313,8 +330,8 @@ abschnitte:
         Server gelaufen ist, änderst du nicht mehr. Schreibe stattdessen eine neue Migration,
         die den Stand ändert. Sonst haben zwei Datenbanken dieselbe Migration mit verschiedenem
         Ergebnis.
-      * **Vor einer Änderung an echten Daten:** Sichere die Datenbank. Was weg ist, kommt nicht
-        zurück.
+      * **Vor einer Änderung an echten Daten (Praxisregel, kein Doku-Beleg):** Sichere die
+        Datenbank. Was weg ist, kommt nicht zurück.
 
       **Bild:** Eine Migration ist wie ein Umbau am laufenden Betrieb. Auf dem Probegelände darfst
       du alles einreißen. Im echten Gebäude baust du vorsichtig und mit Sicherung.
@@ -322,9 +339,9 @@ abschnitte:
       - frage: "Was macht `php artisan migrate:fresh`?"
         erklaerung: "Es löscht alle Tabellen samt Daten und führt alle Migrationen neu aus."
         antworten:
-          - { text: "Es führt nur die neuesten Migrationen aus.", richtig: false }
+          - { text: "Es führt nur die neuesten Migrationen aus, ohne Daten zu löschen.", richtig: false }
           - { text: "Es löscht alle Tabellen samt Daten und baut sie neu auf.", richtig: true }
-          - { text: "Es nimmt den letzten Schub zurück und behält die Daten.", richtig: false }
+          - { text: "Es nimmt den letzten Schub zurück und behält alle Daten.", richtig: false }
       - frage: "Wie gehst du mit einer Migration um, die schon auf dem Server gelaufen ist?"
         erklaerung: "Faustregel: Nicht mehr ändern, sondern eine neue Migration schreiben, die den Stand anpasst."
         antworten:
@@ -365,10 +382,10 @@ abschnitte:
           php artisan migrate:status
         optionen:
           - "Nur die Migrationen, die noch nicht gelaufen sind"
-          - "Die Zeilen der Tabelle `players`"
+          - "Die Zeilen der Tabelle `players`, mit allen Werten"
           - "Jede Migration, mit dem Hinweis, dass sie gelaufen ist"
         richtig: 2
-  - titel: Datensparsamkeit, was in die Tabelle gehört
+  - titel: Datensparsamkeit, was nicht in die Tabelle gehört
     schwierigkeit: 3
     inhalt: |
       Bevor du eine Spalte anlegst, frage: **Brauche ich diese Angabe wirklich?** Die DSGVO nennt
@@ -386,7 +403,7 @@ abschnitte:
       * **Vorsicht bei Gesundheitswerten:** Puls- und andere Körperwerte können je nach
         Zusammenhang Gesundheitsdaten sein. Die DSGVO schützt sie besonders (Artikel 9). In
         diesem Lernprojekt gibt es nur erfundene Werte.
-      * **Keine Geheimnisse im Klartext:** Passwörter, Schlüssel und Ähnliches gehören nicht
+      * **Keine Geheimnisse im Klartext (Praxisregel, kein Doku-Beleg):** Passwörter, Schlüssel und Ähnliches gehören nicht
         lesbar in eine Tabelle.
 
       **Warum das nützt:** Was nicht gespeichert wird, kann nicht gestohlen, verwechselt oder
@@ -400,20 +417,20 @@ abschnitte:
         erklaerung: "Personenbezogene Daten sollen auf das für den Zweck notwendige Maß beschränkt sein."
         antworten:
           - { text: "Nur speichern, was für den Zweck nötig ist", richtig: true }
-          - { text: "Alles speichern, falls es später nützlich wird", richtig: false }
+          - { text: "Alle Daten nur verschlüsselt speichern", richtig: false }
           - { text: "Alle Daten nach genau einem Tag löschen", richtig: false }
       - frage: "Was tust du mit einer Spalte, für die du keinen Zweck nennen kannst?"
         erklaerung: "Eine Spalte ohne klaren Zweck gehört nicht in die Tabelle."
         antworten:
-          - { text: "Ich lasse sie leer und behalte sie auf Vorrat.", richtig: false }
-          - { text: "Ich verschlüssele sie und behalte sie trotzdem.", richtig: false }
-          - { text: "Ich streiche sie.", richtig: true }
+          - { text: "Ich markiere sie als nullable und behalte sie.", richtig: false }
+          - { text: "Ich verschlüssele sie und behalte sie.", richtig: false }
+          - { text: "Ich streiche sie aus der Tabelle.", richtig: true }
       - frage: "Wie speicherst du ein Alter datensparsam?"
         erklaerung: "Wenn das Jahr genügt, speicherst du das Geburtsjahr statt des genauen Geburtsdatums."
         antworten:
-          - { text: "Als Geburtsdatum mit Geburtsort für alle Fälle", richtig: false }
+          - { text: "Als Geburtsdatum, weil das Datum genauer ist", richtig: false }
           - { text: "Als Geburtsjahr, wenn das Jahr genügt", richtig: true }
-          - { text: "Als Geburtsdatum, damit nichts verloren geht", richtig: false }
+          - { text: "Als Geburtsdatum samt Geburtsort, weil beides das Alter bestimmt", richtig: false }
     aufgaben:
       - typ: begriff_finden
         anweisung: Welches Wort ist gemeint?
@@ -426,23 +443,23 @@ abschnitte:
           - Validierung
           - Dokumentation
       - typ: fehler_finden
-        anweisung: Tippe die Spalte an, die du streichen würdest, wenn die App nur Trainingswerte auswertet.
-        erklaerung: "Die Privatadresse hat mit der Auswertung von Trainingswerten nichts zu tun. Sie hat keinen Zweck."
+        anweisung: Die App führt Spieler nur mit Kürzel, Position und Geburtsjahr. Tippe die Spalte an, die dafür nicht nötig ist.
+        erklaerung: "Die Privatadresse hat mit Kürzel, Position und Geburtsjahr nichts zu tun. Sie hat keinen Zweck."
         code:
           - "$table->string('kuerzel', 10)->unique();"
-          - "$table->string('position')->nullable();"
           - "$table->string('privatadresse')->nullable();"
+          - "$table->string('position')->nullable();"
           - "$table->integer('geburtsjahr')->nullable();"
-        fehlerzeile: 3
+        fehlerzeile: 2
       - typ: fehler_finden
-        anweisung: Tippe die Zeile an, die gegen die Datensparsamkeit verstößt.
-        erklaerung: "Der Geburtsort hat mit der Auswertung nichts zu tun. Er ist genauer als nötig."
+        anweisung: Die App wertet bei jeder Einheit Datum, Dauer und Durchschnittspuls aus. Tippe die Zeile an, die gegen die Datensparsamkeit verstößt.
+        erklaerung: "Der Geburtsort gehört nicht zu einer Trainingseinheit und hat für die Auswertung keinen Zweck."
         code:
           - "$table->date('datum');"
           - "$table->integer('minuten');"
-          - "$table->string('geburtsort')->nullable();"
           - "$table->integer('durchschnittspuls')->nullable();"
-        fehlerzeile: 3
+          - "$table->string('geburtsort')->nullable();"
+        fehlerzeile: 4
 test:
   zeitlimit_minuten: 30
   fragen:
@@ -495,11 +512,11 @@ test:
         - { text: "Player", richtig: false }
         - { text: "player_table", richtig: false }
     - frage: "Warum nennst du Modelle englisch?"
-      erklaerung: "Laravel bildet die Mehrzahl des Tabellennamens nach englischen Regeln."
+      erklaerung: "Laravel bildet die Mehrzahl des Tabellennamens standardmäßig nach englischen Regeln. Deutsch wird nicht unterstützt."
       antworten:
         - { text: "PHP erlaubt keine deutschen Klassennamen.", richtig: false }
         - { text: "Deutsche Namen lassen sich nicht migrieren.", richtig: false }
-        - { text: "Die Mehrzahl des Tabellennamens folgt englischen Regeln.", richtig: true }
+        - { text: "Laravel bildet die Mehrzahl standardmäßig nach englischen Regeln.", richtig: true }
     - frage: "Was passiert bei `php artisan migrate:fresh`?"
       erklaerung: "Alle Tabellen werden gelöscht und neu aufgebaut. Die Daten sind weg."
       antworten:
@@ -521,18 +538,18 @@ test:
     - frage: "Was verlangt die Datenminimierung?"
       erklaerung: "Nur so viele personenbezogene Daten speichern, wie der Zweck braucht."
       antworten:
-        - { text: "Alles speichern, weil es später nützen könnte", richtig: false }
+        - { text: "Alle Daten nur verschlüsselt speichern", richtig: false }
         - { text: "Nur speichern, was für den Zweck nötig ist", richtig: true }
         - { text: "Alle Daten täglich neu erfassen", richtig: false }
     - frage: "Welche Angabe speicherst du datensparsam?"
       erklaerung: "Das Geburtsjahr genügt für eine Altersgruppe. Geburtsdatum und Geburtsort sind genauer als nötig."
       antworten:
-        - { text: "Das Geburtsdatum samt Geburtsort", richtig: false }
-        - { text: "Die Privatadresse, falls sie später nützt", richtig: false }
+        - { text: "Das Geburtsdatum, wenn es genauer sein soll", richtig: false }
+        - { text: "Das Geburtsdatum, wenn der Ort mitgespeichert wird", richtig: false }
         - { text: "Das Geburtsjahr, wenn das Jahr genügt", richtig: true }
-    - frage: "Warum nennst du bei jeder Spalte einen Zweck?"
-      erklaerung: "Eine Spalte ohne Zweck streichst du. Was nicht gespeichert wird, kann nicht gestohlen werden."
+    - frage: "Warum behandelst du Pulswerte besonders vorsichtig?"
+      erklaerung: "Körperwerte können je nach Zusammenhang Gesundheitsdaten sein. Die DSGVO schützt sie besonders (Artikel 9)."
       antworten:
-        - { text: "Eine Spalte ohne Zweck wird gestrichen.", richtig: true }
-        - { text: "Der Zweck steht danach automatisch in der Spaltenbeschreibung.", richtig: false }
-        - { text: "Ohne Zweck lässt Laravel die Migration nicht laufen.", richtig: false }
+        - { text: "Sie können je nach Zusammenhang Gesundheitsdaten sein.", richtig: true }
+        - { text: "Sie lassen sich in einer Tabelle nicht speichern.", richtig: false }
+        - { text: "Sie dürfen in Laravel nur als Text gespeichert werden.", richtig: false }

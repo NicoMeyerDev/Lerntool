@@ -43,7 +43,7 @@ def test_woche_9_startmaske_und_kapitel(woche_9: m.Lektion) -> None:
         "Tabellen und Spalten beschreiben",
         "Modelle, eine Klasse pro Tabelle",
         "Migrationen sicher ausführen",
-        "Datensparsamkeit, was in die Tabelle gehört",
+        "Datensparsamkeit, was nicht in die Tabelle gehört",
     ]
     stufen = [k.schwierigkeit for k in kapitel]
     assert stufen == sorted(stufen)
