@@ -429,3 +429,16 @@ Grundlage: `docs/NEUPLANUNG_2027.md`. Sie ergänzt die `CLAUDE.md`. Wo beide sic
 - **Modellnamen englisch:** Das Lernprojekt nennt Modelle `Player` und `TrainingSession`. Laravel bildet die Mehrzahl des Tabellennamens standardmäßig nach englischen Regeln und unterstützt kein Deutsch. Deutsche Modellnamen ergäben falsche Tabellennamen.
 - **Datensparsamkeit:** Die Lektion erklärt Datenminimierung (DSGVO Art. 5 Abs. 1 lit. c) und weist auf Gesundheitsdaten (Art. 9) hin. Sie ist eine Einführung, keine Rechtsberatung. Praxisregeln ohne Doku-Beleg (Migrationen nach dem Lauf nicht mehr ändern, Datenbank sichern, keine Geheimnisse im Klartext) sind in den Texten gekennzeichnet.
 - **Aufgabenregel:** Jede Aufgabe nutzt nur Begriffe, die in früheren Kapiteln oder Wochen eingeführt wurden. Befehls- und Dateiaufgaben ohne Code-Ausgabe sind `fehler_finden`, nicht `ausgabe_vorhersagen`.
+
+## 2026-12-14 – G13 Woche 10 (Stufe 2)
+
+- **Speichern ohne Mass Assignment:** Woche 10 speichert mit `new Modell()`, Eigenschaften und `save()`. Die Kurzform mit Array folgt in Woche 11.
+- **SQL-Injection-Übung:** Die absichtlich unsichere Übung läuft nur lokal mit erfundenen Daten und hat Leitplanken (nur lesende Werte, Route nur in der lokalen Umgebung, danach entfernen, `git status` prüfen). Spaltennamen nur aus fester Liste, Parameterbindung mit `?`.
+
+## 2026-12-14 – G13 Woche 11 (Stufe 2)
+
+- **Mass Assignment nach Laravel 13:** Die 13.x-Doku zeigt die Liste erlaubter Felder als Attribut `#[Fillable([...])]` (Namensraum `Illuminate\Database\Eloquent\Attributes`). Die klassische Eigenschaft `$fillable` steht laut API-Referenz weiterhin (GuardsAttributes), die Eloquent-Seite erwähnt sie nicht. Die Lektion nennt das Attribut als Hauptform und die Eigenschaft als zweite Schreibweise.
+- **Schlüsselname bei `belongsTo`:** Laravel leitet den Fremdschlüssel aus dem Methodennamen ab. Das Beispiel nutzt `session()` bei der Spalte `training_session_id`, damit das zweite Argument nötig ist.
+- **`constrained()`:** Die Lektion sagt, es lege eine Fremdschlüssel-Regel an. Dass die Datenbank sie durchsetzt, ist in der Laravel-Doku nicht ausdrücklich belegt.
+- **Faustregeln gekennzeichnet:** „Nie `$request->all()` an `create`“, „`with` meistens besser“ und „Rechte setzt nur eigener Code“ stehen als Faustregel ohne Doku-Beleg.
+- **Prüfung:** Drei Review-Runden, `quellenpruefer` und `reviewer` haben freigegeben.
