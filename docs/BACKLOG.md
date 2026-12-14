@@ -30,7 +30,7 @@ Regeln: Immer die oberste offene Aufgabe aus „Jetzt“ bearbeiten. Aufgaben au
 - [x] **G3 Datenmodell Woche/Kapitel/Stufe:** Stufe (= Phase), Woche mit Startmaske (Thema, Ziel, Sinn, Zeit, Quellen), Kapitel mit Schwierigkeit, Projekttag. Migration der bestehenden PHP-Inhalte. YAML-Format und `import_inhalte` anpassen.
 - [x] **G4 Aufgabentypen:** Ausgabe vorhersagen, Codezeilen ordnen (mit Ablenker), Fehler finden, Begriff finden (Auswahl und tolerante Freitext-Prüfung mit Varianten, Logik im Backend-Service). Mit Tests für die Vergleichslogik.
 - [x] **G5 Rückblick und Nachholen:** Rückblick-Fragen am Kapitelstart, Bereich „Nachholen“ ohne automatisches Kürzen.
-- [ ] **G6 Heimweg-Quiz mit Leitner:** 5 Fächer, Intervalle 1/3/7/14/30 Tage, Statistik pro Thema. Logik im Service.
+- [x] **G6 Heimweg-Quiz mit Leitner:** 5 Fächer, Intervalle 1/3/7/14/30 Tage, Statistik pro Thema. Logik im Service.
 - [ ] **G7 Jahresprojekt-Ansicht:** Gesamtsteckbrief, 8 Bauteile mit Steckbrief, Freischaltung nach Voraussetzung, Fortschritt pro Bauteil.
 - [ ] **G8 Neue Oberfläche:** fünf Reiter (Start, Lernen, Lernpfad, Projekt, Auswertung) nach Abschnitt 10 der Neuplanung. Design-Tokens zentral.
 - [ ] **G9 Auswertung:** Wochenzusammenfassung, Trefferquote, Lernprotokoll-PDF pro Monat.

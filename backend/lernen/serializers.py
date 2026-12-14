@@ -16,6 +16,7 @@ from lernen.models import (
     Aufgabe,
     Fortschritt,
     Frage,
+    HeimwegRunde,
     Lektion,
     Phase,
     Projektaufgabe,
@@ -235,6 +236,71 @@ class FrageOhneLoesungSerializer(serializers.ModelSerializer[Frage]):
 
         model = Frage
         fields = ["id", "text", "reihenfolge", "antworten"]
+
+
+class HeimwegRundeSerializer(serializers.ModelSerializer[HeimwegRunde]):
+    """Runde des Heimweg-Quiz: Fragen **ohne** Lösung und Stand der Beantwortung."""
+
+    fragen = serializers.SerializerMethodField()
+    beantwortet = serializers.SerializerMethodField()
+
+    class Meta:
+        """Felder der Runde."""
+
+        model = HeimwegRunde
+        fields = [
+            "id",
+            "gestartet_am",
+            "beendet_am",
+            "serie",
+            "beste_serie",
+            "beantwortet",
+            "fragen",
+        ]
+
+    def get_beantwortet(self, runde: HeimwegRunde) -> int:
+        """Zählt die beantworteten Fragen der Runde.
+
+        Args:
+            runde: Die Runde.
+
+        Returns:
+            Anzahl der Fragen mit gespeicherter Antwort.
+        """
+        return sum(1 for e in runde.eintraege.all() if e.ist_richtig is not None)
+
+    def get_fragen(self, runde: HeimwegRunde) -> list[dict[str, Any]]:
+        """Liefert die Fragen in Rundenreihenfolge, beantwortete mit Kennzeichen.
+
+        Args:
+            runde: Die Runde.
+
+        Returns:
+            Je Frage `id`, `text`, `antworten` (ohne Lösung) und `beantwortet`.
+        """
+        eintraege = runde.eintraege.select_related("frage").prefetch_related("frage__antworten")
+        ergebnis: list[dict[str, Any]] = []
+        for eintrag in eintraege:
+            daten = dict(FrageOhneLoesungSerializer(eintrag.frage).data)
+            daten["beantwortet"] = eintrag.ist_richtig is not None
+            ergebnis.append(daten)
+        return ergebnis
+
+
+class HeimwegAntwortSerializer(serializers.Serializer[dict[str, Any]]):
+    """Ergebnis einer beantworteten Heimweg-Frage."""
+
+    ist_richtig = serializers.BooleanField()
+    richtige_antwort_id = serializers.IntegerField(allow_null=True)
+    erklaerung = serializers.CharField(allow_blank=True)
+    fach = serializers.IntegerField()
+    faellig_am = serializers.DateField()
+    serie = serializers.IntegerField()
+    beste_serie = serializers.IntegerField()
+    beantwortet = serializers.IntegerField()
+    gesamt = serializers.IntegerField()
+    beendet = serializers.BooleanField()
+    richtige = serializers.IntegerField()
 
 
 class QuizSerializer(serializers.ModelSerializer[Quiz]):

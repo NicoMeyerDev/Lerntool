@@ -16,11 +16,21 @@ from rest_framework.views import APIView
 from core.anmeldung import angemeldeter_nutzer
 from lernen.aufgaben import UngueltigeAntwort, werte_aufgabe_aus
 from lernen.dashboard import erstelle_dashboard
+from lernen.heimweg import (
+    RUNDE_MAX,
+    RUNDE_MIN,
+    RUNDE_STANDARD,
+    KeineFragen,
+    beantworte,
+    erstelle_statistik,
+    starte_runde,
+)
 from lernen.models import (
     Abschnitt,
     Aufgabe,
     Fortschritt,
     Frage,
+    HeimwegRunde,
     Lektion,
     Phase,
     Projektaufgabe,
@@ -37,8 +47,11 @@ from lernen.rueckblick import (
 )
 from lernen.serializers import (
     AufgabeSerializer,
+    AuswahlSerializer,
     FortschrittSerializer,
     FrageOhneLoesungSerializer,
+    HeimwegAntwortSerializer,
+    HeimwegRundeSerializer,
     LektionDetailSerializer,
     ProjektPunktSerializer,
     ProjektPunktSetzenSerializer,
@@ -263,6 +276,101 @@ class NachholenView(APIView):
             angemeldeter_nutzer(request), timezone.localdate(), settings.LERNSTART
         )
         return Response(asdict(liste))
+
+
+class HeimwegRundeStartView(APIView):
+    """`POST /api/heimweg/runden/`: neue Runde mit fälligen und neuen Fragen starten."""
+
+    def post(self, request: Request) -> Response:
+        """Startet eine Runde.
+
+        Args:
+            request: Optional `{"anzahl": 15..20}` (Standard 15).
+
+        Returns:
+            201 mit der Runde und ihren Fragen ohne Lösung; 400 bei ungültiger Anzahl; 409, wenn
+            gerade nichts fällig und nichts Neues freigeschaltet ist.
+        """
+        anzahl = (
+            request.data.get("anzahl", RUNDE_STANDARD) if isinstance(request.data, dict) else None
+        )
+        if (
+            not isinstance(anzahl, int)
+            or isinstance(anzahl, bool)
+            or not (RUNDE_MIN <= anzahl <= RUNDE_MAX)
+        ):
+            return Response(
+                {"detail": f"„anzahl“ muss eine Zahl von {RUNDE_MIN} bis {RUNDE_MAX} sein."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        try:
+            runde = starte_runde(angemeldeter_nutzer(request), timezone.localdate(), anzahl)
+        except KeineFragen as fehler:
+            return Response({"detail": str(fehler)}, status=status.HTTP_409_CONFLICT)
+        return Response(HeimwegRundeSerializer(runde).data, status=status.HTTP_201_CREATED)
+
+
+class HeimwegRundeView(APIView):
+    """`GET /api/heimweg/runden/<id>/`: Stand einer Runde (eigene Runden)."""
+
+    def get(self, request: Request, pk: int) -> Response:
+        """Liefert die Runde mit Fragen ohne Lösung und dem Stand der Beantwortung.
+
+        Args:
+            request: Die Anfrage.
+            pk: ID der Runde.
+
+        Returns:
+            200 mit der Runde; 404, wenn es sie nicht gibt oder sie einem anderen Nutzer gehört.
+        """
+        runde = get_object_or_404(HeimwegRunde, pk=pk, nutzer=angemeldeter_nutzer(request))
+        return Response(HeimwegRundeSerializer(runde).data)
+
+
+class HeimwegAntwortView(APIView):
+    """`POST /api/heimweg/runden/<id>/antwort/`: eine Frage der Runde beantworten."""
+
+    def post(self, request: Request, pk: int) -> Response:
+        """Wertet die Antwort aus und verschiebt die Karte im Karteikasten.
+
+        Args:
+            request: Anfrage mit `{"frage": <id>, "antwort": <id>}`.
+            pk: ID der Runde.
+
+        Returns:
+            200 mit Ergebnis, Lösung, Fach, Serie und Rundenstand; 400 bei ungültiger Abgabe;
+            404, wenn es die Runde nicht gibt oder sie einem anderen Nutzer gehört.
+        """
+        runde = get_object_or_404(HeimwegRunde, pk=pk, nutzer=angemeldeter_nutzer(request))
+        eingabe = AuswahlSerializer(data=request.data)
+        eingabe.is_valid(raise_exception=True)
+        try:
+            ergebnis = beantworte(
+                runde,
+                eingabe.validated_data["frage"],
+                eingabe.validated_data["antwort"],
+                timezone.localdate(),
+            )
+        except UngueltigeAbgabe as fehler:
+            return Response({"detail": str(fehler)}, status=status.HTTP_400_BAD_REQUEST)
+        return Response(HeimwegAntwortSerializer(asdict(ergebnis)).data)
+
+
+class HeimwegStatistikView(APIView):
+    """`GET /api/heimweg/statistik/`: Trefferquote und Karteikasten je Thema."""
+
+    def get(self, request: Request) -> Response:
+        """Berechnet die Statistik des angemeldeten Nutzers für heute.
+
+        Args:
+            request: Die Anfrage.
+
+        Returns:
+            200 mit fälligen Karten, beendeten Runden, bester Serie und Statistik je Thema.
+        """
+        return Response(
+            asdict(erstelle_statistik(angemeldeter_nutzer(request), timezone.localdate()))
+        )
 
 
 class FortschrittListeView(generics.ListAPIView[Fortschritt]):

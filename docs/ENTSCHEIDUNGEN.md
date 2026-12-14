@@ -323,3 +323,13 @@ Grundlage: `docs/NEUPLANUNG_2027.md`. Sie ergänzt die `CLAUDE.md`. Wo beide sic
 - **Standard-Lernstart ist jetzt 2027-04-01** (`LERNTOOL_LERNSTART`, Einstellung bleibt änderbar).
 - **Der alte Wochenplan (F3, `/api/wochenplan/`) bleibt vorerst**, weil die heutige Oberfläche ihn noch nutzt. Er wird mit der neuen Oberfläche (G8) abgelöst und dann entfernt. Die Entscheidung zu F3 („Plan teilt je vier Abschnitte pro Tag zu“) gilt damit nicht mehr für neue Arbeit.
 - **Nicht in G5:** Oberfläche für Rückblick und Nachholen (G8). Beides ist nur mit erfundenen Testdaten geprüft.
+
+## 2026-12-14 – G6 Heimweg-Quiz mit Leitner
+
+- **Leitner-Regeln:** Fünf Fächer mit den Abständen 1, 3, 7, 14 und 30 Tagen. Richtig = ein Fach höher (Fach 5 bleibt), falsch = zurück in Fach 1. Die Karte ist nach dem Abstand ihres **neuen** Fachs fällig. Eine neue Frage startet in Fach 1, eine richtige erste Antwort bringt sie in Fach 2 (3 Tage). Alternative: richtige neue Fragen sofort höher einstufen (würde Unsicheres überspringen).
+- **Fragenpool = die vorhandenen Quiz- und Testfragen aktiver Themen.** Ein eigener Pool je Woche mit Quelle je Frage kommt mit den Wochen-Inhalten (G10), dann lässt sich der Pool über ein weiteres Feld an `Frage` ergänzen. Fehlerhafte Fragen (nicht genau eine richtige und mindestens zwei Antworten) kommen nie in eine Runde.
+- **Voraussetzungsregel auch hier:** Neue Fragen kommen nur aus Kapiteln, die der Lernende gelesen hat, und aus Tests, die er abgegeben hat. Fällige Karten haben Vorrang (niedrige Fächer, älteste zuerst), dann Neues in Lernreihenfolge; gemischt wird erst danach.
+- **Runde:** Standard 15, auf Wunsch bis 20 Fragen (`anzahl`). Gibt es weniger passende Fragen, wird die Runde kürzer; gibt es keine, antwortet die API mit 409. Antworten werden **einzeln** abgegeben und sofort ausgewertet (Lösung, Erklärung, neues Fach, Serie), damit die Rückmeldung direkt kommt. Jede Frage zählt je Runde einmal, eine beendete Runde nimmt nichts mehr an. Alternative: ganze Runde auf einmal abgeben (spätere Rückmeldung).
+- **Trefferserie nur in der Runde** (`HeimwegRunde.serie`, `beste_serie`), keine Serie über Tage (Entscheidung 5 der Neuplanung). Die Statistik nennt die beste Serie einer Runde, keine Tages-Serie.
+- **Statistik je Thema:** Richtig und falsch (Summe über die Karten), Trefferquote, Karten je Fach, fällige Karten. Pausierte Themen fehlen. Einzelne Antworten werden nicht als Verlauf gespeichert, nur Zähler je Karte.
+- **Nicht in G6:** Oberfläche (G8) und der Pool je Woche (G10). Nur mit erfundenen Testdaten geprüft.
