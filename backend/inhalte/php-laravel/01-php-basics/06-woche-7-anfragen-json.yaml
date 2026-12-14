@@ -16,7 +16,7 @@ quellen:
   - titel: PHP-Handbuch – filter_var
     url: https://www.php.net/manual/de/function.filter-var.php
   - titel: PHP-Handbuch – Filter zur Validierung
-    url: https://www.php.net/manual/de/filter.filters.validate.php
+    url: https://www.php.net/manual/de/filter.constants.php
   - titel: Laravel – Validierung
     url: https://laravel.com/docs/13.x/validation
   - titel: Laravel – API ResponseFactory
@@ -44,8 +44,8 @@ projekttag:
     **Aufgabe 2 – Stören:** Rufe den Endpunkt mit `curl` und diesen Werten für `tage` auf und
     schreibe auf, was zurückkommt: `7`, `abc`, `-5`, `0`, `31`, eine sehr lange Zahl, ein leerer
     Wert (`?tage=`) und ein weggelassener Parameter. Bei welchen Eingaben hast du das Ergebnis
-    so erwartet, bei welchen nicht? Beachte vor allem `?tage=`: Dort bekommst du `null`, nicht
-    den Standardwert.
+    so erwartet, bei welchen nicht? Beachte vor allem `?tage=`: Bekommst du dort den Standardwert
+    oder `null`? Schreibe auf, was du siehst.
 
     **Aufgabe 3 – Tabelle:** Lege eine Tabelle mit Spalten *Eingabe*, *erwartet*, *tatsächlich*
     und *Statuscode* an. Schreibe dazu in zwei Sätzen, was passiert wäre, wenn du `tage` ohne
@@ -165,9 +165,9 @@ abschnitte:
 
       * Eingaben aus dem Query-String sind **Text**. Auch `?tage=7` liefert den Text `"7"`, keine
         Zahl.
-      * Die Eingabe kann **fehlen** oder **leer** sein. Laravel macht aus einem leeren Wert
-        (`?tage=`) standardmäßig `null`, nicht `""`. Ein leerer Wert ersetzt den Standardwert also
-        **nicht**.
+      * Die Eingabe kann **fehlen** oder **leer** sein. Laravel wandelt leere Werte
+        (`?tage=`) standardmäßig in `null` um. Was `query('tage', '7')` bei `?tage=` dann
+        liefert, beobachtest du am Projekttag selbst.
 
       Du kannst Eingaben also nicht einfach rechnen. Du musst sie erst prüfen.
 
@@ -253,8 +253,8 @@ abschnitte:
 
       Das Prüfen von Hand ist mühsam und fehleranfällig. Laravel hat dafür eine eigene
       **Validierung**, die du in Woche 13 kennenlernst. Bis dahin prüfst du so von Hand. Laravel antwortet bei
-      einem Validierungsfehler in JSON-Anfragen meist mit **422** statt 400. Beide Codes sind gültig. Wichtig
-      ist, dass du sie in der API-Doku festhältst. Das Prinzip bleibt dasselbe: **Erst prüfen, dann benutzen.**
+      einem Validierungsfehler in JSON-Anfragen meist mit **422** statt 400. Deshalb antwortet deine Handprüfung hier mit 400, Laravels
+      Validierung später meist mit 422. Das Prinzip bleibt dasselbe: **Erst prüfen, dann benutzen.**
     quiz:
       - frage: "Warum ist `(int) \"abc\"` für Eingaben gefährlich?"
         erklaerung: "Die Umwandlung ergibt still `0`. Der Fehler bleibt unsichtbar, und du rechnest mit einem falschen Wert."
@@ -273,7 +273,7 @@ abschnitte:
         antworten:
           - { text: "Es prüft nicht, ob die Zahl in einem sinnvollen Bereich liegt.", richtig: true }
           - { text: "Es prüft nicht, ob der Wert überhaupt eine ganze Zahl ist.", richtig: false }
-          - { text: "Es lässt negative Zahlen grundsätzlich nicht zu, auch sinnvolle nicht.", richtig: false }
+          - { text: "Es liefert für ungültige Werte `0` statt `false`.", richtig: false }
     aufgaben:
       - typ: begriff_finden
         anweisung: Welches Wort ist gemeint?
