@@ -15,6 +15,11 @@ from rest_framework.views import APIView
 
 from core.anmeldung import angemeldeter_nutzer
 from lernen.aufgaben import UngueltigeAntwort, werte_aufgabe_aus
+from lernen.auswertung import (
+    erstelle_lernprotokoll,
+    erstelle_wochenzusammenfassung,
+    speichere_wochentexte,
+)
 from lernen.dashboard import erstelle_dashboard
 from lernen.heimweg import (
     RUNDE_MAX,
@@ -69,6 +74,7 @@ from lernen.serializers import (
     TestSerializer,
     ThemaDetailSerializer,
     ThemaSerializer,
+    WochentexteSerializer,
 )
 from lernen.services import (
     ProjektStand,
@@ -518,6 +524,103 @@ class WochenplanView(APIView):
             tag = gewuenscht
         plan = erstelle_wochenplan(angemeldeter_nutzer(request), tag, heute, settings.LERNSTART)
         return Response(asdict(plan))
+
+
+def _lese_datum(request: Request) -> date | Response:
+    """Liest den Parameter `datum` (Standard: heute) oder liefert eine 400-Antwort.
+
+    Args:
+        request: Die Anfrage.
+
+    Returns:
+        Das Datum oder die Fehlerantwort.
+    """
+    text = request.query_params.get("datum")
+    if text is None:
+        return timezone.localdate()
+    try:
+        tag = date.fromisoformat(text)
+    except ValueError:
+        tag = None
+    if tag is None or not MIN_JAHR <= tag.year <= MAX_JAHR:
+        return Response(
+            {"datum": f"Ungültiges Datum, erwartet JJJJ-MM-TT ({MIN_JAHR}–{MAX_JAHR})."},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+    return tag
+
+
+class WochenzusammenfassungView(APIView):
+    """`/api/auswertung/woche/?datum=`: Zahlen und eigene Texte einer Woche."""
+
+    def get(self, request: Request) -> Response:
+        """Liefert die Zusammenfassung der Woche, in der `datum` liegt (Standard: heute).
+
+        Args:
+            request: Die Anfrage.
+
+        Returns:
+            200 mit Zahlen und Texten; 400 bei ungültigem Datum.
+        """
+        tag = _lese_datum(request)
+        if isinstance(tag, Response):
+            return tag
+        zusammenfassung = erstelle_wochenzusammenfassung(
+            angemeldeter_nutzer(request), tag, timezone.localdate(), settings.LERNSTART
+        )
+        return Response(asdict(zusammenfassung))
+
+    def put(self, request: Request) -> Response:
+        """Speichert die Texte der Woche (`lief_gut`, `lief_schlecht`, `eigener_satz`).
+
+        Args:
+            request: Die Anfrage mit Texten (je höchstens 2000 Zeichen).
+
+        Returns:
+            200 mit der aktualisierten Zusammenfassung; 400 bei Fehlern.
+        """
+        tag = _lese_datum(request)
+        if isinstance(tag, Response):
+            return tag
+        eingabe = WochentexteSerializer(data=request.data)
+        eingabe.is_valid(raise_exception=True)
+        nutzer = angemeldeter_nutzer(request)
+        speichere_wochentexte(nutzer, tag, **eingabe.validated_data)
+        zusammenfassung = erstelle_wochenzusammenfassung(
+            nutzer, tag, timezone.localdate(), settings.LERNSTART
+        )
+        return Response(asdict(zusammenfassung))
+
+
+class LernprotokollView(APIView):
+    """`GET /api/auswertung/protokoll/?monat=JJJJ-MM`: Datenbasis des Monats-Lernprotokolls."""
+
+    def get(self, request: Request) -> Response:
+        """Liefert bearbeitete Kapitel, erreichte Ziele und Verbesserungsbedarf des Monats.
+
+        Args:
+            request: Die Anfrage mit `monat` (Standard: laufender Monat).
+
+        Returns:
+            200 mit dem Protokoll; 400 bei ungültigem Monat.
+        """
+        heute = timezone.localdate()
+        text = request.query_params.get("monat", f"{heute.year:04d}-{heute.month:02d}")
+        try:
+            jahr_text, monat_text = text.split("-")
+            jahr, monat = int(jahr_text), int(monat_text)
+            gueltig = MIN_JAHR <= jahr <= MAX_JAHR and 1 <= monat <= 12
+        except ValueError:
+            gueltig = False
+        if not gueltig:
+            return Response(
+                {"monat": "Ungültiger Monat, erwartet JJJJ-MM."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        protokoll = erstelle_lernprotokoll(
+            angemeldeter_nutzer(request), jahr, monat, heute, settings.LERNSTART
+        )
+        return Response(asdict(protokoll))
 
 
 class TestDetailView(generics.RetrieveAPIView[Test]):

@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-14
+- feat: Auswertung (G9): Wochenzusammenfassung mit eigenen Texten, Datenbasis und Seite für das monatliche Lernprotokoll (Ausdruck als PDF). Neues Modell `Wochenrueckblick` (Migration 0008).
 - feat: Oberfläche für Rückblick (aufklappbar am Kapitelanfang), vier Aufgabentypen (unter dem Kapitel) und Heimweg-Quiz (`/heimweg`, Link in „Lernen“). Alles prüft das Backend.
 - feat: neue Oberfläche (G8): fünf Reiter (Start, Lernen, Lernpfad, Projekt, Auswertung) mit Reiterleiste unten, Start-Hub mit „Weiter“-Knopf, Nachholen, Jahresprojekt-Karten mit Abschluss. Alter Wochenplan (Seite und Tests) entfernt. Farben und Schriften zentral in `index.css`.
 - feat: Jahresprojekt-Ansicht (G7): Gesamtsteckbrief und acht Bauteile mit Steckbrief (`inhalte/jahresprojekt.yaml`), Freischaltung nach vorherigem Bauteil, Fortschritt über Projekttage. Neue Modelle `Jahresprojekt`, `Projektbauteil`, `BauteilAbschluss`, `ProjekttagErledigt`, Feld `Projekttag.bauteil` (Migration 0007), Service `lernen/jahresprojekt.py`, drei Endpunkte.

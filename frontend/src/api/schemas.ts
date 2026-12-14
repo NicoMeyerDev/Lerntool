@@ -322,3 +322,32 @@ export const heimwegStatistikSchema = z.object({
   ),
 })
 export type HeimwegStatistik = z.infer<typeof heimwegStatistikSchema>
+
+/** Wochenzusammenfassung: Zahlen vom Backend und eigene Texte. */
+export const wochenzusammenfassungSchema = z.object({
+  woche_start: z.string(),
+  woche_ende: z.string(),
+  abschnitte_gelesen: z.number(),
+  quizze_bearbeitet: z.number(),
+  tests_bearbeitet: z.number(),
+  projekttage_erledigt: z.number(),
+  trefferquote_prozent: z.number().nullable(),
+  liegen_geblieben: z.number().nullable(),
+  lief_gut: z.string(),
+  lief_schlecht: z.string(),
+  eigener_satz: z.string(),
+})
+export type Wochenzusammenfassung = z.infer<typeof wochenzusammenfassungSchema>
+
+/** Datenbasis des Monats-Lernprotokolls. */
+export const lernprotokollSchema = z.object({
+  jahr: z.number(),
+  monat: z.number(),
+  bearbeitet: z.array(
+    z.object({ thema: z.string(), woche: z.string(), kapitel: z.string(), am: z.string() }),
+  ),
+  erreicht: z.array(z.object({ titel: z.string(), beleg: z.string(), am: z.string() })),
+  verbesserung: z.array(z.object({ titel: z.string(), beleg: z.string(), am: z.string() })),
+  liegen_geblieben: z.number().nullable(),
+})
+export type Lernprotokoll = z.infer<typeof lernprotokollSchema>

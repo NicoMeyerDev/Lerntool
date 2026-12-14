@@ -33,7 +33,7 @@ Regeln: Immer die oberste offene Aufgabe aus „Jetzt“ bearbeiten. Aufgaben au
 - [x] **G6 Heimweg-Quiz mit Leitner:** 5 Fächer, Intervalle 1/3/7/14/30 Tage, Statistik pro Thema. Logik im Service.
 - [x] **G7 Jahresprojekt-Ansicht:** Gesamtsteckbrief, 8 Bauteile mit Steckbrief, Freischaltung nach Voraussetzung, Fortschritt pro Bauteil.
 - [x] **G8 Neue Oberfläche:** fünf Reiter (Start, Lernen, Lernpfad, Projekt, Auswertung) nach Abschnitt 10 der Neuplanung. Design-Tokens zentral.
-- [ ] **G9 Auswertung:** Wochenzusammenfassung, Trefferquote, Lernprotokoll-PDF pro Monat.
+- [x] **G9 Auswertung:** Wochenzusammenfassung, Trefferquote, Lernprotokoll-PDF pro Monat.
 - [ ] **G10 Inhalte Stufe 1, Wochen 1 bis 8** mit Fragenpool, Security-Einheiten der Stufe 1 (zunächst mit Untertiteln), Projekttagen. Jede Woche einzeln mit `quellenpruefer`.
 - [ ] **G11 Rollen-Durchläufe:** automatisierte Durchläufe (neuer Lernender, Lernender mit Rückstand, Handy und PC), z. B. mit Playwright.
 - [ ] **G12 Hosting:** erst nach Entscheidung des Lernenden (siehe `docs/OFFEN.md`).

@@ -759,3 +759,36 @@ class ProjekttagErledigt(models.Model):
     def __str__(self) -> str:
         """Gibt Nutzer und Projekttag zurück."""
         return f"{self.nutzer}: {self.projekttag}"
+
+
+class Wochenrueckblick(models.Model):
+    """Die Wochenzusammenfassung eines Nutzers vom Freitag (eigene Worte, Backlog G9).
+
+    Die Zahlen berechnet das Backend aus dem Fortschritt. Hier stehen nur die Texte,
+    die der Lernende selbst schreibt.
+    """
+
+    nutzer = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="wochenrueckblicke"
+    )
+    woche_start = models.DateField(help_text="Montag der Woche.")
+    lief_gut = models.TextField(blank=True)
+    lief_schlecht = models.TextField(blank=True)
+    eigener_satz = models.TextField(blank=True)
+    geaendert_am = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        """Ein Eintrag je Nutzer und Woche sowie Anzeigenamen."""
+
+        ordering = ["-woche_start"]
+        verbose_name = "Wochenrückblick"
+        verbose_name_plural = "Wochenrückblicke"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["nutzer", "woche_start"], name="wochenrueckblick_einmal_je_woche"
+            ),
+        ]
+
+    def __str__(self) -> str:
+        """Gibt Nutzer und Woche zurück."""
+        return f"{self.nutzer}: Woche ab {self.woche_start}"
