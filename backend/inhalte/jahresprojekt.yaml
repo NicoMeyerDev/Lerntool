@@ -1,0 +1,77 @@
+titel: Team-Belastungsanalyse
+ziel: >-
+  Eine Laravel-API, die Trainingsdaten von Spielern einliest, Belastungskennzahlen berechnet
+  und Trainern und Spielern ausgibt. Am Ende gibt es eine Abschlusspräsentation.
+sinn: >-
+  Du wendest jede Woche an, was du lernst, an einem einzigen durchgehenden Projekt. So wächst
+  aus kleinen Skripten Schritt für Schritt eine echte Backend-Anwendung, wie sie im Betrieb
+  vorkommt.
+umfang: >-
+  Dazu gehören: Einlesen von Trainingsdateien, Datenbank, Importe mit Prüfung, Auswertung der
+  Belastung, Anmeldung mit Rollen, Hintergrundaufgaben, Tests und Auslieferung. Das Backend
+  baust du selbst, die Oberfläche übernimmt die KI. Es gibt nur erfundene Beispieldaten. Echte
+  Gesundheits- und Teamdaten sind vorerst ausgeschlossen, bis Datenschutz und Datenquelle
+  geklärt sind.
+bauteile:
+  - slug: trainingswerte-bewerten
+    titel: Trainingswerte bewerten
+    ziel: Ein PHP-Skript bewertet fest eingetragene Trainingswerte und gibt eine Einschätzung aus.
+    sinn: Du übst Variablen, Typen, Vergleiche und Kontrollstrukturen an einem Beispiel aus dem Projekt.
+    abdeckung: Der kleinste Kern der Auswertung, noch ohne Dateien und Datenbank.
+    zeit: Woche 1
+    stufe: 1
+  - slug: datei-einlesen-kennzahlen
+    titel: Datei einlesen und Kennzahlen berechnen
+    ziel: Das Skript liest eine Trainingsdatei ein und berechnet Kennzahlen daraus.
+    sinn: Du lernst, Daten aus Dateien sicher zu lesen und mit Funktionen und Klassen zu strukturieren.
+    abdeckung: Das Einlesen und die Kennzahlen, die später die API ausliefert.
+    zeit: Wochen 2 bis 3
+    stufe: 1
+  - slug: erste-json-endpunkte
+    titel: Erste Laravel-Endpunkte als JSON
+    ziel: Die ersten Auswertungen sind als dokumentierte JSON-Endpunkte in Laravel abrufbar.
+    sinn: Du verbindest Routing, Controller und Konfiguration zu deiner ersten echten API.
+    abdeckung: Die Schnittstelle nach außen, noch ohne Datenbank.
+    zeit: Wochen 4 bis 7
+    stufe: 1
+  - slug: datenbank-import-openapi-tests
+    titel: Datenbank, TCX-Import, OpenAPI und erste Tests
+    ziel: >-
+      Spieler, Einheiten und Messwerte liegen in der Datenbank. Ein TCX-Import prüft die Daten
+      und speichert sie in einer Transaktion. Die API ist mit OpenAPI beschrieben und hat erste Tests.
+    sinn: Du lernst Eloquent, Migrationen, Validierung und Transaktionen an echten Daten und sicherst sie mit Tests ab.
+    abdeckung: Die Datenhaltung und den Import, die Grundlage aller späteren Auswertungen.
+    zeit: Stufe 2 (Monate 3 bis 4)
+    stufe: 2
+  - slug: login-rollen-queue-wochenbericht
+    titel: Login, Rollen, Queue und Wochenbericht
+    ziel: >-
+      Trainer und Spieler melden sich an und sehen nur ihre Daten. Die Belastung wird über eine
+      Queue berechnet, der Wochenbericht entsteht über den Scheduler.
+    sinn: Du lernst Authentifizierung, Policies, Events, Queues und den Scheduler an einem Projekt, das echte Rechte braucht.
+    abdeckung: Zugriffsschutz und Hintergrundverarbeitung.
+    zeit: Stufe 3 (Monate 5 bis 6)
+    stufe: 3
+  - slug: testsuite-performance-ci-deployment
+    titel: Testsuite, Performance, CI und Deployment
+    ziel: >-
+      Eine vollständige Testsuite, eine Performance-Analyse mit Query-Optimierung, ein CI-Workflow
+      und ein Deployment des Projekts.
+    sinn: Du machst die Anwendung zuverlässig, schnell und auslieferbar, so wie es im Betrieb erwartet wird.
+    abdeckung: Qualitätssicherung und Betrieb.
+    zeit: Stufe 4 (Monate 7 bis 8)
+    stufe: 4
+  - slug: funktion-umbauen
+    titel: Eine Funktion umbauen, ohne die API zu brechen
+    ziel: Eine bestehende Funktion wird umgebaut, die API bleibt kompatibel und die Daten bleiben konsistent.
+    sinn: Du übst, bestehenden Code zu verstehen und sicher zu verändern, wie bei der Migration von Yii2 zu Laravel im Betrieb.
+    abdeckung: Wartung und Umbau einer vorhandenen Funktion des Projekts.
+    zeit: Stufe 5 (Monate 9 bis 10)
+    stufe: 5
+  - slug: zusatzfeature-datenschutz
+    titel: Zusatz-Feature und Datenschutz-Check
+    ziel: Du planst und baust ein eigenes Zusatz-Feature und prüfst das Projekt auf Datenschutz.
+    sinn: Du zeigst, dass du ein Feature von der Idee bis zur Auslieferung selbst verantworten kannst.
+    abdeckung: Der Abschluss des Projekts und die Präsentation.
+    zeit: Stufe 6 (Monate 11 bis 12)
+    stufe: 6

@@ -198,6 +198,8 @@ Alle Endpunkte außer `health` und `login` brauchen den Header `Authorization: T
 | `GET /api/abschnitte/<id>/aufgaben/`, `POST /api/aufgaben/<id>/pruefen/` | Übungsaufgaben ohne Lösung, Antwort prüfen |
 | `POST /api/heimweg/runden/`, `GET …/<id>/`, `POST …/<id>/antwort/` | Heimweg-Quiz: Runde starten (15 bis 20 Fragen), Stand, Frage beantworten |
 | `GET /api/heimweg/statistik/` | Trefferquote und Karteikasten je Thema |
+| `GET /api/jahresprojekt/` | Gesamtsteckbrief und die Bauteile mit Freischaltung und Fortschritt |
+| `PUT /api/jahresprojekt/bauteile/<id>/abschluss/`, `PUT /api/projekttage/<id>/erledigt/` | Bauteil abschließen, Projekttag erledigen |
 | `GET /api/nachholen/` | Liegengebliebene Kapitel (Anzahl und die ältesten Einträge) |
 | `GET`/`POST /api/abschnitte/<id>/rueckblick/` | Rückblick: Fragen zum vorigen Kapitel holen und auswerten (nicht gespeichert) |
 | `GET /api/fortschritt/`, `GET /api/dashboard/` | Fortschritt, Abzeichen, Meilensteine |

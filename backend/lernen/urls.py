@@ -44,6 +44,17 @@ urlpatterns = [
         name="heimweg-antwort",
     ),
     path("heimweg/statistik/", views.HeimwegStatistikView.as_view(), name="heimweg-statistik"),
+    path("jahresprojekt/", views.JahresprojektView.as_view(), name="jahresprojekt"),
+    path(
+        "jahresprojekt/bauteile/<int:pk>/abschluss/",
+        views.BauteilAbschlussView.as_view(),
+        name="bauteil-abschluss",
+    ),
+    path(
+        "projekttage/<int:pk>/erledigt/",
+        views.ProjekttagErledigtView.as_view(),
+        name="projekttag-erledigt",
+    ),
     path("fortschritt/", views.FortschrittListeView.as_view(), name="fortschritt"),
     path("dashboard/", views.DashboardView.as_view(), name="dashboard"),
     path("wochenplan/", views.WochenplanView.as_view(), name="wochenplan"),

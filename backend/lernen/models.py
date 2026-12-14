@@ -188,10 +188,18 @@ class Abschnitt(models.Model):
 class Projekttag(models.Model):
     """Projekttag am Freitag einer Woche: eine Anwendungsaufgabe zum Jahresprojekt.
 
-    Der Fortschritt zum Projekttag kommt mit der Jahresprojekt-Ansicht (Backlog G7).
+    Erledigt-Stände stehen in `ProjekttagErledigt`; das Bauteil gehört zum Jahresprojekt (G7).
     """
 
     lektion = models.OneToOneField(Lektion, on_delete=models.CASCADE, related_name="projekttag")
+    bauteil = models.ForeignKey(
+        "Projektbauteil",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="projekttage",
+        help_text="Bauteil des Jahresprojekts, an dem an diesem Tag gearbeitet wird.",
+    )
     titel = models.CharField(max_length=200)
     beschreibung = models.TextField(help_text="Aufgabenstellung als Markdown.")
 
@@ -649,3 +657,105 @@ class HeimwegFrage(models.Model):
     def __str__(self) -> str:
         """Gibt die Frage zurück."""
         return str(self.frage)
+
+
+class Jahresprojekt(models.Model):
+    """Gesamtsteckbrief des Jahresprojekts (es gibt genau einen Eintrag).
+
+    Die App beschreibt das Projekt nur. Der Code des Projekts liegt im eigenen Repo.
+    """
+
+    titel = models.CharField(max_length=200)
+    ziel = models.TextField(help_text="Was entsteht am Ende?")
+    sinn = models.TextField(help_text="Warum dieses Projekt? Sinn und Zweck.")
+    umfang = models.TextField(help_text="Was gehört dazu, was nicht?")
+
+    class Meta:
+        """Anzeigenamen."""
+
+        verbose_name = "Jahresprojekt"
+        verbose_name_plural = "Jahresprojekte"
+
+    def __str__(self) -> str:
+        """Gibt den Titel zurück."""
+        return self.titel
+
+
+class Projektbauteil(models.Model):
+    """Ein Bauteil des Jahresprojekts mit Steckbrief.
+
+    Alle Bauteile sind lesbar. Bearbeitbar ist ein Bauteil erst, wenn das vorherige
+    abgeschlossen ist (Voraussetzungsregel). Abgeschlossene bleiben offen.
+    """
+
+    slug = models.SlugField(max_length=100, unique=True)
+    titel = models.CharField(max_length=200)
+    ziel = models.TextField(help_text="Steckbrief: Was soll das Bauteil können?")
+    sinn = models.TextField(help_text="Steckbrief: Sinn und Zweck.")
+    abdeckung = models.TextField(help_text="Welchen Teil des Gesamtprojekts deckt es ab?")
+    zeit = models.CharField(max_length=100, help_text="Zeitschätzung, z. B. „Wochen 2–3“.")
+    stufe = models.PositiveSmallIntegerField(help_text="Stufe (1 bis 6), in der es gebaut wird.")
+    reihenfolge = models.PositiveIntegerField(unique=True)
+
+    class Meta:
+        """Sortierung und Anzeigenamen."""
+
+        ordering = ["reihenfolge"]
+        verbose_name = "Projektbauteil"
+        verbose_name_plural = "Projektbauteile"
+
+    def __str__(self) -> str:
+        """Gibt den Titel zurück."""
+        return self.titel
+
+
+class BauteilAbschluss(models.Model):
+    """Ein Nutzer hat ein Bauteil des Jahresprojekts abgeschlossen."""
+
+    nutzer = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="bauteil_abschluesse"
+    )
+    bauteil = models.ForeignKey(
+        Projektbauteil, on_delete=models.CASCADE, related_name="abschluesse"
+    )
+    abgeschlossen_am = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        """Ein Eintrag je Nutzer und Bauteil sowie Anzeigenamen."""
+
+        verbose_name = "Bauteil-Abschluss"
+        verbose_name_plural = "Bauteil-Abschlüsse"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["nutzer", "bauteil"], name="abschluss_einmal_je_bauteil"
+            ),
+        ]
+
+    def __str__(self) -> str:
+        """Gibt Nutzer und Bauteil zurück."""
+        return f"{self.nutzer}: {self.bauteil}"
+
+
+class ProjekttagErledigt(models.Model):
+    """Ein Nutzer hat einen Projekttag erledigt."""
+
+    nutzer = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="erledigte_projekttage"
+    )
+    projekttag = models.ForeignKey(Projekttag, on_delete=models.CASCADE, related_name="erledigt")
+    erledigt_am = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        """Ein Eintrag je Nutzer und Projekttag sowie Anzeigenamen."""
+
+        verbose_name = "Erledigter Projekttag"
+        verbose_name_plural = "Erledigte Projekttage"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["nutzer", "projekttag"], name="projekttag_einmal_je_nutzer"
+            ),
+        ]
+
+    def __str__(self) -> str:
+        """Gibt Nutzer und Projekttag zurück."""
+        return f"{self.nutzer}: {self.projekttag}"

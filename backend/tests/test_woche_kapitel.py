@@ -167,7 +167,9 @@ def test_api_liefert_startmaske_schwierigkeit_und_projekttag(
         "Sinn",
         "Zeit",
     )
-    assert daten["projekttag"] == {"titel": "Freitag", "beschreibung": "Bauen"}
+    projekttag = daten["projekttag"]
+    assert (projekttag["titel"], projekttag["beschreibung"]) == ("Freitag", "Bauen")
+    assert (projekttag["bauteil"], projekttag["erledigt"]) == (None, False)
     assert daten["abschnitte"][0]["schwierigkeit"] == 2
 
 
