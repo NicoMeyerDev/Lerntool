@@ -1,0 +1,550 @@
+titel: "Woche 1: Variablen, Typen und Vergleiche"
+zusammenfassung: Die erste Woche der Stufe 1. Du schreibst deine ersten PHP-Skripte und lernst, warum `===` oft die bessere Wahl ist als `==`.
+woche: 1
+ziel: Du kannst ein kleines PHP-Skript schreiben und starten, mit Variablen und Typen arbeiten, Werte sicher vergleichen und mit Bedingungen und Schleifen steuern.
+sinn: Alles Weitere in PHP und Laravel baut darauf auf. Wer Typen und Vergleiche versteht, vermeidet schon in Woche 1 einen der häufigsten Fehler, an dem später auch die Sicherheit hängt.
+zeit: "5 Kapitel à 20 bis 30 Minuten, dazu der Projekttag am Freitag"
+quellen:
+  - titel: PHP-Handbuch – Types
+    url: https://www.php.net/manual/en/language.types.php
+  - titel: PHP-Handbuch – Strings
+    url: https://www.php.net/manual/en/language.types.string.php
+  - titel: PHP-Handbuch – Comparison operators
+    url: https://www.php.net/manual/en/language.operators.comparison.php
+  - titel: PHP-Handbuch – Comparisons of $a with $b (Vergleichstabellen)
+    url: https://www.php.net/manual/en/types.comparisons.php
+  - titel: PHP-Handbuch – match
+    url: https://www.php.net/manual/en/control-structures.match.php
+  - titel: PHP-Handbuch – Kontrollstrukturen
+    url: https://www.php.net/manual/en/language.control-structures.php
+  - titel: PHP-Handbuch – hash_equals
+    url: https://www.php.net/manual/en/function.hash-equals.php
+  - titel: PHP-Handbuch – Type declarations (Strict typing)
+    url: https://www.php.net/manual/en/language.types.declarations.php
+  - titel: PHP-Handbuch – str_contains
+    url: https://www.php.net/manual/en/function.str-contains.php
+  - titel: PHP-Handbuch – password_verify
+    url: https://www.php.net/manual/en/function.password-verify.php
+projekttag:
+  titel: Trainingswerte bewerten
+  bauteil: trainingswerte-bewerten
+  beschreibung: |
+    Du schreibst dein erstes Skript für das Jahresprojekt. Es bewertet fest eingetragene
+    Trainingswerte. Es gibt nur erfundene Beispieldaten, keine echten Daten.
+
+    **Aufgabe:** Lege im Skript drei Variablen an, zum Beispiel `$puls = 152;`,
+    `$dauerMinuten = 45;` und `$name = "Testspieler";`. Das Skript gibt aus:
+
+    - einen Satz mit Namen und Werten, zum Beispiel `Testspieler: 45 Minuten, Puls 152`,
+    - eine Einschätzung der Belastung: unter 120 „locker“, unter 160 „mittel“, sonst „hart“
+      (nutze `match` oder `if`/`elseif`),
+    - eine Schleife, die eine Liste von fünf erfundenen Pulswerten durchläuft und den
+      Durchschnitt ausgibt.
+
+    **Typ-Trick zum Nachdenken:** Gib mit `var_dump` aus, was `"150" == 150` und
+    `"150" === 150` ergeben, und schreibe in einem Satz auf, warum.
+
+    Starte das Skript mit `php skript.php`.
+abschnitte:
+  - titel: Variablen und Typen
+    schwierigkeit: 1
+    inhalt: |
+      Eine **Variable** ist eine beschriftete Schublade. In PHP beginnt ihr Name mit `$`.
+
+      ```php
+      <?php
+
+      $name = "Nico";
+      $alter = 30;
+      $groesse = 1.82;
+      $aktiv = true;
+      $nichts = null;
+      ```
+
+      PHP kennt diese Grundtypen: `int` (ganze Zahl), `float` (Kommazahl), `string` (Text),
+      `bool` (`true` oder `false`) und `null` (kein Wert). Welchen Typ ein Wert hat, zeigt
+      dir `var_dump`:
+
+      ```php
+      var_dump($alter);   // int(30)
+      var_dump($groesse); // float(1.82)
+      var_dump($name);    // string(4) "Nico"
+      ```
+
+      **Bild:** Der Typ ist das Etikett auf der Schublade. `"5"` (Text) und `5` (Zahl) sehen
+      ähnlich aus, haben aber ein anderes Etikett.
+
+      PHP legt den Typ selbst fest, je nach Wert (**dynamische Typisierung**).
+      Mit `declare(strict_types=1);` ganz oben in der Datei wird PHP bei Funktionsaufrufen
+      strenger. Das brauchst du ab der Woche mit Funktionen.
+
+      *Python-Brücke:* Auch in Python legt der Wert den Typ fest. Neu in PHP sind das `$` vor
+      dem Namen, das Semikolon am Ende jeder Anweisung und `null` statt `None`.
+    quiz:
+      - frage: "Womit beginnt der Name einer Variablen in PHP?"
+        erklaerung: "Variablennamen beginnen immer mit einem Dollarzeichen."
+        antworten:
+          - { text: "mit einem $", richtig: true }
+          - { text: "mit einem @", richtig: false }
+          - { text: "mit einem #", richtig: false }
+      - frage: "Welchen Typ hat der Wert `1.82`?"
+        erklaerung: "Zahlen mit Dezimalpunkt sind `float`."
+        antworten:
+          - { text: "float", richtig: true }
+          - { text: "int", richtig: false }
+          - { text: "string", richtig: false }
+      - frage: "Was ist `null`?"
+        erklaerung: "`null` ist ein eigener Typ und steht für „kein Wert“."
+        antworten:
+          - { text: "ein eigener Typ für „kein Wert“", richtig: true }
+          - { text: "die Zahl Null", richtig: false }
+          - { text: "ein leerer Text", richtig: false }
+    aufgaben:
+      - typ: ausgabe_vorhersagen
+        anweisung: Welche Typangabe gibt PHP aus?
+        erklaerung: "Der Wert steht in Anführungszeichen, also ist er ein Text, auch wenn er wie eine Zahl aussieht."
+        code: |
+          $wert = "42";
+          var_dump($wert);
+        optionen:
+          - 'string(2) "42"'
+          - "int(42)"
+          - "float(42)"
+        richtig: 0
+      - typ: begriff_finden
+        anweisung: Welches Wort ist gemeint?
+        erklaerung: "Mit `var_dump` lässt du dir Typ und Wert einer Variablen anzeigen."
+        beschreibung: Die Funktion, die Typ und Wert einer Variablen ausgibt.
+        begriff: var_dump
+        modus: auswahl
+        optionen:
+          - var_dump
+          - print_all
+          - show_type
+  - titel: Strings und Ausgabe
+    schwierigkeit: 1
+    inhalt: |
+      Ein **String** ist ein Text. Du schreibst ihn in einfache oder doppelte Anführungszeichen.
+      Der Unterschied ist wichtig:
+
+      ```php
+      $name = "Nico";
+
+      echo 'Hallo $name';   // Hallo $name
+      echo "Hallo $name";   // Hallo Nico
+      echo "Hallo {$name}!"; // Hallo Nico!
+      ```
+
+      In **doppelten** Anführungszeichen setzt PHP den Wert der Variablen ein. Das heißt
+      *Interpolation*. In **einfachen** bleibt der Text, wie er ist.
+
+      Texte verbindest du mit einem Punkt:
+
+      ```php
+      echo "Hallo " . $name . "\n";
+      ```
+
+      `\n` ist ein Zeilenumbruch und funktioniert nur in doppelten Anführungszeichen.
+
+      Nützliche Funktionen: `strlen("Hallo")` zählt die Zeichen (5), `strtoupper("php")` macht
+      Großbuchstaben (`PHP`), `str_contains("Laravel", "ave")` prüft, ob ein Text enthalten ist
+      (`true`, ab PHP 8.0).
+
+      *Python-Brücke:* In Python verbindest du Texte mit `+` oder f-Strings. In PHP ist der
+      Verbinder der Punkt, und f-Strings entsprechen den doppelten Anführungszeichen mit `$name`.
+    quiz:
+      - frage: "Was gibt `$name = \"Nico\"; echo 'Hallo $name';` aus?"
+        erklaerung: "In einfachen Anführungszeichen wird die Variable nicht eingesetzt."
+        antworten:
+          - { text: "Hallo $name", richtig: true }
+          - { text: "Hallo Nico", richtig: false }
+          - { text: "Hallo name", richtig: false }
+      - frage: "Mit welchem Zeichen verbindest du in PHP zwei Texte?"
+        erklaerung: "Der Punkt ist der Verbindungsoperator für Texte."
+        antworten:
+          - { text: "mit einem Punkt", richtig: true }
+          - { text: "mit einem Pluszeichen", richtig: false }
+          - { text: "mit einem Komma", richtig: false }
+      - frage: "Was liefert `strlen(\"Hallo\")`?"
+        erklaerung: "`strlen` zählt die Zeichen. „Hallo“ hat 5."
+        antworten:
+          - { text: "5", richtig: true }
+          - { text: "4", richtig: false }
+          - { text: "6", richtig: false }
+    aufgaben:
+      - typ: ausgabe_vorhersagen
+        anweisung: Was gibt das Skript aus?
+        erklaerung: "In doppelten Anführungszeichen wird `$ort` durch den Wert ersetzt."
+        code: |
+          $ort = "Köln";
+          echo "Hallo $ort";
+        optionen:
+          - Hallo Köln
+          - Hallo $ort
+          - Hallo ort
+        richtig: 0
+      - typ: code_puzzle
+        anweisung: Ordne die Zeilen, so dass „Hallo Nico“ ausgegeben wird.
+        erklaerung: "Erst die Variable anlegen, dann ausgeben. `print_text` gibt es in PHP nicht."
+        zeilen:
+          - "<?php"
+          - '$name = "Nico";'
+          - 'echo "Hallo $name";'
+        ablenker:
+          - 'print_text "Hallo $name";'
+  - titel: Vergleiche mit == und ===
+    schwierigkeit: 2
+    inhalt: |
+      PHP kennt zwei Vergleiche, die oft verwechselt werden:
+
+      - `==` (**lose**): gleicht die Typen an und vergleicht dann.
+      - `===` (**strikt**): Wert **und** Typ müssen gleich sein.
+
+      ```php
+      var_dump(1 == 1.0);   // bool(true)  – lose: gleicher Zahlenwert
+      var_dump(1 === 1.0);  // bool(false) – strikt: int gegen float
+      var_dump("1" == "01"); // bool(true)  – beide sind Zahlen-Texte
+      var_dump("1" === "01"); // bool(false) – verschiedene Texte
+      ```
+
+      Beim losen Vergleich zweier **Zahlen-Texte** vergleicht PHP die Zahlenwerte. Deshalb sind
+      `"1"` und `"01"` gleich, und auch `"10"` und `"1e1"`.
+
+      Ab PHP 8 ist ein Text, der keine Zahl ist, nie gleich der Zahl 0: `0 == "a"` ist `false`
+      (in PHP 7 war es `true`). Trotzdem bleiben lose Vergleiche tückisch, zum Beispiel
+      `null == false` (`true`).
+
+      **Regel für den Alltag:** Nimm `===` und `!==`, außer du willst die Umwandlung ganz bewusst.
+
+      **Sicherheit:** Zwei Texte wie `"0e123"` und `"0e456"` gelten beim losen Vergleich als
+      gleich, denn beide lesen sich als Zahl 0 (`0e` bedeutet „mal 10 hoch“). Wer Passwort-Hashes
+      oder Tokens mit `==` vergleicht, kann so ungewollt Gleichheit bekommen. Vergleiche solche
+      Werte mit `===`, besser mit `hash_equals`. Für Passwörter gibt es `password_verify`.
+
+      *Python-Brücke:* In Python gibt es nur `==`, und `1 == "1"` ist dort `False`. PHP ist
+      beim losen Vergleich großzügiger. Das ist die Quelle vieler Überraschungen.
+    quiz:
+      - frage: "Was ergibt `1 === 1.0`?"
+        erklaerung: "`===` prüft auch den Typ. `int` und `float` sind verschieden."
+        antworten:
+          - { text: "false", richtig: true }
+          - { text: "true", richtig: false }
+          - { text: "null", richtig: false }
+      - frage: "Was ergibt `\"1\" == \"01\"`?"
+        erklaerung: "Beide Texte sehen aus wie Zahlen, deshalb vergleicht PHP die Zahlenwerte."
+        antworten:
+          - { text: "true", richtig: true }
+          - { text: "false", richtig: false }
+          - { text: "einen Fehler", richtig: false }
+      - frage: "Was ergibt in PHP 8 `0 == \"a\"`?"
+        erklaerung: "Seit PHP 8 ist ein Text ohne Zahl nicht mehr gleich 0."
+        antworten:
+          - { text: "false", richtig: true }
+          - { text: "true", richtig: false }
+          - { text: "einen Fehler", richtig: false }
+    aufgaben:
+      - typ: ausgabe_vorhersagen
+        anweisung: Was gibt `var_dump` aus?
+        erklaerung: "Beide Seiten sind Zahlen-Texte, deshalb vergleicht PHP die Zahlenwerte 1 und 1."
+        code: |
+          var_dump("1" == "01");
+        optionen:
+          - bool(true)
+          - bool(false)
+        richtig: 0
+      - typ: ausgabe_vorhersagen
+        anweisung: Was gibt `var_dump` aus?
+        erklaerung: "`===` verlangt gleichen Typ. Rechts steht ein Text, links eine Zahl."
+        code: |
+          var_dump(5 === "5");
+        optionen:
+          - bool(true)
+          - bool(false)
+        richtig: 1
+      - typ: fehler_finden
+        anweisung: Tippe die Zeile an, die für den Vergleich von Tokens unsicher ist.
+        erklaerung: "Das Token wird lose mit `==` verglichen. Besser `===`, am besten `hash_equals`."
+        code:
+          - '$gespeichert = "0e123";'
+          - '$eingabe = "0e456";'
+          - 'if ($gespeichert == $eingabe) {'
+          - '    echo "Zugang erlaubt";'
+          - "}"
+        fehlerzeile: 3
+  - titel: if, else und match
+    schwierigkeit: 2
+    inhalt: |
+      Mit **Bedingungen** entscheidet dein Skript, welcher Code läuft.
+
+      ```php
+      $puls = 152;
+
+      if ($puls < 120) {
+          echo "locker";
+      } elseif ($puls < 160) {
+          echo "mittel";
+      } else {
+          echo "hart";
+      }
+      ```
+
+      Bedingungen verknüpfst du mit `&&` (und), `||` (oder) und `!` (nicht).
+
+      Kurzform für zwei Fälle ist der **Ternary-Operator**:
+
+      ```php
+      echo $alter >= 18 ? "volljährig" : "minderjährig";
+      ```
+
+      Wenn du **einen Wert** gegen viele Möglichkeiten prüfst, ist `match` (ab PHP 8.0) oft
+      übersichtlicher:
+
+      ```php
+      $note = 2;
+
+      echo match ($note) {
+          1 => "sehr gut",
+          2 => "gut",
+          default => "andere Note",
+      };
+      ```
+
+      `match` ist anders als der ältere `switch`:
+
+      - Es gibt einen **Wert** zurück.
+      - Es vergleicht **strikt** (wie `===`). `"2"` passt nicht auf `2`.
+      - Es läuft nicht durch, du brauchst kein `break`.
+      - Passt nichts und gibt es kein `default`, wirft PHP einen `UnhandledMatchError`.
+
+      *Python-Brücke:* Python hat dafür `match`/`case` (ab 3.10). In PHP ist `match` ein
+      Ausdruck, der direkt einen Wert liefert.
+    quiz:
+      - frage: "Was gibt `match(\"2\") { 2 => \"Zahl\", \"2\" => \"Text\", default => \"?\" }` aus?"
+        erklaerung: "`match` vergleicht strikt. Der Text `\"2\"` passt zum zweiten Zweig."
+        antworten:
+          - { text: "Text", richtig: true }
+          - { text: "Zahl", richtig: false }
+          - { text: "?", richtig: false }
+      - frage: "Was passiert bei `match`, wenn kein Zweig passt und es kein `default` gibt?"
+        erklaerung: "PHP wirft einen `UnhandledMatchError`."
+        antworten:
+          - { text: "PHP wirft einen UnhandledMatchError.", richtig: true }
+          - { text: "match gibt null zurück.", richtig: false }
+          - { text: "Der erste Zweig wird genommen.", richtig: false }
+      - frage: "Mit welchem Wort prüfst du in einer Kette von Bedingungen den zweiten Fall?"
+        erklaerung: "Nach `if` folgt `elseif` für weitere Bedingungen."
+        antworten:
+          - { text: "elseif", richtig: true }
+          - { text: "elif", richtig: false }
+          - { text: "otherwise", richtig: false }
+    aufgaben:
+      - typ: ausgabe_vorhersagen
+        anweisung: Was wird ausgegeben?
+        erklaerung: "Der Puls 152 ist nicht unter 120, aber unter 160. Damit greift der `elseif`-Zweig."
+        code: |
+          $puls = 152;
+          if ($puls < 120) {
+              echo "locker";
+          } elseif ($puls < 160) {
+              echo "mittel";
+          } else {
+              echo "hart";
+          }
+        optionen:
+          - mittel
+          - locker
+          - hart
+        richtig: 0
+      - typ: begriff_finden
+        anweisung: Welches Wort ist gemeint?
+        erklaerung: "`match` gibt einen Wert zurück und vergleicht strikt."
+        beschreibung: Der Ausdruck seit PHP 8.0, der einen Wert gegen mehrere Möglichkeiten prüft und das Ergebnis zurückgibt.
+        begriff: match
+        modus: eingabe
+  - titel: Schleifen
+    schwierigkeit: 3
+    inhalt: |
+      Eine **Schleife** wiederholt Code. PHP kennt drei wichtige Formen.
+
+      **`for`** zählt: Start, Bedingung, Schritt.
+
+      ```php
+      for ($i = 0; $i < 3; $i++) {
+          echo $i;   // 012
+      }
+      ```
+
+      **`while`** läuft, solange die Bedingung stimmt:
+
+      ```php
+      $i = 3;
+      while ($i > 0) {
+          echo $i--;   // 321
+      }
+      ```
+
+      **`foreach`** geht eine Liste (ein Array) durch. Arrays lernst du in Woche 2 genauer kennen,
+      hier reicht ein kurzer Blick:
+
+      ```php
+      $punkte = [3, 5, 8];
+      $summe = 0;
+
+      foreach ($punkte as $wert) {
+          $summe += $wert;
+      }
+
+      echo $summe;   // 16
+      ```
+
+      Zwei Befehle steuern die Schleife von innen: `continue` springt zum nächsten Durchlauf,
+      `break` beendet die Schleife.
+
+      **Achtung:** Eine `while`-Schleife, die ihre Bedingung nie ändert, läuft endlos. Dann hilft
+      im Terminal `Strg+C`.
+
+      *Python-Brücke:* `foreach ($liste as $wert)` entspricht `for wert in liste:`. Das
+      `for` in PHP entspricht eher einer Zählschleife mit `range`.
+    quiz:
+      - frage: "Was gibt `for ($i = 0; $i < 3; $i++) { echo $i; }` aus?"
+        erklaerung: "`$i` läuft von 0 bis 2, die 3 ist nicht mehr kleiner als 3."
+        antworten:
+          - { text: "012", richtig: true }
+          - { text: "123", richtig: false }
+          - { text: "0123", richtig: false }
+      - frage: "Wozu dient `break` in einer Schleife?"
+        erklaerung: "`break` beendet die Schleife sofort."
+        antworten:
+          - { text: "Es beendet die Schleife.", richtig: true }
+          - { text: "Es springt zum nächsten Durchlauf.", richtig: false }
+          - { text: "Es startet die Schleife neu.", richtig: false }
+      - frage: "Welche Schleife geht ein Array Element für Element durch?"
+        erklaerung: "`foreach` ist dafür gemacht."
+        antworten:
+          - { text: "foreach", richtig: true }
+          - { text: "repeat", richtig: false }
+          - { text: "each", richtig: false }
+    aufgaben:
+      - typ: ausgabe_vorhersagen
+        anweisung: Was gibt das Skript aus?
+        erklaerung: "Bei 2 springt `continue` zum nächsten Durchlauf, bei 4 beendet `break` die Schleife. Ausgegeben werden 1 und 3."
+        code: |
+          foreach ([1, 2, 3, 4] as $z) {
+              if ($z === 2) {
+                  continue;
+              }
+              if ($z === 4) {
+                  break;
+              }
+              echo $z;
+          }
+        optionen:
+          - "13"
+          - "134"
+          - "123"
+        richtig: 0
+      - typ: code_puzzle
+        anweisung: Ordne die Zeilen, so dass die Summe 16 ausgegeben wird.
+        erklaerung: "Erst Liste und Summe anlegen, dann addieren, am Ende ausgeben. `repeat` gibt es in PHP nicht."
+        zeilen:
+          - '$punkte = [3, 5, 8];'
+          - '$summe = 0;'
+          - 'foreach ($punkte as $wert) {'
+          - '    $summe += $wert;'
+          - '}'
+          - 'echo $summe;'
+        ablenker:
+          - 'repeat ($punkte as $wert) {'
+test:
+  zeitlimit_minuten: 30
+  fragen:
+    - frage: "Womit beginnt der Name einer Variablen in PHP?"
+      erklaerung: "Variablennamen beginnen mit einem Dollarzeichen."
+      antworten:
+        - { text: "mit einem $", richtig: true }
+        - { text: "mit einem &", richtig: false }
+        - { text: "mit einem %", richtig: false }
+    - frage: "Welcher Typ gehört zum Wert `true`?"
+      erklaerung: "`true` und `false` sind vom Typ `bool`."
+      antworten:
+        - { text: "bool", richtig: true }
+        - { text: "int", richtig: false }
+        - { text: "string", richtig: false }
+    - frage: "Wie startest du die Datei `skript.php` im Terminal?"
+      erklaerung: "Der Befehl `php` führt die Datei aus."
+      antworten:
+        - { text: "php skript.php", richtig: true }
+        - { text: "start skript.php", richtig: false }
+        - { text: "skript.php run", richtig: false }
+    - frage: "Was ergibt `\"Wert: \" . 5`?"
+      erklaerung: "Der Punkt verbindet beide Werte zu einem Text: „Wert: 5“."
+      antworten:
+        - { text: "Wert: 5", richtig: true }
+        - { text: "Wert: + 5", richtig: false }
+        - { text: "einen Fehler", richtig: false }
+    - frage: "Was gibt `$x = 7; echo \"Zahl $x\";` aus?"
+      erklaerung: "In doppelten Anführungszeichen wird `$x` durch 7 ersetzt."
+      antworten:
+        - { text: "Zahl 7", richtig: true }
+        - { text: "Zahl $x", richtig: false }
+        - { text: "Zahl x", richtig: false }
+    - frage: "Was gibt `echo 'Hallo $name';` aus?"
+      erklaerung: "In einfachen Anführungszeichen wird nichts eingesetzt."
+      antworten:
+        - { text: "Hallo $name", richtig: true }
+        - { text: "Hallo Nico", richtig: false }
+        - { text: "Hallo", richtig: false }
+    - frage: "Was liefert `str_contains(\"Laravel\", \"ave\")`?"
+      erklaerung: "Der Text „ave“ steckt in „Laravel“, also `true`."
+      antworten:
+        - { text: "true", richtig: true }
+        - { text: "false", richtig: false }
+        - { text: "3", richtig: false }
+    - frage: "Was ergibt `1 == 1.0`?"
+      erklaerung: "Beim losen Vergleich zählt nur der Zahlenwert."
+      antworten:
+        - { text: "true", richtig: true }
+        - { text: "false", richtig: false }
+        - { text: "null", richtig: false }
+    - frage: "Was ergibt `\"abc\" === \"ABC\"`?"
+      erklaerung: "Der strikte Vergleich unterscheidet Groß- und Kleinschreibung."
+      antworten:
+        - { text: "false", richtig: true }
+        - { text: "true", richtig: false }
+        - { text: "null", richtig: false }
+    - frage: "Welchen Vergleich nimmst du im Alltag meist?"
+      erklaerung: "`===` prüft Wert und Typ und vermeidet Überraschungen durch Typumwandlung."
+      antworten:
+        - { text: "===", richtig: true }
+        - { text: "==", richtig: false }
+        - { text: "=", richtig: false }
+    - frage: "Was ergibt in PHP 8 `0 == \"a\"`?"
+      erklaerung: "Seit PHP 8 ist ein Text ohne Zahl nicht gleich 0."
+      antworten:
+        - { text: "false", richtig: true }
+        - { text: "true", richtig: false }
+        - { text: "einen Fehler", richtig: false }
+    - frage: "Womit vergleichst du Passwort-Hashes oder Tokens am sichersten?"
+      erklaerung: "`hash_equals` vergleicht in gleichbleibender Zeit und ohne Typtricks."
+      antworten:
+        - { text: "mit hash_equals", richtig: true }
+        - { text: "mit ==", richtig: false }
+        - { text: "mit strlen", richtig: false }
+    - frage: "Was passiert bei `match`, wenn nichts passt und es kein `default` gibt?"
+      erklaerung: "PHP wirft einen `UnhandledMatchError`."
+      antworten:
+        - { text: "Ein UnhandledMatchError wird geworfen.", richtig: true }
+        - { text: "Es wird null zurückgegeben.", richtig: false }
+        - { text: "Der letzte Zweig läuft.", richtig: false }
+    - frage: "Wie vergleicht `match`?"
+      erklaerung: "`match` vergleicht strikt, wie `===`."
+      antworten:
+        - { text: "strikt, wie ===", richtig: true }
+        - { text: "lose, wie ==", richtig: false }
+        - { text: "gar nicht, es zählt die Reihenfolge", richtig: false }
+    - frage: "Welche Schleife läuft, solange eine Bedingung stimmt?"
+      erklaerung: "`while` prüft die Bedingung vor jedem Durchlauf."
+      antworten:
+        - { text: "while", richtig: true }
+        - { text: "foreach", richtig: false }
+        - { text: "until", richtig: false }

@@ -142,3 +142,7 @@ Reine Notiz für die spätere Ausarbeitung (Backlog C6), keine Entscheidung des 
 ## Schriften einbinden (G8)
 
 Space Grotesk, Inter und JetBrains Mono sind im Schrift-Stapel genannt, aber nicht geladen (kein Aufruf bei Google). Vorschlag: Schriftdateien (offene Lizenz) selbst in `frontend/public/fonts` ablegen. Bitte bestätigen.
+
+## Wochen 2 bis 8 der Stufe 1 (G10)
+
+Es fehlt der Wochenplan der Stufe 1 (Themen, Kapitel, Projekttag je Woche). Bitte als `docs/WOCHENPLAN_STUFE_1.md` bereitstellen oder die Themen nennen. Außerdem: Sollen die alten Lektionen „Erste Schritte, Variablen und Typen“ und „Operatoren und Kontrollstrukturen“ ausgeblendet werden, sobald die neuen Wochen stehen? Dazu fehlt noch eine Kennzeichnung „pausiert“ auf Wochenebene.
