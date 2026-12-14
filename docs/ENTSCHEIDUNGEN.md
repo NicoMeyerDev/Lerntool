@@ -366,3 +366,10 @@ Grundlage: `docs/NEUPLANUNG_2027.md`. Sie ergänzt die `CLAUDE.md`. Wo beide sic
 - **Prüfung:** Quellenprüfung durch einen allgemeinen Agenten nach den Regeln aus `.claude/agents/quellenprüfer.md` (der Projekt-Agent war in dieser Sitzung nicht startbar). Ergebnis FREIGABE. Zusätzlich wurden alle Code-Ausgaben mit PHP 8.5 ausgeführt. **Stichproben durch den Lernenden stehen aus**, und die Mehr-KI-Prüfung aus Abschnitt 11 der Neuplanung ist nicht erfolgt.
 - **Alte Lektionen bleiben:** `01-variablen-und-typen` und `02-operatoren-und-kontrollstrukturen` decken ähnlichen Stoff ab und erscheinen neben Woche 1. Der Import löscht nichts. Zusammenführen siehe OFFEN.
 - **Security-Video** zu Typ-Tricks (Stufe 1) ist nicht gebaut (Audio-Werkzeug offen); ein Abschnitt zum Thema steht im Kapitel „Vergleiche“.
+
+## 2026-12-14 – G11 Rollen-Durchläufe
+
+- **Playwright mit erfundenen API-Antworten** (Abfangen von `/api/…` im Browser) statt voller Stack mit Datenbank: schnell, ohne echte Daten und ohne Geheimnisse in der CI. Der Vite-Entwicklungsserver wird dabei gestartet. Alternative: Backend und Datenbank in der CI starten (echter Ende-zu-Ende-Test, mehr Aufwand), siehe unten.
+- **Rollen:** neuer Lernender (Start, alle fünf Bereiche, Projekt mit Sperre), Lernender mit Rückstand (Weiter-Knopf und Nachholen), Bedienung (Reiter mindestens 44 px hoch, kein seitliches Überlaufen), ohne Anmeldung. Je als PC (Desktop Chrome) und Handy (Pixel 7).
+- **Nicht abgedeckt:** Lesen eines Kapitels, Quiz, Aufgaben, Heimweg-Quiz und Lernprotokoll im Browser; echte Anbindung ans Backend. Das sind sinnvolle nächste Durchläufe.
+- **Neue Abhängigkeit:** `@playwright/test` (nur Entwicklung). Der Browser wird in der CI mit `playwright install` geladen.
