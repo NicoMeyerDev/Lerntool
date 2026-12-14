@@ -35,6 +35,7 @@ urlpatterns = [
         views.AbschnittRueckblickView.as_view(),
         name="abschnitt-rueckblick",
     ),
+    path("start/", views.StartView.as_view(), name="start"),
     path("nachholen/", views.NachholenView.as_view(), name="nachholen"),
     path("heimweg/runden/", views.HeimwegRundeStartView.as_view(), name="heimweg-start"),
     path("heimweg/runden/<int:pk>/", views.HeimwegRundeView.as_view(), name="heimweg-runde"),

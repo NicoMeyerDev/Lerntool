@@ -7,21 +7,22 @@
 @theme {
   --color-bg: #070b16;
   --color-surface: #111830;
-  --color-surface-raised: #1b2447;
-  --color-border: #2b3358;
-  --color-text: #e8ecff;
-  --color-text-muted: #9aa3c7;
+  --color-surface-raised: #2a3554;
+  --color-border: #1f2a47;
+  --color-text: #e6eaf2;
+  --color-text-muted: #9aa4bc;
   --color-accent-cyan: #22d3ee;
   --color-accent-violet: #a78bfa;
-  --color-success: #4ade80;
-  --color-warning: #fbbf24;
+  --color-success: #34d399;
+  --color-warning: #f5b454;
   --color-danger: #f87171;
 
   --radius-card: 1rem;
 
   --font-sans:
-    Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --font-display: 'Space Grotesk', Inter, system-ui, sans-serif;
+    'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+    sans-serif;
+  --font-display: 'Space Grotesk', 'Inter Variable', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', Consolas, monospace;
 }
 

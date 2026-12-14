@@ -8,6 +8,11 @@ import { BrowserRouter } from 'react-router'
 
 import App from './App.tsx'
 import { AuthProvider } from './auth/AuthProvider'
+import '@fontsource-variable/inter'
+import '@fontsource/jetbrains-mono/400.css'
+import '@fontsource/jetbrains-mono/600.css'
+import '@fontsource/space-grotesk/500.css'
+import '@fontsource/space-grotesk/700.css'
 import './index.css'
 
 const rootElement = document.getElementById('root')

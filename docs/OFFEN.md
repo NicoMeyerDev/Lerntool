@@ -141,7 +141,7 @@ Reine Notiz für die spätere Ausarbeitung (Backlog C6), keine Entscheidung des 
 
 ## Schriften einbinden (G8)
 
-Space Grotesk, Inter und JetBrains Mono sind im Schrift-Stapel genannt, aber nicht geladen (kein Aufruf bei Google). Vorschlag: Schriftdateien (offene Lizenz) selbst in `frontend/public/fonts` ablegen. Bitte bestätigen.
+**Erledigt (2026-12-14):** Die Schriften werden über die npm-Pakete `@fontsource/*` (offene Lizenz) mit der App ausgeliefert, ohne Aufruf bei Google. Abschnitt 10 der Neuplanung nennt die Schriften ausdrücklich.
 
 ## Wochen 2 bis 8 der Stufe 1 (G10)
 

@@ -86,6 +86,14 @@ async function vorbereiten(page: Page, nachholen: number) {
     const pfad = new URL(route.request().url()).pathname
     const antworten: Record<string, unknown> = {
       '/api/health/': { status: 'ok', datenbank: 'ok' },
+      '/api/start/': {
+        woche: null,
+        woche_gesamt: 48,
+        naechstes:
+          nachholen > 0 ? { abschnitt_id: 5, lektion_id: 7, nummer: 2, titel: 'Arrays' } : null,
+        zuletzt: null,
+        liegen_geblieben: nachholen,
+      },
       '/api/nachholen/': {
         anzahl: nachholen,
         eintraege: nachholen > 0 ? [EINTRAG] : [],

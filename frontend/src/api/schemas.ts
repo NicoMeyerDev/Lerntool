@@ -351,3 +351,30 @@ export const lernprotokollSchema = z.object({
   liegen_geblieben: z.number().nullable(),
 })
 export type Lernprotokoll = z.infer<typeof lernprotokollSchema>
+
+/** Kapitel-Hinweis für die Startseite. */
+export const kapitelHinweisSchema = z.object({
+  abschnitt_id: z.number(),
+  lektion_id: z.number(),
+  nummer: z.number(),
+  titel: z.string(),
+})
+
+/** Stand der Startseite (`GET /api/start/`). */
+export const startSchema = z.object({
+  woche: z
+    .object({
+      lektion_id: z.number(),
+      titel: z.string(),
+      woche: z.number().nullable(),
+      kapitel_erledigt: z.number(),
+      kapitel_gesamt: z.number(),
+      projekttag: z.string().nullable(),
+    })
+    .nullable(),
+  woche_gesamt: z.number(),
+  naechstes: kapitelHinweisSchema.nullable(),
+  zuletzt: kapitelHinweisSchema.nullable(),
+  liegen_geblieben: z.number(),
+})
+export type Startstand = z.infer<typeof startSchema>
