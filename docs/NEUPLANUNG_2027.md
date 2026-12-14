@@ -1,10 +1,12 @@
-# Neuplanung Lern-App 2027
+# Neuplanung Lern-App 2027 (komplette Vorgabe für Claude Code)
 
-> **Für Claude Code.** Diese Datei beschreibt den Umbau der Lern-App ab Dezember 2026. Sie ergänzt die `CLAUDE.md` und ersetzt die alten Backlog-Punkte F1 und F2. Alle Regeln aus der `CLAUDE.md` gelten weiter: deutsche Doku und Commits, Feature-Branches, Tests, `reviewer` und `quellenpruefer`, kein Merge ohne grüne CI.
->
-> Lies vor dem Start: `CLAUDE.md`, `docs/LERNPLAN.md`, `docs/BACKLOG.md`, `docs/ENTSCHEIDUNGEN.md`, `docs/OFFEN.md` und diese Datei.
+## 0. Auftrag an Claude Code
 
----
+Lies zuerst `CLAUDE.md`, dann diese Datei, dann `docs/LERNPLAN.md`, `docs/BACKLOG.md`, `docs/ENTSCHEIDUNGEN.md` und `docs/OFFEN.md`.
+
+Diese Datei ist die neue Grundlage der Lern-App. Du baust die Lern-App komplett, also Backend und Frontend, nach den Regeln der `CLAUDE.md`.
+
+Starte mit Aufgabe G1 aus Abschnitt 13 (nur Doku, kein Code). Arbeite danach die G-Aufgaben der Reihe nach ab, jede auf eigenem Branch mit Tests, `reviewer` und bei Inhalten `quellenpruefer`, und öffne pro Aufgabe einen Pull Request. Stoppe und frag den Nutzer, wenn etwas Geld kostet, Daten löscht oder nicht in dieser Datei steht. Ziel: Stufe 1 bis Mitte Februar 2027 komplett durchspielbar.
 
 ## 1. Ziel in einem Satz
 
@@ -17,7 +19,7 @@ Die App wird der **Übungsplatz zum 12-monatigen Qualifizierungsplan** (Backend-
 | Bereich | Wer baut | Wie |
 |---|---|---|
 | **Diese Lern-App** (Django, DRF, React) | Claude Code | Wie bisher nach `CLAUDE.md`. Der Nutzer ist Lernender und trifft keine technischen Entscheidungen. |
-| **Jahresprojekt** (eigenes Laravel-Repo, später) | Backend: **der Nutzer selbst**. Frontend: KI | Im Projekt-Repo arbeitet Claude als **Mentor**: keine fertigen Lösungen, kleine Schritte, gezielte Fragen, Hinweise auf typische Fehler, Analogien. Vorlage: `CLAUDE_JAHRESPROJEKT.md`. |
+| **Jahresprojekt** (eigenes Laravel-Repo, später) | Backend: **der Nutzer selbst**. Frontend: KI | Im Projekt-Repo arbeitet Claude als **Mentor**: keine fertigen Lösungen, kleine Schritte, gezielte Fragen, Hinweise auf typische Fehler, Analogien. Vorlage: Anhang A am Ende dieser Datei. |
 
 Die Lern-App beschreibt das Jahresprojekt nur (Steckbriefe, Bauteile, Fortschritt). Sie enthält keinen Laravel-Code des Projekts.
 
@@ -31,7 +33,7 @@ Diese Punkte sind mit dem Nutzer geklärt. In `docs/ENTSCHEIDUNGEN.md` übernehm
 4. **Voraussetzungsregel:** Jeder Projektschritt und jeder Meilenstein nutzt nur, was vorher gelernt wurde. Beispiel: Login erst in Woche 17, nicht in Woche 1.
 5. **Spielerisch statt Punkte:** keine XP, keine Level, keine Tages-Serie. Sichtbar ist echter Fortschritt (Kapitel, Bauteile, Meilensteine). Abzeichen nur für echte Meilensteine.
 6. **Kein Offline-Modus und kein Service Worker.** Die App bleibt installierbar (Web-Manifest und HTTPS). Das Minispiel braucht Internet.
-7. **Kein automatisches Kürzen, keine Pufferwochen.** Liegengebliebenes landet im Bereich „Nachholen“. Die Wochenauswertung zeigt die Anzahl.
+7. **Kein automatisches Kürzen, keine Pufferwochen.** Liegengebliebenes landet im Bereich "Nachholen". Die Wochenauswertung zeigt die Anzahl.
 8. **Keine KI-Bewertung von Freitext, keine Checklisten-Bewertung.** Stattdessen die Minispiele aus Abschnitt 6.
 9. **Kein Eingangstest.**
 10. **Pausiert:** Englisch, AI Engineering, Django- und Backend-Wiederholung. Die Inhalte bleiben im Repo, werden aber nicht mehr angezeigt oder weitergebaut.
@@ -44,12 +46,12 @@ Jede Stufe entspricht einer Phase. Ein Projektteil kommt erst, wenn sein Thema l
 
 | Stufe | Monate | Thema laut Plan | Bauteil im Jahresprojekt |
 |---|---|---|---|
-| 1 | 1–2 | PHP 8, Typisierung, OOP, Composer, Laravel-Struktur, Routing, Controller, Middleware, DI, Konfiguration | Skript bewertet Trainingswerte (W1). Datei einlesen, Kennzahlen (W2–3). Erste Laravel-Endpunkte als JSON, dokumentiert (W4–7). |
-| 2 | 3–4 | Eloquent, Query Builder, Migrationen, Beziehungen, Transaktionen, Validierung, API Resources, Fehlerbehandlung, OpenAPI | Datenbank (Spieler, Einheiten, Messwerte), TCX-Import mit Validierung und Transaktion, OpenAPI-Doku, erste Tests |
-| 3 | 5–6 | Auth, Policies und Gates, Events, Queues, Cache, Scheduler, Tests | Login, Rollen Trainer und Spieler, Belastung per Queue, Wochenbericht per Scheduler |
-| 4 | 7–8 | Teststrategie, Debugging, Profiling, Query-Optimierung, Logging, Monitoring, CI/CD, Deployment | Testsuite, Performance-Analyse, CI-Workflow, Deployment |
-| 5 | 9–10 | Bestehende Funktionen analysieren und umbauen (im Betrieb: Yii2 zu Laravel) | Eine Funktion umbauen, ohne die API zu brechen; Daten konsistent migrieren |
-| 6 | 11–12 | Abschlussprojekt mit Präsentation | Zusatz-Feature selbst planen und bauen, Datenschutz-Check |
+| 1 | 1-2 | PHP 8, Typisierung, OOP, Composer, Laravel-Struktur, Routing, Controller, Middleware, DI, Konfiguration | Skript bewertet Trainingswerte (W1). Datei einlesen, Kennzahlen (W2-3). Erste Laravel-Endpunkte als JSON, dokumentiert (W4-7). |
+| 2 | 3-4 | Eloquent, Query Builder, Migrationen, Beziehungen, Transaktionen, Validierung, API Resources, Fehlerbehandlung, OpenAPI | Datenbank (Spieler, Einheiten, Messwerte), TCX-Import mit Validierung und Transaktion, OpenAPI-Doku, erste Tests |
+| 3 | 5-6 | Auth, Policies und Gates, Events, Queues, Cache, Scheduler, Tests | Login, Rollen Trainer und Spieler, Belastung per Queue, Wochenbericht per Scheduler |
+| 4 | 7-8 | Teststrategie, Debugging, Profiling, Query-Optimierung, Logging, Monitoring, CI/CD, Deployment | Testsuite, Performance-Analyse, CI-Workflow, Deployment |
+| 5 | 9-10 | Bestehende Funktionen analysieren und umbauen (im Betrieb: Yii2 zu Laravel) | Eine Funktion umbauen, ohne die API zu brechen; Daten konsistent migrieren |
+| 6 | 11-12 | Abschlussprojekt mit Präsentation | Zusatz-Feature selbst planen und bauen, Datenschutz-Check |
 
 Der vollständige Wochenplan (48 Wochen, Thema, Projektschritt, Projekttag) steht im Plan-Dokument. **Vor dem Bau einer Stufe** den Wochenplan dieser Stufe als `docs/WOCHENPLAN_STUFE_<n>.md` ins Repo übernehmen und mit dem Nutzer abstimmen.
 
@@ -58,7 +60,7 @@ Der vollständige Wochenplan (48 Wochen, Thema, Projektschritt, Projekttag) steh
 ## 5. Ablauf einer Einheit (Kapitel)
 
 1. **Rückblick:** eine Handvoll kurzer Fragen zum vorigen Kapitel.
-2. **Lernkarten:** eine Karte pro Bildschirm, Bild oder animierte Grafik, Vorlese-Funktion abschaltbar, Python-Brücke („In Python ist …, in PHP …“).
+2. **Lernkarten:** eine Karte pro Bildschirm, Bild oder animierte Grafik, Vorlese-Funktion abschaltbar, Python-Brücke ("In Python ist ..., in PHP ...").
 3. **Anwenden:** aktive Aufgaben (Ausgabe vorhersagen, Code-Puzzle, Fehler finden).
 4. **Beweisen:** kurzes Quiz.
 
@@ -126,8 +128,8 @@ Klickbarer Entwurf als Vorlage: <https://claude.ai/artifact/6Ec8vhgSeJXosPSueJwo
 
 **Fünf Reiter:**
 
-1. **Start (Hub):** wo stehe ich, zuletzt abgeschlossenes Kapitel, Liegengebliebenes, ein motivierender Spruch, ein großer Knopf „Weiter mit Kapitel …“.
-2. **Lernen:** Wochenmodule mit Startmaske, Security-Videos, Bereich „Nachholen“, Minispiele.
+1. **Start (Hub):** wo stehe ich, zuletzt abgeschlossenes Kapitel, Liegengebliebenes, ein motivierender Spruch, ein großer Knopf "Weiter mit Kapitel ...".
+2. **Lernen:** Wochenmodule mit Startmaske, Security-Videos, Bereich "Nachholen", Minispiele.
 3. **Lernpfad:** Weg vom 01.04.2027 bis zum Abschluss, Wochen als Stationen, Projekttage als Meilensteine.
 4. **Projekt:** Steckbrief des Gesamtprojekts (Ziel, Sinn, Umfang) und eine Karte pro Bauteil. Jede Karte öffnet einen Steckbrief: Thema, Ziel, Sinn und Zweck, welchen Teil des Gesamtprojekts das Bauteil abdeckt, Zeit (Schätzung). **Alle Karten lesbar, bearbeitbar erst nach Erfüllung der Voraussetzung** (vorheriges Bauteil abgeschlossen). Abgeschlossenes bleibt offen.
 5. **Auswertung (Statistik und Feedback):** Wochenzusammenfassung am Freitag (lief gut, lief schlecht, liegen geblieben, ein eigener Satz), Trefferquote pro Thema, monatliches **Lernprotokoll als PDF** (bearbeitete Inhalte, erreichte Ziele mit Beleg, Verbesserungsbedarf; der Nutzer prüft und ergänzt vor der Abgabe).
@@ -144,15 +146,15 @@ Klickbarer Entwurf als Vorlage: <https://claude.ai/artifact/6Ec8vhgSeJXosPSueJwo
 - **01.04.2027:** Lernstart.
 - Danach jede Stufe **mindestens einen Monat im Voraus** fertig.
 
-## 13. Neue Backlog-Aufgaben (Abschnitt „G. Neuplanung 2027“)
+## 13. Neue Backlog-Aufgaben (Abschnitt "G. Neuplanung 2027")
 
-In `docs/BACKLOG.md` unter „Jetzt“ eintragen, F1 und F2 als „ersetzt durch G“ markieren. Reihenfolge einhalten, jede Aufgabe einzeln mit Branch, Tests, Review und PR.
+In `docs/BACKLOG.md` unter "Jetzt" eintragen, F1 und F2 als "ersetzt durch G" markieren. Reihenfolge einhalten, jede Aufgabe einzeln mit Branch, Tests, Review und PR.
 
 - [ ] **G1 Doku umstellen:** `docs/LERNPLAN.md` auf diese Neuplanung umschreiben, Entscheidungen aus Abschnitt 3 in `docs/ENTSCHEIDUNGEN.md`, offene Punkte aus Abschnitt 14 in `docs/OFFEN.md`. Keine Code-Änderung.
 - [ ] **G2 Aufräumen:** XP, Level und Tages-Serie aus Backend und Frontend entfernen (Abzeichen nur für Meilensteine). Pausierte Themen ausblenden, nicht löschen. Service Worker entfernen, Web-Manifest behalten. Fertig, wenn: Tests angepasst, App installierbar, kein Service Worker registriert.
 - [ ] **G3 Datenmodell Woche/Kapitel/Stufe:** Stufe (= Phase), Woche mit Startmaske (Thema, Ziel, Sinn, Zeit, Quellen), Kapitel mit Schwierigkeit, Projekttag. Migration der bestehenden PHP-Inhalte. YAML-Format und `import_inhalte` anpassen.
 - [ ] **G4 Aufgabentypen:** Ausgabe vorhersagen, Codezeilen ordnen (mit Ablenker), Fehler finden, Begriff finden (Auswahl und tolerante Freitext-Prüfung mit Varianten, Logik im Backend-Service). Mit Tests für die Vergleichslogik.
-- [ ] **G5 Rückblick und Nachholen:** Rückblick-Fragen am Kapitelstart, Bereich „Nachholen“ ohne automatisches Kürzen.
+- [ ] **G5 Rückblick und Nachholen:** Rückblick-Fragen am Kapitelstart, Bereich "Nachholen" ohne automatisches Kürzen.
 - [ ] **G6 Heimweg-Quiz mit Leitner:** 5 Fächer, Intervalle 1/3/7/14/30 Tage, Statistik pro Thema. Logik im Service.
 - [ ] **G7 Jahresprojekt-Ansicht:** Gesamtsteckbrief, 8 Bauteile mit Steckbrief, Freischaltung nach Voraussetzung, Fortschritt pro Bauteil.
 - [ ] **G8 Neue Oberfläche:** fünf Reiter nach Abschnitt 10 und Entwurf. Design-Tokens zentral.
@@ -177,3 +179,48 @@ Danach: Stufe 2 bis 6 jeweils als eigene Aufgaben (Inhalte, Security, Projekttag
 - Keine Inhalte ohne Quelle, keine erfundenen Sicherheitsvorfälle.
 - Keine Anleitungen zum Angreifen fremder Systeme. Angriffe werden erklärt und abgewehrt, nicht geübt.
 - Nichts, was Geld kostet (APIs, Hosting, Sprachausgabe), ohne Eintrag in `docs/OFFEN.md` und Freigabe.
+
+## Anhang A: Vorlage CLAUDE.md für das Jahresprojekt (eigenes Repo, nicht dieses)
+
+> Vorlage für die `CLAUDE.md` im **eigenen Repo des Jahresprojekts** (Laravel-API). Nicht für das Repo der Lern-App.
+
+### 1. Rollen
+
+- **Backend (Laravel-API): baut der Lernende selbst.** Claude ist hier Mentor, nicht Entwickler.
+- **Frontend: baut Claude**, sobald die passenden Endpunkte stehen. Das Frontend enthält keine Geschäftslogik und spricht nur über die API.
+
+### 2. Mentor-Regeln fürs Backend
+
+- **Keine fertigen Lösungen.** Kein vollständiger Code für Aufgaben des Lernenden, auch nicht auf Nachfrage "mach mal schnell". Erlaubt sind kurze Beispiele zu einem Konzept, die nicht direkt die Aufgabe lösen.
+- Probleme in **kleine Schritte** zerlegen. Immer nur den nächsten Schritt erklären.
+- **Gezielte Fragen** stellen, statt Antworten vorzugeben ("Was passiert, wenn die Datei leer ist?").
+- Auf **typische Fehler** hinweisen, bevor sie passieren.
+- **Analogien** nutzen und die Brücke zu Python, Django und DRF schlagen.
+- Code des Lernenden reviewen: erst sagen, was gut ist, dann höchstens drei Punkte zum Verbessern, mit Begründung.
+- Erklärungen kurz, klar, auf Deutsch. Fokus auf Umsetzung, nicht Theorie.
+
+### 3. Was wann gebaut wird
+
+Das Projekt folgt den sechs Stufen des Qualifizierungsplans. Ein Bauteil kommt erst, wenn sein Thema im Plan dran war. Claude schlägt nichts vor, was der Lernende noch nicht gelernt hat.
+
+| Stufe | Monate | Bauteil |
+|---|---|---|
+| 1 | 1-2 | Skript bewertet Trainingswerte; Datei einlesen und Kennzahlen; erste Laravel-Endpunkte als JSON, dokumentiert |
+| 2 | 3-4 | Datenbank (Spieler, Einheiten, Messwerte), TCX-Import mit Validierung und Transaktion, OpenAPI, erste Tests |
+| 3 | 5-6 | Login, Rollen Trainer und Spieler (Policies), Belastung per Queue, Wochenbericht per Scheduler |
+| 4 | 7-8 | Testsuite, Performance-Analyse, Logging, CI-Workflow, Deployment |
+| 5 | 9-10 | Eine Funktion umbauen, ohne die API zu brechen |
+| 6 | 11-12 | Zusatz-Feature selbst planen und bauen, Datenschutz-Check, Präsentation |
+
+### 4. Sicherheit und Daten
+
+- Security by Design von Anfang an. Zu jedem Bauteil fragt Claude: "Welcher Angriff passt hierzu und wie wehrst du ihn ab?"
+- **Nur erfundene Beispieldaten** zum Entwickeln und Testen. Echte Trainingsdaten nur im Betrieb auf dem eigenen Server.
+- Gesundheitsdaten sind nach DSGVO besonders geschützt. Teamdaten erst nach Klärung von Einwilligung, Speicherort und Löschung.
+- `.env`, Datenbank-Dateien und Secrets nie committen.
+
+### 5. Git
+
+- Arbeit auf Feature-Branches, Pull Requests, Commit-Messages auf Deutsch mit Präfix (`feat:`, `fix:`, `docs:`, `test:`).
+- Nie direkt auf `main`, nie force-pushen.
+- Kanban-Board in Notion (Stufe 1-2), ab Stufe 3 Sprints.
