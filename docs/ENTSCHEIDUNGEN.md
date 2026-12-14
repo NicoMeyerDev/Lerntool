@@ -422,3 +422,10 @@ Grundlage: `docs/NEUPLANUNG_2027.md`. Sie ergänzt die `CLAUDE.md`. Wo beide sic
 - **Schwere:** Die Stufen hoch, mittel und niedrig sind eine Lernkonvention dieser App, kein Standard. Die Lektion kennzeichnet das.
 - **Aufgabentypen:** Nur `fehler_finden`, `begriff_finden`, `ausgabe_vorhersagen` (nur wo Code eine Ausgabe liefert) und `code_puzzle`. Bewertungsfragen („welche Schwere?“, „welche Datei gehört nicht ins Repository?“) sind `fehler_finden`.
 - **Zwischenbewertung:** Der Wochenplan nennt für Woche 8 keine Zwischenbewertung. Die Lektion erwähnt keine.
+
+## 2026-12-14 – G13 Woche 9 (Stufe 2)
+
+- **Phase:** Stufe 2 liegt in `inhalte/php-laravel/02-daten-und-api/` (Monate 3 bis 4). Das Projektbauteil ist `datenbank-import-openapi-tests`.
+- **Modellnamen englisch:** Das Lernprojekt nennt Modelle `Player` und `TrainingSession`. Laravel bildet die Mehrzahl des Tabellennamens standardmäßig nach englischen Regeln und unterstützt kein Deutsch. Deutsche Modellnamen ergäben falsche Tabellennamen.
+- **Datensparsamkeit:** Die Lektion erklärt Datenminimierung (DSGVO Art. 5 Abs. 1 lit. c) und weist auf Gesundheitsdaten (Art. 9) hin. Sie ist eine Einführung, keine Rechtsberatung. Praxisregeln ohne Doku-Beleg (Migrationen nach dem Lauf nicht mehr ändern, Datenbank sichern, keine Geheimnisse im Klartext) sind in den Texten gekennzeichnet.
+- **Aufgabenregel:** Jede Aufgabe nutzt nur Begriffe, die in früheren Kapiteln oder Wochen eingeführt wurden. Befehls- und Dateiaufgaben ohne Code-Ausgabe sind `fehler_finden`, nicht `ausgabe_vorhersagen`.

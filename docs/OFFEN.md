@@ -154,3 +154,8 @@ Der Wochenplan nennt bei Woche 4 „Die App zeigt die schwächsten Themen zur Wi
 ## Woche 7: `?tage=` mit Standardwert (G10)
 
 Was `$request->query('tage', '7')` bei `?tage=` liefert (Standardwert oder `null`), konnte der `quellenpruefer` nicht eindeutig belegen: Die Laravel-Doku sagt nur, dass `ConvertEmptyStringsToNull` leere Werte zu `null` macht, und die beiden Prüfungen kamen zu gegensätzlichen Ergebnissen. Die Lektion behauptet deshalb nichts dazu. Der Lernende beobachtet es am Projekttag selbst. Bitte einmal in einem echten Laravel-Projekt prüfen und die Lektion danach genauer formulieren.
+
+## Woche 9: Quellen und Phasenangabe (G13)
+
+- **EUR-Lex-Link:** `https://eur-lex.europa.eu/eli/reg/2016/679/oj/deu` ließ sich vom `quellenpruefer` nicht abrufen (Seitentechnik). Der Wortlaut von Art. 5 und Art. 9 DSGVO wurde über eine Textwiedergabe bestätigt. Bitte den Link einmal im Browser öffnen.
+- **Phase 01:** `inhalte/php-laravel/01-php-basics/phase.yaml` hat kein `monate` (Stufe 2 hat `"3–4"`). Bei Gelegenheit `"1–2"` nachtragen.

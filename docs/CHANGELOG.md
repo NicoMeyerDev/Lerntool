@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-14
+- feat: Inhalte Woche 9 „Migrationen und Modelle“ (neue Stufe 2 „Daten und API“, 5 Kapitel, 15 Aufgaben, Test mit 15 Fragen, Projekttag „Datensparsamkeit, was nicht in die Tabelle gehört“).
 - feat: Inhalte Woche 8 „Phasenabschluss Monat 1 und 2“ (5 Rückblick-Kapitel zu Woche 1 bis 7, 15 Aufgaben, Test mit 15 Fragen, großer Projekttag mit Prüfliste, Bericht und Aufräumen).
 - feat: Inhalte Woche 7 „Anfragen, JSON-Antworten und Dokumentation“ (5 Kapitel, Quiz, 15 Aufgaben, Test mit 15 Fragen, Projekttag „Unerwartete Eingaben, warum Validierung nötig ist“).
 - feat: Inhalte Woche 6 „Service Container und Dependency Injection“ (5 Kapitel, Quiz, 15 Aufgaben, Test mit 15 Fragen, Projekttag „Service auslagern und Schutzmaßnahmen wiederholen“).
