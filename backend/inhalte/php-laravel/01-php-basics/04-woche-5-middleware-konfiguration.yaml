@@ -326,12 +326,13 @@ abschnitte:
       * Die Dateien in **`config/`** lesen diese Werte und geben sie der Anwendung.
 
       In einer Konfigurationsdatei liest du einen Wert aus der `.env` mit `env()`. Das zweite
-      Argument ist ein Standardwert:
+      Argument ist ein Standardwert, der gilt, wenn die `.env` den Namen nicht enthält:
 
       ```php
       // config/services.php
       'training' => [
           'api_key' => env('TRAINING_API_KEY'),
+          'timeout' => env('TRAINING_TIMEOUT', 5),
       ],
       ```
 
@@ -597,7 +598,6 @@ test:
         - { text: "204", richtig: false }
         - { text: "302", richtig: false }
         - { text: "401", richtig: true }
-
     - frage: "Warum solltest du `env()` nicht außerhalb von `config/` aufrufen?"
       erklaerung: "Nach `php artisan config:cache` wird die `.env` nicht mehr geladen. `env()` liefert für Werte aus der `.env` dann nur noch `null`."
       antworten:
