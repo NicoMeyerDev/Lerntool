@@ -15,6 +15,8 @@ import {
   dashboardSchema,
   fortschrittListeSchema,
   fortschrittSchema,
+  jahresprojektSchema,
+  nachholenSchema,
   lektionSchema,
   projektSchema,
   quizErgebnisSchema,
@@ -23,9 +25,10 @@ import {
   testStartSchema,
   themaDetailSchema,
   themenSchema,
-  wochenplanSchema,
   type Dashboard,
   type Fortschritt,
+  type Jahresprojekt,
+  type Nachholen,
   type Lektion,
   type Projekt,
   type Quiz,
@@ -34,7 +37,6 @@ import {
   type TestStart,
   type Thema,
   type ThemaDetail,
-  type Wochenplan,
 } from './schemas'
 
 /** Abfrage-Schlüssel für den Fortschritt (wird nach Änderungen neu geladen). */
@@ -253,20 +255,49 @@ export function useDashboard(): UseQueryResult<Dashboard> {
 }
 
 /**
- * Lädt den Wochenplan samt Wochenauswertung.
+ * Lädt die Liste der liegengebliebenen Kapitel („Nachholen“).
  *
- * Gehört zum Fortschritt-Schlüssel, damit die Auswertung nach Änderungen neu lädt.
- *
- * @param woche - Ein Datum (JJJJ-MM-TT) der gewünschten Woche; `null` für die aktuelle.
- * @returns Abfrage-Zustand mit dem Wochenplan.
+ * @returns Abfrage-Zustand mit Gesamtzahl und den ältesten Einträgen.
  */
-export function useWochenplan(woche: string | null): UseQueryResult<Wochenplan> {
+export function useNachholen(): UseQueryResult<Nachholen> {
   return useQuery({
-    queryKey: [...FORTSCHRITT_SCHLUESSEL, 'wochenplan', woche],
-    queryFn: () =>
-      apiAnfrage(
-        woche === null ? '/api/wochenplan/' : `/api/wochenplan/?datum=${encodeURIComponent(woche)}`,
-        wochenplanSchema,
-      ),
+    queryKey: [...FORTSCHRITT_SCHLUESSEL, 'nachholen'],
+    queryFn: () => apiAnfrage('/api/nachholen/', nachholenSchema),
+  })
+}
+
+/**
+ * Lädt das Jahresprojekt mit allen Bauteilen und dem Stand des Nutzers.
+ *
+ * @returns Abfrage-Zustand; bei 404 gibt es noch kein Jahresprojekt.
+ */
+export function useJahresprojekt(): UseQueryResult<Jahresprojekt> {
+  return useQuery({
+    queryKey: ['jahresprojekt'],
+    queryFn: () => apiAnfrage('/api/jahresprojekt/', jahresprojektSchema),
+    retry: false,
+  })
+}
+
+/**
+ * Schließt ein Bauteil des Jahresprojekts ab oder öffnet es wieder.
+ *
+ * @returns Mutation; Eingabe sind Bauteil-ID und gewünschter Zustand.
+ */
+export function useBauteilAbschluss(): UseMutationResult<
+  Jahresprojekt,
+  Error,
+  { id: number; abgeschlossen: boolean }
+> {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, abgeschlossen }) =>
+      apiAnfrage(`/api/jahresprojekt/bauteile/${String(id)}/abschluss/`, jahresprojektSchema, {
+        method: 'PUT',
+        body: { abgeschlossen },
+      }),
+    onSuccess: (daten) => {
+      client.setQueryData(['jahresprojekt'], daten)
+    },
   })
 }

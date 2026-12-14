@@ -188,53 +188,50 @@ export const dashboardSchema = z.object({
 })
 export type Dashboard = z.infer<typeof dashboardSchema>
 
-/** Ein Abschnitt, der an einem Tag dran ist (Zuteilung und Status kommen vom Backend). */
-export const planAufgabeSchema = z.object({
-  abschnitt_id: z.number(),
-  lektion_id: z.number(),
-  nummer: z.number(),
-  titel: z.string(),
-  lektion_titel: z.string(),
-  thema_titel: z.string(),
-  erledigt: z.boolean(),
-  status: z.enum(['erledigt', 'nachholen', 'offen', 'geplant']),
-  datum: z.string(),
-})
-export type PlanAufgabe = z.infer<typeof planAufgabeSchema>
-
-/** Wochen- und Tagesplan mit Wochenauswertung (Berechnung im Backend). */
-export const wochenplanSchema = z.object({
-  woche_start: z.string(),
-  woche_ende: z.string(),
-  vorherige_woche: z.string(),
-  naechste_woche: z.string(),
-  ist_aktuelle_woche: z.boolean(),
-  tage: z.array(
+/** Ein liegengebliebenes Kapitel (`GET /api/nachholen/`). */
+export const nachholenSchema = z.object({
+  anzahl: z.number(),
+  eintraege: z.array(
     z.object({
-      datum: z.string(),
-      wochentag: z.string(),
-      ist_heute: z.boolean(),
-      bloecke: z.array(
-        z.object({
-          schluessel: z.string(),
-          tageszeit: z.string(),
-          titel: z.string(),
-          beschreibung: z.string(),
-          dauer: z.string(),
-          aufgaben: z.array(planAufgabeSchema),
-        }),
-      ),
+      abschnitt_id: z.number(),
+      lektion_id: z.number(),
+      nummer: z.number(),
+      titel: z.string(),
+      woche_titel: z.string(),
+      thema_titel: z.string(),
+      faellig_am: z.string(),
     }),
   ),
-  lernstart: z.string(),
-  nachholen: z.array(planAufgabeSchema),
-  nachholen_anzahl: z.number(),
-  auswertung: z.object({
-    abschnitte_gelesen: z.number(),
-    quizze_bearbeitet: z.number(),
-    tests_bearbeitet: z.number(),
-    projekte_erledigt: z.number(),
-    trefferquote_prozent: z.number().nullable(),
-  }),
 })
-export type Wochenplan = z.infer<typeof wochenplanSchema>
+export type Nachholen = z.infer<typeof nachholenSchema>
+
+/** Ein Bauteil des Jahresprojekts mit Steckbrief und Stand (`GET /api/jahresprojekt/`). */
+export const bauteilSchema = z.object({
+  id: z.number(),
+  nummer: z.number(),
+  slug: z.string(),
+  titel: z.string(),
+  ziel: z.string(),
+  sinn: z.string(),
+  abdeckung: z.string(),
+  zeit: z.string(),
+  stufe: z.number(),
+  status: z.enum(['abgeschlossen', 'offen', 'gesperrt']),
+  bearbeitbar: z.boolean(),
+  abgeschlossen_am: z.string().nullable(),
+  projekttage_erledigt: z.number(),
+  projekttage_gesamt: z.number(),
+})
+export type Bauteil = z.infer<typeof bauteilSchema>
+
+/** Gesamtsteckbrief des Jahresprojekts mit allen Bauteilen. */
+export const jahresprojektSchema = z.object({
+  titel: z.string(),
+  ziel: z.string(),
+  sinn: z.string(),
+  umfang: z.string(),
+  abgeschlossen: z.number(),
+  gesamt: z.number(),
+  bauteile: z.array(bauteilSchema),
+})
+export type Jahresprojekt = z.infer<typeof jahresprojektSchema>

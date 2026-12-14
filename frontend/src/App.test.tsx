@@ -104,15 +104,11 @@ describe('Anmeldung', () => {
     expect(screen.getByRole('button', { name: 'Anmelden' })).toBeInTheDocument()
   })
 
-  it('meldet an, speichert das Token und zeigt die Themen', async () => {
+  it('meldet an, speichert das Token und zeigt den Start', async () => {
     const attrappe = mockeApi({
       ...HEALTH,
       'POST /api/auth/login/': { json: { token: 'neu' } },
-      'GET /api/themen/': {
-        json: [
-          { id: 1, titel: 'PHP/Laravel', slug: 'php-laravel', beschreibung: '', reihenfolge: 1 },
-        ],
-      },
+      'GET /api/nachholen/': { json: { anzahl: 0, eintraege: [] } },
     })
     renderMitProvidern(<App />, { pfad: '/login', angemeldet: false })
 
@@ -120,7 +116,7 @@ describe('Anmeldung', () => {
     await userEvent.type(screen.getByLabelText('Passwort'), 'geheim')
     await userEvent.click(screen.getByRole('button', { name: 'Anmelden' }))
 
-    expect(await screen.findByRole('link', { name: 'PHP/Laravel' })).toBeInTheDocument()
+    expect(await screen.findByRole('link', { name: 'Weiter mit dem Lernen' })).toBeInTheDocument()
     expect(leseToken()).toBe('neu')
     expect(gesendeterInhalt(attrappe, 'POST', '/api/auth/login/')).toEqual({
       username: 'lernender',
@@ -147,7 +143,7 @@ describe('Anmeldung', () => {
   it('meldet ab und kehrt zum Login zurück', async () => {
     const attrappe = mockeApi({
       ...HEALTH,
-      'GET /api/themen/': { json: [] },
+      'GET /api/nachholen/': { json: { anzahl: 0, eintraege: [] } },
       'POST /api/auth/logout/': { status: 204 },
     })
     renderMitProvidern(<App />)
@@ -165,7 +161,7 @@ describe('Anmeldung', () => {
   it('wechselt zum Login, wenn das Backend das Token ablehnt', async () => {
     mockeApi({
       ...HEALTH,
-      'GET /api/themen/': { status: 401, json: { detail: 'Ungültiges Token.' } },
+      'GET /api/nachholen/': { status: 401, json: { detail: 'Ungültiges Token.' } },
     })
     renderMitProvidern(<App />)
 

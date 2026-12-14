@@ -5,9 +5,9 @@
  * Tailwind erzeugt daraus Klassen wie bg-surface, text-accent-cyan, rounded-card.
  */
 @theme {
-  --color-bg: #0b0d17;
-  --color-surface: #151a2d;
-  --color-surface-raised: #1e2540;
+  --color-bg: #070b16;
+  --color-surface: #111830;
+  --color-surface-raised: #1b2447;
   --color-border: #2b3358;
   --color-text: #e8ecff;
   --color-text-muted: #9aa3c7;
@@ -19,7 +19,10 @@
 
   --radius-card: 1rem;
 
-  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-sans:
+    Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-display: 'Space Grotesk', Inter, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', Consolas, monospace;
 }
 
 @layer base {
