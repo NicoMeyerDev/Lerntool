@@ -15,6 +15,7 @@ pytestmark = pytest.mark.django_db
 
 QUELLEN_PRAEFIXE = (
     "https://laravel.com/docs/",
+    "https://api.laravel.com/docs/",
     "https://www.php.net/manual/",
     "https://developer.mozilla.org/",
     "https://docs.djangoproject.com/",
