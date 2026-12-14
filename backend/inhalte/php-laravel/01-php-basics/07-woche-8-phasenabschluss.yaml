@@ -363,14 +363,14 @@ abschnitte:
         richtig: 2
       - typ: code_puzzle
         anweisung: Ordne die Fehlerantwort für eine ungültige Eingabe.
-        erklaerung: "Die Antwort enthält eine Meldung und den Statuscode 400. Die Klammer schließt den Aufruf."
+        erklaerung: "Die Antwort enthält eine Meldung und den Statuscode 400 als zweites Argument. Ein Eintrag wie `'status' => 400` gehört nicht als Argument in den Aufruf."
         zeilen:
           - 'return response()->json('
           - "    ['message' => 'Eingabe ungültig'],"
           - '    400'
           - ');'
         ablenker:
-          - '    status: 400'
+          - "    'status' => 400"
   - titel: Projekt-Review und Aufräumen
     schwierigkeit: 3
     inhalt: |
@@ -477,12 +477,12 @@ test:
         - { text: "Erst nachdem der Controller geantwortet hat", richtig: false }
         - { text: "Nur einmal beim Start des Servers", richtig: false }
         - { text: "Bevor der Controller der Route läuft", richtig: true }
-    - frage: "Mit welchem Befehl siehst du Routen samt Middleware?"
-      erklaerung: "`php artisan route:list -v` zeigt zu jeder Route die Middleware."
+    - frage: "Was meldet `composer audit`?"
+      erklaerung: "Es meldet bekannte Sicherheitslücken in den Paketen deines Projekts."
       antworten:
-        - { text: "php artisan make:route -v", richtig: false }
-        - { text: "php artisan route:list -v", richtig: true }
-        - { text: "php artisan serve -v", richtig: false }
+        - { text: "Syntaxfehler in deinen eigenen PHP-Dateien", richtig: false }
+        - { text: "Bekannte Sicherheitslücken in deinen Paketen", richtig: true }
+        - { text: "Routen, die keine Middleware haben", richtig: false }
     - frage: "Warum lehnt die Schlüssel-Middleware alles ab, wenn kein Schlüssel konfiguriert ist?"
       erklaerung: "Sonst würde ein fehlender Header mit dem leeren Schlüssel übereinstimmen."
       antworten:
@@ -501,12 +501,12 @@ test:
         - { text: "201", richtig: false }
         - { text: "401", richtig: false }
         - { text: "400", richtig: true }
-    - frage: "Welchen Wert hat `APP_DEBUG` in Produktion?"
-      erklaerung: "`false`. Mit `true` können vertrauliche Werte offengelegt werden."
+    - frage: "Wozu trägst du in einem Test mit `$this->app->instance(...)` einen Ersatz ein?"
+      erklaerung: "Der Container liefert im Test den Ersatz statt der echten Klasse. Außerhalb des Tests ändert sich nichts."
       antworten:
-        - { text: "true", richtig: false }
-        - { text: "Der Wert spielt keine Rolle.", richtig: false }
-        - { text: "false", richtig: true }
+        - { text: "Die echte Klasse wird im Projekt dauerhaft ersetzt.", richtig: false }
+        - { text: "Der Test nutzt dadurch die Datenbank von Produktion.", richtig: false }
+        - { text: "Der Container liefert im Test den Ersatz statt der echten Klasse.", richtig: true }
     - frage: "Wer erzeugt das Objekt, das ein Controller im Konstruktor verlangt?"
       erklaerung: "Der Service Container erkennt den Typ und liefert das Objekt."
       antworten:
