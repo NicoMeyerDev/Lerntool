@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-14
+- chore: alte PHP/Laravel-Lektionen entfernt (Neustart zum 01.04.2027): alle Lektionen außer Woche 1, die Phasen „Laravel-Kern“ und „API und Authentifizierung“ und das alte Projekt „Trainingslog“. Vite-Proxy per `BACKEND_URL` einstellbar.
 - test: automatisierte Durchläufe mit Playwright (G11): neuer Lernender, Lernender mit Rückstand, Handy und PC, mit erfundenen API-Antworten. Neuer CI-Job „Durchläufe“.
 - feat: Inhalte Woche 1 (G10): fünf Kapitel mit Quiz und Übungsaufgaben, Test mit 15 Fragen als Fragenpool, Projekttag zum ersten Bauteil. Von der Quellenprüfung freigegeben, alle Code-Ausgaben mit PHP 8.5 nachgerechnet.
 - feat: Auswertung (G9): Wochenzusammenfassung mit eigenen Texten, Datenbasis und Seite für das monatliche Lernprotokoll (Ausdruck als PDF). Neues Modell `Wochenrueckblick` (Migration 0008).

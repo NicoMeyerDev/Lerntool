@@ -373,3 +373,9 @@ Grundlage: `docs/NEUPLANUNG_2027.md`. Sie ergänzt die `CLAUDE.md`. Wo beide sic
 - **Rollen:** neuer Lernender (Start, alle fünf Bereiche, Projekt mit Sperre), Lernender mit Rückstand (Weiter-Knopf und Nachholen), Bedienung (Reiter mindestens 44 px hoch, kein seitliches Überlaufen), ohne Anmeldung. Je als PC (Desktop Chrome) und Handy (Pixel 7).
 - **Nicht abgedeckt:** Lesen eines Kapitels, Quiz, Aufgaben, Heimweg-Quiz und Lernprotokoll im Browser; echte Anbindung ans Backend. Das sind sinnvolle nächste Durchläufe.
 - **Neue Abhängigkeit:** `@playwright/test` (nur Entwicklung). Der Browser wird in der CI mit `playwright install` geladen.
+
+## 2026-12-14 – Alte Lektionen entfernt
+
+- **Entscheidung des Lernenden:** Neustart zum 01.04.2027. Aus `backend/inhalte/php-laravel` sind alle alten Lektionen, die Phasen `02-laravel-kern` und `03-api-und-authentifizierung` sowie das alte Projekt „Trainingslog“ (es setzte Klassen und Composer voraus, die Woche 1 nicht kennt) gelöscht. Übrig ist Stufe 1 mit Woche 1. Die Dateien bleiben in der Git-Historie.
+- **Datenbank:** Der Import löscht nie. In einer Datenbank, in der die alten Lektionen schon stehen, bleiben sie samt Fortschritt, bis sie von Hand entfernt werden. Betrifft nur eine lokale Entwicklungsdatenbank, ein Server ist noch nicht in Betrieb.
+- **Vite-Proxy:** `BACKEND_URL` stellt die Backend-Adresse ein (Standard `http://localhost:8000`), weil der Port 8000 lokal von einem anderen Projekt belegt sein kann.
