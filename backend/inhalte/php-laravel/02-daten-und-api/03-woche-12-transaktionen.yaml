@@ -7,10 +7,12 @@ zeit: "5 Kapitel à 20 bis 30 Minuten, dazu der Projekttag am Freitag"
 quellen:
   - titel: Laravel – Datenbank, Transaktionen
     url: https://laravel.com/docs/13.x/database
-  - titel: PHP-Handbuch – Exceptions
-    url: https://www.php.net/manual/en/language.exceptions.php
+  - titel: PHP-Handbuch – try und catch
+    url: https://www.php.net/manual/en/control-structures.try-catch.php
   - titel: Laravel – Fehlerbehandlung
     url: https://laravel.com/docs/13.x/errors
+  - titel: Laravel – Migrationen, migrate:fresh
+    url: https://laravel.com/docs/13.x/migrations
   - titel: PHP-Handbuch – Namenlose Funktionen (use)
     url: https://www.php.net/manual/en/functions.anonymous.php
   - titel: Django – Datenbank-Transaktionen
@@ -20,33 +22,46 @@ projekttag:
   bauteil: datenbank-import-openapi-tests
   beschreibung: |
     Du baust einen kleinen Import, lässt ihn absichtlich mittendrin scheitern und machst ihn
-    dann ausfallsicher. Du arbeitest nur in deinem eigenen Projekt auf deinem Rechner, mit deiner
-    lokalen Übungs-Datenbank und erfundenen Daten.
+    dann ausfallsicher. Feste Regeln für die ganze Woche:
 
-    **Aufgabe 1 – Import ohne Schutz:** Schreibe in einem Service eine Methode `importiere`, die
-    eine Trainingseinheit mit dem Datum `2000-01-01` und eine Liste von Pulswerten speichert:
-    erst die Einheit (`TrainingSession`), dann zu jedem Wert eine Zeile in `measurements`. Wirf
-    mit `throw new RuntimeException('Puls unmöglich');`, sobald ein Wert über 250 liegt.
+    - Nur deine lokale Übungs-Datenbank mit erfundenen Daten, nie ein Server oder echte Daten.
+    - Der Endpunkt prüft seine Eingaben absichtlich nicht (die Prüfung kommt in Woche 13) und
+      läuft nie auf einem von außen erreichbaren Rechner.
+    - Vor `php artisan migrate:fresh` prüfst du, dass deine Konfiguration auf die lokale
+      Übungs-Datenbank zeigt. Der Befehl löscht alle Tabellen.
 
-    **Aufgabe 2 – Abbruch auslösen:** Rufe die Methode in `php artisan tinker` mit den Werten
-    `[150, 143, 300, 138]` auf. Zähle danach mit
-    `TrainingSession::where('datum', '2000-01-01')->count()` und `Measurement::count()`. Was ist
-    nach dem Fehler in den Tabellen? Schreibe es in einem Satz auf.
+    **Aufgabe 1 – Import ohne Schutz:** Ergänze in den Modellen `TrainingSession` und
+    `Measurement` je eine Liste erlaubter Felder, zum Beispiel
+    `#[Fillable(['datum', 'minuten', 'durchschnittspuls'])]` und
+    `#[Fillable(['player_id', 'training_session_id', 'puls'])]`. Lege in `php artisan tinker`
+    einen erfundenen Spieler an (Kürzel `AB`). Schreibe dann in einem Service eine Methode
+    `importiere(int $playerId, string $datum, array $werte)`. Sie speichert eine Einheit mit dem
+    Datum `2000-01-01` (Minuten und Durchschnittspuls erfindest du) und zu jedem Wert eine Zeile
+    in `measurements`. Wirf mit `throw new RuntimeException('Puls unmöglich');`, sobald ein Wert
+    über 250 liegt.
 
-    **Aufgabe 3 – Ausfallsicher machen:** Räume lokal mit `php artisan migrate:fresh` auf (löscht
-    alle Tabellen, nur in der lokalen Übungs-Datenbank!). Packe die Schreibbefehle in
-    `DB::transaction(function () use ($datum, $werte) { ... });` und wiederhole Aufgabe 2.
-    Was zählst du jetzt?
+    **Aufgabe 2 – Abbruch auslösen:** Rufe die Methode in `php artisan tinker` mit der `id` des
+    Spielers und den Werten `[150, 143, 300, 138]` auf. Zähle danach mit
+    `TrainingSession::where('datum', '2000-01-01')->count()` und `Measurement::count()`. Was
+    steht nach dem Fehler in den Tabellen? Schreibe es in einem Satz auf.
 
-    **Aufgabe 4 – Fehler abfangen:** Baue `POST /api/import` so, dass der Controller den Service
-    aufruft. Fängt er die `RuntimeException` außerhalb der Transaktion ab, antwortet er mit
-    `response()->json(['fehler' => 'Import abgebrochen'], 422)`. Prüfe mit curl und einem Wert
-    über 250, dass du diese Antwort bekommst und keine Exception-Meldung mit Dateipfaden.
+    **Aufgabe 3 – Ausfallsicher machen:** Räume lokal mit `php artisan migrate:fresh` auf und
+    lege den Spieler in tinker neu an. Packe die Schreibbefehle in
+    `DB::transaction(function () use ($playerId, $datum, $werte) { ... });` und wiederhole
+    Aufgabe 2. Was zählst du jetzt?
 
-    **Aufgabe 5 – Prüfen statt hoffen:** Schreibe einen Test (Woche 3), der den Import mit einem
-    Wert über 250 aufruft und danach prüft, dass sich die Zahl der Zeilen nicht geändert hat.
-    Schreibe in drei Sätzen auf, was die Transaktion garantiert und was nicht (zum Beispiel eine
-    schon gesendete E-Mail).
+    **Aufgabe 4 – Fehler abfangen:** Baue `POST /api/import`. Der Controller ruft den Service
+    auf und fängt die `RuntimeException` außerhalb der Transaktion ab. Er antwortet dann mit
+    `response()->json(['fehler' => 'Import abgebrochen'], 422)`. Prüfe mit
+    `curl -X POST -H "Accept: application/json" -H "Content-Type: application/json" -d '{"player_id":1,"datum":"2000-01-01","werte":[150,300]}' <Adresse>`,
+    dass du diese Antwort bekommst und keine Exception-Meldung mit Dateipfaden. Entferne den
+    Endpunkt danach wieder und prüfe mit `git status`, dass er nicht eingecheckt wird.
+
+    **Aufgabe 5 – Von Hand belegen:** Zähle vor und nach einem abgebrochenen Import die Zeilen
+    in `training_sessions` und `measurements` und vergleiche. Schreibe in drei Sätzen auf, was
+    die Transaktion garantiert und was nicht (zum Beispiel eine schon gesendete E-Mail). Tests,
+    die Tabellen leeren oder neu aufbauen, laufen später nur gegen eine eigene Test-Datenbank,
+    nie gegen die Übungs-Datenbank (Faustregel, kein Doku-Beleg).
 abschnitte:
   - titel: Warum ein Import ganz oder gar nicht gelten soll
     schwierigkeit: 1
@@ -121,7 +136,7 @@ abschnitte:
           - "4"
         richtig: 0
       - typ: fehler_finden
-        anweisung: "Ohne Transaktion bricht ein Import ab. Tippe die Zeile an, ab der nichts mehr gespeichert wird."
+        anweisung: "Ohne Transaktion bricht ein Import ab. Tippe die Zeile an, bei der der Import abbricht."
         erklaerung: "Messwert 3 wird abgelehnt, der Import bricht ab. Messwert 4 wird nie gelesen. Die Zeilen 1 und 2 bleiben als Rest in der Tabelle."
         code:
           - "Import Einheit 5: Messwert 1 gespeichert (150)"
@@ -142,7 +157,7 @@ abschnitte:
           $session = TrainingSession::create($daten['session']);
           foreach ($daten['werte'] as $puls) {
               Measurement::create([
-                  'player_id' => 1,
+                  'player_id' => $daten['player_id'],
                   'training_session_id' => $session->id,
                   'puls' => $puls,
               ]);
@@ -150,7 +165,7 @@ abschnitte:
       });
       ```
 
-      (Die Modelle haben dafür die Liste erlaubter Felder aus Woche 11.)
+      (Die Modelle brauchen dafür die Liste erlaubter Felder aus Woche 11. Im Projekttag ergänzt du sie.)
 
       Laravel erledigt den Rest für dich:
 
@@ -245,16 +260,18 @@ abschnitte:
       **Der Fallstrick:** Fängst du die Exception **innerhalb** der Funktion ab und wirfst sie
       nicht weiter, endet die Funktion normal. Laravel sieht dann keinen Fehler und schreibt die
       bisherigen Zeilen fest. Das ist eine Folgerung aus der Regel oben, kein eigener Satz der
-      Doku. Der halbe Import ist wieder da.
+      Laravel-Doku. Die Django-Doku warnt vor demselben Fehler: Fange Fehler außerhalb des
+      Blocks ab. Der halbe Import ist wieder da.
 
       **Faustregel (kein Doku-Beleg):** Gib dem Aufrufer eine kurze, allgemeine Meldung. Den
-      Text der Exception mit Dateipfaden behältst du für dich.
+      Text der Exception mit Dateipfaden behältst du für dich. Zum Debug-Modus siehe Woche 5 und
+      die Laravel-Doku zur Fehlerbehandlung.
     quiz:
       - frage: "Was bewirkt `throw new RuntimeException('...')` in der Funktion von `DB::transaction`?"
         erklaerung: "Die Funktion bricht ab, und Laravel nimmt die Transaktion zurück."
         antworten:
-          - { text: "Die Meldung wird gespeichert, die Funktion läuft weiter.", richtig: false }
-          - { text: "Nur der letzte Schreibbefehl wird als ungültig markiert.", richtig: false }
+          - { text: "Die Meldung wird in der Tabelle gespeichert, die Funktion läuft weiter.", richtig: false }
+          - { text: "Nur der letzte Schreibbefehl vor der Exception wird als ungültig markiert.", richtig: false }
           - { text: "Die Funktion bricht ab, und Laravel nimmt die Transaktion zurück.", richtig: true }
       - frage: "Eine Exception wird innerhalb der Funktion abgefangen und nicht erneut geworfen. Was passiert mit der Transaktion?"
         erklaerung: "Die Funktion endet normal, also schreibt Laravel die bisherigen Änderungen fest."
@@ -262,7 +279,7 @@ abschnitte:
           - { text: "Laravel nimmt trotzdem alle Änderungen zurück.", richtig: false }
           - { text: "Die Funktion endet normal, also wird festgeschrieben.", richtig: true }
           - { text: "Laravel bricht mit einer eigenen Fehlermeldung ab.", richtig: false }
-      - frage: "Beim dritten von vier Messwerten wird in `DB::transaction` eine Exception geworfen. Wie viele Messwerte stehen danach in der Tabelle?"
+      - frage: "Beim dritten von vier Messwerten wird in `DB::transaction` eine Exception geworfen. Wie viele Messwerte dieses Imports stehen danach in der Tabelle?"
         erklaerung: "Keiner, denn alles wird zurückgenommen."
         antworten:
           - { text: "Keiner", richtig: true }
@@ -329,6 +346,7 @@ abschnitte:
           DB::commit();
       } catch (Exception $e) {
           DB::rollBack();
+          throw $e;
       }
       ```
 
@@ -336,8 +354,10 @@ abschnitte:
       * `DB::commit()` schreibt alle Änderungen fest.
       * `DB::rollBack()` nimmt alle Änderungen zurück.
 
-      Das ist mehr Handarbeit: Vergisst du `commit` oder `rollBack`, bleibt die Transaktion
-      offen. **Faustregel (kein Doku-Beleg):** Nimm für den Alltag `DB::transaction` mit Funktion.
+      `Exception` ist die Oberklasse der Fehler dieser Art, `catch (Exception $e)` fängt also alle
+      ab. Nach dem Zurücknehmen reichst du den Fehler mit `throw $e;` weiter, damit der Aufrufer
+      ihn sieht. Das ist mehr Handarbeit. Vergisst du `commit` oder `rollBack`, bleibt die Transaktion
+      offen (eine Folgerung, kein Satz der Doku). **Faustregel (kein Doku-Beleg):** Nimm für den Alltag `DB::transaction` mit Funktion.
       Dort kann dir das Zurücknehmen nicht durchrutschen.
 
       **Deadlocks:** Manchmal blockieren sich zwei gleichzeitige Vorgänge in der Datenbank
@@ -352,8 +372,8 @@ abschnitte:
 
       Hier versucht Laravel es bis zu fünfmal.
     quiz:
-      - frage: "Welcher Befehl schreibt bei der Handsteuerung alle Änderungen fest?"
-        erklaerung: "`DB::commit()` schreibt fest."
+      - frage: "Bei der Handsteuerung läuft `speichern` ohne Fehler durch. Welcher Befehl folgt im try-Block?"
+        erklaerung: "`DB::commit()` schreibt fest, wenn alles gelungen ist."
         antworten:
           - { text: "`DB::rollBack()`", richtig: false }
           - { text: "`DB::commit()`", richtig: true }
@@ -364,7 +384,7 @@ abschnitte:
           - { text: "Das Zeitlimit der Transaktion in Sekunden", richtig: false }
           - { text: "Die Menge der erlaubten Schreibbefehle", richtig: false }
           - { text: "Die Anzahl der Versuche bei einem Deadlock", richtig: true }
-      - frage: "Welcher Befehl gehört bei der Handsteuerung in den catch-Block?"
+      - frage: "Bei der Handsteuerung wirft `speichern` eine Exception. Welcher Befehl muss im catch-Block stehen, damit der halbe Import verschwindet?"
         erklaerung: "`DB::rollBack()` nimmt die Änderungen zurück, wenn ein Fehler auftritt."
         antworten:
           - { text: "`DB::rollBack()`", richtig: true }
@@ -382,7 +402,7 @@ abschnitte:
           - commit
           - migrate
       - typ: code_puzzle
-        anweisung: Ordne die Zeilen der Handsteuerung. Bei Erfolg wird festgeschrieben, bei einem Fehler zurückgenommen.
+        anweisung: Ordne die Zeilen der Handsteuerung. Bei Erfolg wird festgeschrieben, bei einem Fehler zuerst zurückgenommen und dann der Fehler weitergereicht.
         erklaerung: "Erst starten, dann try mit Schreibbefehl und commit, im catch-Block das Zurücknehmen."
         zeilen:
           - "DB::beginTransaction();"
@@ -391,6 +411,7 @@ abschnitte:
           - "    DB::commit();"
           - "} catch (Exception $e) {"
           - "    DB::rollBack();"
+          - "    throw $e;"
           - "}"
         ablenker:
           - "    DB::undo();"
@@ -431,9 +452,9 @@ abschnitte:
       erst geschrieben. **Faustregel (kein Doku-Beleg):** Halte die Transaktion kurz und lege
       Prüfungen davor.
 
-      **Beweisen, nicht hoffen:** Ein Test (Woche 3) ruft den Import mit einem unbrauchbaren Wert
-      auf und prüft danach, dass die Zahl der Zeilen gleich geblieben ist. Das belegt „ganz oder
-      gar nicht“.
+      **Beweisen, nicht hoffen:** Ruf den Import mit einem unbrauchbaren Wert auf und zähle die
+      Zeilen vorher und nachher. Ist die Zahl gleich geblieben, belegt das „ganz oder gar nicht“.
+      Das geht von Hand in tinker, und später auch als automatischer Test.
 
       **Grenze:** Das Zurücknehmen gilt für Änderungen in der Datenbank. Eine schon gesendete
       E-Mail oder eine geschriebene Datei holt es nicht zurück. Das ist eine eigene Schlussfolgerung,
@@ -443,8 +464,8 @@ abschnitte:
         erklaerung: "In die Service-Methode, die den Import ausführt. Der Controller bleibt schlank."
         antworten:
           - { text: "In die Service-Methode, die den Import ausführt", richtig: true }
-          - { text: "In die Datei mit den Routen der API", richtig: false }
-          - { text: "In die Migration der Tabelle `measurements`", richtig: false }
+          - { text: "In die Routen-Datei, in der der Endpunkt der API steht", richtig: false }
+          - { text: "In die Migration, die die Tabelle `measurements` anlegt", richtig: false }
       - frage: "Was belegt ein Test für „ganz oder gar nicht“?"
         erklaerung: "Nach einem erzwungenen Abbruch ist die Zahl der Zeilen unverändert."
         antworten:
@@ -510,14 +531,14 @@ abschnitte:
 test:
   zeitlimit_minuten: 30
   fragen:
-    - frage: "Ein Import schreibt vier Messwerte nacheinander und bricht beim dritten ab. Es gibt keine Transaktion. Wie sieht die Tabelle danach aus?"
-      erklaerung: "Die ersten beiden Zeilen sind gespeichert, die übrigen fehlen."
+    - frage: "Ein Import legt eine Einheit und danach fünf Messwerte an. Nach dem zweiten Messwert bricht er ohne Transaktion ab. Was steht danach in der Datenbank?"
+      erklaerung: "Die Einheit und zwei Messwerte sind gespeichert, drei Messwerte fehlen."
       antworten:
-        - { text: "Alle vier Messwerte sind gespeichert.", richtig: false }
-        - { text: "Kein Messwert ist gespeichert.", richtig: false }
-        - { text: "Zwei Messwerte sind gespeichert, zwei fehlen.", richtig: true }
-    - frage: "Wie heißt das Zurücknehmen aller Änderungen einer Transaktion?"
-      erklaerung: "Rollback."
+        - { text: "Die Einheit und alle fünf Messwerte.", richtig: false }
+        - { text: "Weder die Einheit noch ein einziger Messwert.", richtig: false }
+        - { text: "Die Einheit und zwei Messwerte, drei Messwerte fehlen.", richtig: true }
+    - frage: "Der Import einer Einheit schlägt beim dritten Messwert fehl. Welcher Vorgang sorgt dafür, dass auch die Einheit und die ersten Messwerte wieder verschwinden?"
+      erklaerung: "Das Zurücknehmen der Transaktion heißt Rollback."
       antworten:
         - { text: "Rollback", richtig: true }
         - { text: "Commit", richtig: false }
@@ -525,9 +546,9 @@ test:
     - frage: "Was bedeutet „ganz oder gar nicht“ bei einer Transaktion?"
       erklaerung: "Entweder gelten alle Änderungen des Pakets oder keine."
       antworten:
-        - { text: "Jede Änderung wird zweimal gespeichert.", richtig: false }
+        - { text: "Die erste Änderung gilt, alle weiteren werden verworfen.", richtig: false }
         - { text: "Entweder gelten alle Änderungen oder keine.", richtig: true }
-        - { text: "Nur die erste Änderung des Pakets zählt.", richtig: false }
+        - { text: "Jede Änderung wird zur Sicherheit zweimal gespeichert.", richtig: false }
     - frage: "Welche Laravel-Funktion führt Befehle automatisch als Transaktion aus?"
       erklaerung: "`DB::transaction()` mit einer Funktion."
       antworten:
@@ -537,27 +558,27 @@ test:
     - frage: "Was geschieht mit der Exception, nachdem Laravel zurückgerollt hat?"
       erklaerung: "Laravel wirft sie erneut. Du kannst sie außerhalb abfangen."
       antworten:
-        - { text: "Sie wird verschluckt, der Aufrufer merkt nichts.", richtig: false }
-        - { text: "Sie wird in eine Fehlerzeile der Tabelle geschrieben.", richtig: false }
+        - { text: "Sie wird verschluckt, der Aufrufer bekommt davon nichts mit.", richtig: false }
+        - { text: "Sie wird als Fehlerzeile in die betroffene Tabelle geschrieben.", richtig: false }
         - { text: "Sie wird erneut geworfen und kann außerhalb abgefangen werden.", richtig: true }
-    - frage: "Wann schreibt Laravel die Änderungen in `DB::transaction` fest?"
-      erklaerung: "Wenn die Funktion ohne Exception endet."
+    - frage: "Wie viele Transaktionen entstehen, wenn du `DB::transaction` einmal aufrufst und darin vier Messwerte speicherst?"
+      erklaerung: "Eine einzige Transaktion bündelt alle vier Schreibbefehle."
       antworten:
-        - { text: "Nach jedem einzelnen Schreibbefehl", richtig: false }
-        - { text: "Wenn die Funktion ohne Exception endet", richtig: true }
-        - { text: "Wenn du `DB::commit()` zusätzlich aufrufst", richtig: false }
-    - frage: "Wie machst du eine Variable von außen in der Funktion von `DB::transaction` nutzbar?"
-      erklaerung: "Mit `use ($variable)` hinter den Klammern der Funktion."
+        - { text: "Vier Transaktionen, eine je Messwert", richtig: false }
+        - { text: "Eine Transaktion für alle vier Messwerte", richtig: true }
+        - { text: "Fünf Transaktionen, eine je Messwert und eine für den Aufruf", richtig: false }
+    - frage: "Die Funktion in `DB::transaction` soll `$datum` nutzen, das außerhalb gesetzt wurde. Was schreibst du?"
+      erklaerung: "`function () use ($datum) {` reicht die Variable in die Funktion hinein."
       antworten:
-        - { text: "Mit `global ($variable)` vor dem Aufruf", richtig: false }
-        - { text: "Mit `use ($variable)` hinter den Klammern der Funktion", richtig: true }
-        - { text: "Mit `import ($variable)` in der Migration", richtig: false }
-    - frage: "Ein try/catch steht innerhalb der Funktion von `DB::transaction` und wirft nichts weiter. Wie endet ein Fehler in der Schleife?"
-      erklaerung: "Die Funktion endet normal, also wird festgeschrieben, und der halbe Import bleibt."
+        - { text: "`function () global ($datum) {`", richtig: false }
+        - { text: "`function () use ($datum) {`", richtig: true }
+        - { text: "`function () import ($datum) {`", richtig: false }
+    - frage: "Eine Schleife in `DB::transaction` fängt jeden Fehler mit `catch` ab und macht weiter. Der dritte Wert ist unbrauchbar. Was gilt für die Zeilen 1 und 2 nach dem Ende der Funktion?"
+      erklaerung: "Die Funktion endet normal, also wird festgeschrieben, und die Zeilen bleiben."
       antworten:
-        - { text: "Die Funktion endet normal, die bisherigen Zeilen bleiben.", richtig: true }
-        - { text: "Laravel nimmt die Zeilen trotz des catch-Blocks zurück.", richtig: false }
-        - { text: "Die Datenbank wirft später eine eigene Exception.", richtig: false }
+        - { text: "Sie bleiben gespeichert, weil die Funktion normal endet.", richtig: true }
+        - { text: "Sie werden zurückgenommen, weil ein Fehler auftrat.", richtig: false }
+        - { text: "Sie bleiben offen, bis du sie später bestätigst.", richtig: false }
     - frage: "Wo fängst du die Exception ab, damit der Aufrufer eine Meldung bekommt und das Zurücknehmen nicht verhindert wird?"
       erklaerung: "Außerhalb von `DB::transaction`."
       antworten:
@@ -570,33 +591,33 @@ test:
         - { text: "Schreibbefehle, Start, bei Fehler commit, bei Erfolg rollBack", richtig: false }
         - { text: "commit, Schreibbefehle, Start, bei Fehler rollBack", richtig: false }
         - { text: "Start, Schreibbefehle, bei Erfolg commit, bei Fehler rollBack", richtig: true }
-    - frage: "Wozu dient eine Zahl wie die `5` als zweites Argument von `DB::transaction`?"
-      erklaerung: "Sie legt fest, wie oft Laravel die Transaktion bei einem Deadlock wiederholt."
+    - frage: "Eine Transaktion soll bei einem Deadlock bis zu dreimal wiederholt werden. Wie schreibst du das?"
+      erklaerung: "Die Zahl steht als zweites Argument hinter der Funktion."
       antworten:
-        - { text: "Sie legt die Zahl der erlaubten Messwerte fest.", richtig: false }
-        - { text: "Sie legt die Wiederholungen bei einem Deadlock fest.", richtig: true }
-        - { text: "Sie legt fest, wie viele Spalten gesperrt werden.", richtig: false }
+        - { text: "`DB::transaction(3, function () { ... });`", richtig: false }
+        - { text: "`DB::transaction(function () { ... }, 3);`", richtig: true }
+        - { text: "`DB::transaction(function () { ... })->times(3);`", richtig: false }
     - frage: "Warum liegt die Prüfung der Werte vor der Transaktion?"
       erklaerung: "Schlechte Daten lösen den Fehler aus, bevor etwas geschrieben wird."
       antworten:
         - { text: "Schlechte Daten stoppen den Import, bevor etwas geschrieben wird.", richtig: true }
-        - { text: "Die Transaktion lässt sich sonst nicht mehr starten.", richtig: false }
-        - { text: "Laravel prüft die Werte sonst doppelt.", richtig: false }
-    - frage: "Welcher Test belegt, dass ein Import ganz oder gar nicht gilt?"
-      erklaerung: "Er löst einen Abbruch aus und prüft, dass die Zahl der Zeilen gleich bleibt."
+        - { text: "Die Transaktion lässt sich nach einem Fehler nicht mehr starten.", richtig: false }
+        - { text: "Laravel würde die Werte sonst in der Datenbank doppelt prüfen.", richtig: false }
+    - frage: "Was zählst du nach einem Abbruch, um zu prüfen, dass nichts Halbes zurückbleibt?"
+      erklaerung: "Die Zeilen der betroffenen Tabellen vor und nach dem Import."
       antworten:
-        - { text: "Ein Test, der nur die Antwortzeit des Imports misst", richtig: false }
-        - { text: "Ein Test mit Abbruch, der die Zeilenzahl vorher und nachher vergleicht", richtig: true }
-        - { text: "Ein Test, der die Exception-Meldung ausgibt", richtig: false }
-    - frage: "Welches Django-Werkzeug entspricht `DB::transaction`?"
-      erklaerung: "`transaction.atomic()`, laut Django-Doku."
+        - { text: "Die Sekunden, die der Import insgesamt gedauert hat", richtig: false }
+        - { text: "Die Zeilen der betroffenen Tabellen vor und nach dem Import", richtig: true }
+        - { text: "Die Zeilen der Exception-Meldung auf dem Bildschirm", richtig: false }
+    - frage: "In einer Transaktion wird eine Datei auf die Festplatte geschrieben, danach schlägt ein Schreibbefehl fehl. Was gilt für die Datei?"
+      erklaerung: "Das Zurücknehmen betrifft die Datenbank. Die Datei bleibt (eigene Schlussfolgerung, kein Satz der Doku)."
       antworten:
-        - { text: "`transaction.rollup()`", richtig: false }
-        - { text: "`db.session.start()`", richtig: false }
-        - { text: "`transaction.atomic()`", richtig: true }
-    - frage: "Warum ist eine Transaktion für einen Import mit Auswertung danach wichtig?"
-      erklaerung: "Halbe Importe liefern falsche Durchschnittswerte, und niemand merkt es."
+        - { text: "Die Datei wird beim Zurücknehmen automatisch gelöscht.", richtig: false }
+        - { text: "Die Datei wird beim nächsten Aufruf neu geschrieben.", richtig: false }
+        - { text: "Die Datei bleibt, denn das Zurücknehmen betrifft die Datenbank.", richtig: true }
+    - frage: "Warum ist eine Transaktion für einen Import mit späterer Auswertung wichtig?"
+      erklaerung: "Halbe Importe verfälschen Durchschnittswerte, und niemand merkt es."
       antworten:
         - { text: "Halbe Importe verfälschen spätere Auswertungen unbemerkt.", richtig: true }
-        - { text: "Ohne Transaktion läuft der Import auf keinem Rechner.", richtig: false }
-        - { text: "Eine Transaktion macht den Import um die Hälfte kürzer.", richtig: false }
+        - { text: "Ohne Transaktion lässt sich der Import nicht mehr starten.", richtig: false }
+        - { text: "Eine Transaktion halbiert die Zahl der Zeilen im Import.", richtig: false }
