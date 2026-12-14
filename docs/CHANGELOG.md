@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-14
+- feat: Inhalte Woche 4 „Laravel, Routing und Controller“ (Laravel 13 laut Doku; 5 Kapitel, Quiz, 15 Aufgaben, Test mit 15 Fragen, Projekttag „Offene Endpunkte“).
 - docs: Wochenplan als `docs/WOCHENPLAN_2027.md` abgelegt.
 - feat: Inhalte Woche 2 „Funktionen, Arrays und Dateien“ (5 Kapitel, Quiz, 14 Aufgaben, Test mit 15 Fragen, Projekttag „Kaputte und böswillige Dateien“).
 - docs: `docs/NEUPLANUNG_2027.md` durch die komplette Vorgabe (mit Anhang A) ersetzt.
