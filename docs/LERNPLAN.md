@@ -1,63 +1,67 @@
 # Lernplan (Grundlage für alle Lerninhalte)
 
+> Stand: Neuplanung 2027 (12.12.2026). Details und Begründungen: `docs/NEUPLANUNG_2027.md`. Frühere Fassung: siehe Git-Verlauf.
+
 ## Ziel
-Berufseinstieg als Backend-Entwickler mit PHP/Laravel in ca. 5 Monaten. Gesamtzeitraum der App: ca. 6 Monate. Der Lernende ist die einzige Zielperson.
+Die App ist der **Übungsplatz zum 12-monatigen Qualifizierungsplan** (Backend-Entwicklung mit PHP und Laravel, Start 01.04.2027). Die Firmenvideos liefern die Theorie, die App lässt üben, wiederholen und am eigenen Jahresprojekt anwenden. Der Lernende ist die einzige Zielperson.
+
+**Leitlinie:** Verstehen vor Tempo. PHP wird über die Unterschiede zu Python gelehrt.
 
 ## Ausgangsstand
-- Python und Django: Weiterbildung abgeschlossen. DevSecOps-Kurs abgeschlossen.
-- PHP und Laravel: Grundlagen nur oberflächlich, deshalb von Grund auf und ohne Vorwissen lehren (Python-Vergleich nur als Eselsbrücke).
-- Englisch: Basisniveau, Schwerpunkt Hören, Lesen, Schreiben (kein Mikrofon).
-- Russisch: zurückgestellt.
+- Python, Django und DRF: gut. DevSecOps-Weiterbildung (5 Monate): abgeschlossen.
+- PHP und Laravel: neu. Von Grund auf lehren, Python-Vergleich als Brücke („In Python ist …, in PHP …“).
 
-## Lernstil
-- Kurze bildliche Erklärung in einfacher Sprache, danach Beispiele.
-- Grundlagen verstehen und sicher anwenden.
-- Kleine, konkrete Schritte statt langer Mehrphasen-Pläne.
-- Nur wenige Kernpunkte pro Lektion, kein unnötiges Drumherum.
+## Nutzung
+1 bis 2 Stunden pro Tag in der Arbeitszeit nach den Videos, abends optional.
 
-## Tagesstruktur
-5 Tage pro Woche, Wochenende frei. Vormittag Theorie (ca. 3 Std.), Nachmittag Praxis und Quiz (ca. 2-3 Std.), täglich 30-45 Min. Englisch. Freitag: Test, Wiederholung, Wochenauswertung.
+## Aufbau
+- **Woche = Modul** mit Startmaske (Thema, Ziel, Sinn und Zweck, Zeit, Quellen).
+- Darin **4 bis 5 Kapitel** à 20 bis 30 Minuten mit steigender Schwierigkeit.
+- **Freitag = Projekttag** und Wochenauswertung. Am Phasenende: Abschlusswoche mit Review und großem Projekttag.
+- Tests (max. 30 Minuten) nach jedem Themenfeld bleiben.
+- **Voraussetzungsregel:** Jeder Projektschritt und jeder Meilenstein nutzt nur, was vorher gelernt wurde.
 
-## Themenblock 1: PHP/Laravel (Priorität 1)
-Phasen:
-1. PHP-Basics (Variablen, Typen, Kontrollstrukturen, Funktionen, Arrays, Klassen, Namespaces, Composer, Fehlerbehandlung)
-2. Laravel-Kern (Routing, Controller, Eloquent, Migrationen, Validierung, Tests)
-3. API-first und Authentifizierung
-4. Fortgeschrittenes Laravel (Service-Container, Events, Scheduler, Cache, Logging, OpenAPI; ergänzt am 2026-11-09, siehe `ENTSCHEIDUNGEN.md`)
-5. Docker
-6. Kubernetes (Grundlagen)
-7. AWS und Cloudflare (Konzepte)
+## Ablauf eines Kapitels
+1. Rückblick (kurze Fragen zum vorigen Kapitel)
+2. Lernkarten (eine Karte pro Bildschirm, Python-Brücke)
+3. Anwenden (Ausgabe vorhersagen, Code-Puzzle, Fehler finden, Begriff finden)
+4. Beweisen (kurzes Quiz)
 
-Frontend ist ausgeklammert. Abschlussprojekt: Auswertung eigener Garmin-Sportdaten (TCX-Import, Kennzahlen, Auswertung), Backend in Laravel.
+Dazu das **Heimweg-Quiz** (Leitner-Karteikasten, 5 Fächer: 1, 3, 7, 14, 30 Tage).
 
-## Themenblock 2: Englisch
-Pfad: Alltag und Ausland, dann Fachenglisch IT, optional Sprachtest am Ende.
+## Die sechs Stufen (= Phasen des Qualifizierungsplans)
 
-## Themenblock 3: Wiederholung Backend (Django)
-Themen: Internet-Architektur und HTTP, Python-Grundlagen, Django (Struktur, Routing, Templates, ORM), Datenbanken (Relationen, Admin, Queries, Aggregationen), Django REST Framework (Serializer, Pagination, Filter, Tests), Authentifizierung und Rechte, erweiterte Konzepte (Caching mit Redis, Task-Queues, Postgres, Dateimanagement), DevOps (Git, CI/CD, Cloud-Hosting), Monitoring (Fehlerüberwachung, Systemüberwachung), SQL und Optimierung.
-Priorität: Auth, Datenbanken, API, Testing, CI/CD, Monitoring.
+| Stufe | Monate | Thema | Bauteil im Jahresprojekt |
+|---|---|---|---|
+| 1 | 1–2 | PHP 8, Typisierung, OOP, Composer, Laravel-Struktur, Routing, Controller, Middleware, DI, Konfiguration | Skript bewertet Trainingswerte, Datei einlesen und Kennzahlen, erste Laravel-Endpunkte als JSON |
+| 2 | 3–4 | Eloquent, Query Builder, Migrationen, Beziehungen, Transaktionen, Validierung, API Resources, Fehlerbehandlung, OpenAPI | Datenbank, TCX-Import, OpenAPI, erste Tests |
+| 3 | 5–6 | Auth, Policies und Gates, Events, Queues, Cache, Scheduler, Tests | Login, Rollen, Queue, Wochenbericht per Scheduler |
+| 4 | 7–8 | Teststrategie, Debugging, Profiling, Query-Optimierung, Logging, Monitoring, CI/CD, Deployment | Testsuite, Performance, CI, Deployment |
+| 5 | 9–10 | Bestehende Funktionen analysieren und umbauen (Yii2 zu Laravel) | Funktion umbauen, ohne die API zu brechen |
+| 6 | 11–12 | Abschlussprojekt mit Präsentation | Zusatz-Feature, Datenschutz-Check |
 
-## Themenblock 4: Wiederholung DevSecOps
-Themen: IT-Sicherheit und Recht (Schutzziele, Phasen von Angriffen, KRITIS, Ethical Hacking, OWASP), Python für Automation, Netzwerke und Protokolle, Linux (Konsole, SSH, Fail2ban), Web-Schwachstellen (XSS, Injection), Cloud (Container, Orchestrierung, Skalierung, WAF), DevSecOps (Security-by-Design, CI/CD, SAST/DAST, Observability), Datenschutz und Medienrecht, Passwort-Sicherheit.
-Praktische Labs (Kali, Metasploitable, Juice Shop) nur als Theorie und Quiz abbilden.
+Vor dem Bau einer Stufe wird ihr Wochenplan als `docs/WOCHENPLAN_STUFE_<n>.md` übernommen und mit dem Lernenden abgestimmt. Die Videos folgen der Reihenfolge des Plans (Annahme, im Januar beim Betreuergespräch abgleichen).
 
-## Themenblock 5: AI Engineering
-Einstieg erst nach dem Start von PHP/Laravel und Englisch (Priorität nach Block 1 und 2).
-Themen:
-1. Grundlagen von Sprachmodellen (Tokens, Kontextfenster, Temperatur, Grenzen, typische Fehler wie erfundene Antworten)
-2. Prompting (klare Anweisungen, Beispiele, Rollen, strukturierte Ausgabe)
-3. Modelle über eine API ansprechen (Anfragen, Antworten, Fehlerbehandlung, Kosten und Limits)
-4. Strukturierte Ausgaben und Tool-Nutzung (Function Calling)
-5. Wissen anbinden (Embeddings, Vektorsuche, RAG)
-6. Agenten (Aufbau, Schleifen, Grenzen, Kontrolle durch Regeln und Prüf-Agenten)
-7. Qualität und Sicherheit (Bewertung von Ausgaben, Tests für KI-Funktionen, Prompt-Injection, Datenschutz)
-8. KI-Funktionen in eine Anwendung einbauen (Backend-Anbindung, Kostenkontrolle, Zwischenspeicher)
+## Jahresprojekt
+Team-Belastungsanalyse (Laravel-API) im eigenen Repo. Backend baut der Lernende selbst, Frontend die KI. Die App beschreibt das Projekt nur (Steckbriefe, Bauteile, Fortschritt) und enthält keinen Laravel-Code des Projekts. Bauteile sind lesbar, aber erst nach Erfüllung der Voraussetzung bearbeitbar.
 
-Praxisprojekt: Die KI-Auswertung der Lern-App selbst (Schwächenanalyse, adaptive Aufgaben) als echtes Anwendungsbeispiel.
-Quellen: offizielle Dokumentation der Modellanbieter (z. B. Anthropic) und anerkannte Fachquellen. Das Feld verändert sich schnell, deshalb prüft der Quellenprüfer bei jeder Aussage, ob sie noch zur aktuellen Version passt.
+## Security-Faden
+Vertiefen statt wiederholen, kein Hacken lernen. Pro Einheit: Einführungsvideo (3 bis 5 Minuten, ein Thema), Erkennen üben, Fehlersuche, Abwehren im eigenen Projekt. Quellen: OWASP Top 10:2025, OWASP Top 10 für LLM-Anwendungen 2025, BSI, PHP- und Laravel-Doku. Echte Fälle nur mit Beleg.
 
-## Konzept-Vergleiche
-Auth, Datenbanken, API, Testing, Docker und CI/CD als gemeinsame Lektionen mit zwei Umsetzungen: Django und Laravel.
+## DevSecOps sowie Planung und Organisation
+Eher theoretisch, mit vielen Grafiken. Praktisch nur, wo das Jahresprojekt es braucht (CI und Deployment in Stufe 4). Organisation je Stufe: Git-Workflow und Kanban, User Stories, Sprints, Releases, Code-Reviews, Projektplanung.
+
+## Zusatzkurs Agentic Development (Januar bis März 2027)
+KI steuern: Kontext und Regeln, Aufgaben zerlegen, Feedback-Schleife mit Linter und Tests, Sicherheit und Grenzen.
+
+## Pausiert
+Englisch, AI Engineering, Django- und Backend-Wiederholung, Django-Laravel-Vergleich. Die Inhalte bleiben im Repo, werden aber nicht angezeigt oder weitergebaut. Die bisherigen Phasen 3 bis 7 des Laravel-Curriculums (`docs/CURRICULUM_LARAVEL.md`) bleiben als Material, bis sie in die Stufen eingearbeitet sind.
+
+## Zeitplan
+- Mitte Februar 2027: Stufe 1 komplett durchspielbar.
+- März 2027: Puffer für Korrekturen.
+- 01.04.2027: Lernstart.
+- Danach jede Stufe mindestens einen Monat im Voraus fertig.
 
 ## Regeln für Inhalte
-Siehe CLAUDE.md, Abschnitt 5 (Quellen, Stil, Ablauf mit Quiz, Test, Projekt).
+Siehe CLAUDE.md, Abschnitt 5 (Quellen, Stil). Bei Widerspruch gilt `docs/NEUPLANUNG_2027.md`: keine XP, Level oder Serien, kein Offline-Modus, kein automatisches Kürzen.

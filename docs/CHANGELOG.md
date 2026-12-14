@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-14
+- docs: Neuplanung 2027 (G1): `docs/NEUPLANUNG_2027.md` ergänzt, `docs/LERNPLAN.md` umgeschrieben, Entscheidungen und offene Punkte übernommen, Backlog um Abschnitt G erweitert (F1 und F2 ersetzt). Keine Code-Änderung.
+
 ## 2026-11-09
 - feat: Phase 3 „API und Authentifizierung“ begonnen: Phasendatei mit Projekt „Garmin-Auswertung, Teil 1“ sowie die Lektionen 3.1 „API sauber gestalten“ und 3.2 „Authentifizierung mit Sanctum“ (je 4 Abschnitte à 20 bis 30 Minuten mit „Probier es selbst“-Aufgaben, Quiz und Test). Von `quellenpruefer` und `reviewer` freigegeben. Lektionen 3.3 bis 3.5 folgen.
 - docs: Lernreihenfolge geändert (Laravel, Englisch, Django-Laravel-Vergleich, DevSecOps, AI Engineering, Backend-Wiederholung). Curriculum Laravel um Phase 4 „Fortgeschrittenes Laravel“ erweitert, Docker, Kubernetes und AWS sind nun Phase 5 bis 7.

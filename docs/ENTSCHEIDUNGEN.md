@@ -270,3 +270,22 @@ Abweichungen von `docs/CURRICULUM_ENGLISCH.md`:
 - **Neue Phase 4 „Fortgeschrittenes Laravel“:** DI/Service-Container, Transaktionen, Events, Scheduler, Cache, N+1, Logging, OpenAPI, Yii2-Überblick (Themen aus dem Qualifizierungsplan, Backlog F2). Docker, Kubernetes und AWS/Cloudflare werden dadurch Phase 5 bis 7 und kommen nach allen Laravel-Themen. Das Projekt „Garmin-Auswertung“ hat nun drei Teile (Phasen 3, 4, 5). Gesamtrichtwert steigt von ca. 20 auf ca. 24 Wochen.
 - **Hinweis:** Der Vergleich (Anmeldung, API, Docker) setzt Inhalte aus Phase 3 und 5 voraus; er ist erst sinnvoll, wenn diese Phasen ausgearbeitet sind (siehe `docs/OFFEN.md`).
 - **Quellen für Yii2 und OpenAPI:** nur offizielle Seiten (Yii 2.0 Guide, OpenAPI Specification); Seiten werden bei der Ausarbeitung vom `quellenpruefer` geprüft.
+
+## 2026-12-12 – Neuplanung 2027 (G1)
+
+Grundlage: `docs/NEUPLANUNG_2027.md`. Sie ergänzt die `CLAUDE.md`. Wo beide sich widersprechen (XP und Level in Abschnitt 4, Offline-Modus im Backlog, Wochenplan mit Vormittag/Nachmittag), gilt die Neuplanung. Alternativen wurden mit dem Lernenden besprochen und verworfen; hier stehen die festen Ergebnisse.
+
+1. **Rolle der App:** Übungsplatz zu den Firmenvideos. Die Videos folgen der Reihenfolge des Qualifizierungsplans (feste Annahme, beim Betreuergespräch im Januar abgleichen).
+2. **Nutzung:** 1 bis 2 Stunden pro Tag in der Arbeitszeit nach den Videos, abends optional.
+3. **Aufbau:** Woche = Modul mit Startmaske (Thema, Ziel, Sinn und Zweck, Zeit, Quellen), darin 4 bis 5 Kapitel à 20 bis 30 Minuten mit steigender Schwierigkeit. Freitag Projekttag.
+4. **Voraussetzungsregel:** Jeder Projektschritt und jeder Meilenstein nutzt nur, was vorher gelernt wurde (Login erst in Woche 17).
+5. **Spielerisch statt Punkte:** keine XP, keine Level, keine Tages-Serie. Sichtbar ist echter Fortschritt (Kapitel, Bauteile, Meilensteine). Abzeichen nur für echte Meilensteine.
+6. **Kein Offline-Modus, kein Service Worker.** Die App bleibt installierbar (Web-Manifest und HTTPS). Das Minispiel braucht Internet.
+7. **Kein automatisches Kürzen, keine Pufferwochen.** Liegengebliebenes landet im Bereich „Nachholen“. Die Wochenauswertung zeigt die Anzahl. Das ersetzt den festen Wochenplan aus F3 in seiner jetzigen Form (G5).
+8. **Keine KI-Bewertung von Freitext, keine Checklisten-Bewertung.** Stattdessen Minispiele (Ausgabe vorhersagen, Code-Puzzle, Fehler finden, Begriff finden, Heimweg-Quiz).
+9. **Kein Eingangstest.**
+10. **Pausiert:** Englisch, AI Engineering, Django- und Backend-Wiederholung. Inhalte bleiben im Repo, werden nicht mehr angezeigt oder weitergebaut. Betrifft auch den Django-Laravel-Vergleich.
+11. **Daten:** Entwickeln und Testen nur mit erfundenen Beispieldaten. Datenbank und `.env` nie ins Repo.
+12. **Neueste Laravel-Version** als Annahme für alle Inhalte. Version vor jeder Lektion auf laravel.com/docs prüfen.
+13. **Backlog F1 und F2 sind ersetzt durch Abschnitt G.** Die Themen aus F2 gehen in die Stufen 1 bis 4 auf.
+14. **Rollen:** Die Lern-App baut Claude Code komplett. Im Jahresprojekt-Repo baut der Lernende das Backend selbst, Claude ist dort Mentor (Vorlage `CLAUDE_JAHRESPROJEKT.md`).
