@@ -145,4 +145,4 @@ Reine Notiz für die spätere Ausarbeitung (Backlog C6), keine Entscheidung des 
 
 ## Wochen 2 bis 8 der Stufe 1 (G10)
 
-Es fehlt der Wochenplan der Stufe 1 (Themen, Kapitel, Projekttag je Woche). Bitte als `docs/WOCHENPLAN_STUFE_1.md` bereitstellen oder die Themen nennen. Die alten Lektionen sind entfernt (siehe ENTSCHEIDUNGEN).
+Der Wochenplan liegt als `docs/WOCHENPLAN_2027.md` vor (Stand 2026-12-14). Woche 1 und 2 sind gebaut, Wochen 3 bis 8 folgen. Laut Plan gleicht der Nutzer die Themen im Januar mit der Videoliste der Firma ab. Die alten Lektionen sind entfernt (siehe ENTSCHEIDUNGEN).
