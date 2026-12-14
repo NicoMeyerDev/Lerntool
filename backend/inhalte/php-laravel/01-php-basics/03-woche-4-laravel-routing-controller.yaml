@@ -25,6 +25,10 @@ quellen:
     url: https://laravel.com/docs/deployment
   - titel: Laravel – Release Notes
     url: https://laravel.com/docs/releases
+  - titel: Laravel – CSRF-Schutz
+    url: https://laravel.com/docs/csrf
+  - titel: Laravel – Sanctum
+    url: https://laravel.com/docs/sanctum
 projekttag:
   titel: Offene Endpunkte
   bauteil: erste-json-endpunkte
@@ -57,9 +61,9 @@ abschnitte:
     schwierigkeit: 1
     inhalt: |
       **Laravel** ist ein Framework für PHP. Es bringt Struktur, Werkzeuge und viele fertige
-      Bausteine mit. Laut der Laravel-Doku ist **Laravel 13** die aktuelle Hauptversion (Stand
-      Dezember 2026). Sie läuft mit PHP 8.3 bis 8.6. Prüfe die Version vor jedem neuen Projekt auf
-      laravel.com/docs.
+      Bausteine mit. Laut der Release-Seite der Laravel-Doku (abgerufen im Dezember
+      2026) ist **Laravel 13** die aktuelle Hauptversion (erschienen im März 2026). Sie läuft mit
+      PHP 8.3 bis 8.6. Prüfe die Version vor jedem neuen Projekt auf laravel.com/docs/releases.
 
       Ein neues Projekt legst du mit dem Laravel-Installer an:
 
@@ -248,8 +252,11 @@ abschnitte:
       ```
 
       `Route::get` antwortet auf GET, `Route::post` auf POST, und so weiter für die anderen
-      Verben. Hinweis: POST-Routen in `routes/web.php` verlangen ein CSRF-Token. Ohne Token
-      lehnt Laravel die Anfrage ab. In der API (`routes/api.php`) brauchst du es nicht.
+      Verben. Hinweis: POST-Routen in `routes/web.php` sind durch die CSRF-Middleware
+      geschützt. Fehlt das Token (zum Beispiel bei einem Aufruf mit `curl`) und kommt die Anfrage
+      nicht nachweislich von derselben Herkunft, lehnt Laravel sie mit Fehler 419 ab. In
+      Formularen setzt du dafür `@csrf`. API-Routen (`routes/api.php`) sind zustandslos und
+      liegen in der Gruppe `api`, nicht in `web`.
 
       Teile der Adresse können Parameter sein. Du schreibst sie in geschweifte Klammern:
 
@@ -371,7 +378,7 @@ abschnitte:
 
       public function store(Request $request): JsonResponse
       {
-          $name = $request->name; // noch ohne Prüfung, die Validierung kommt in Woche 7
+          $name = $request->name; // noch ohne Prüfung, warum das nötig ist, siehst du in Woche 7
           // ...
       }
       ```
@@ -447,8 +454,8 @@ abschnitte:
       ```
 
       Laut Laravel-Doku legt der Befehl `routes/api.php` an und installiert Laravel Sanctum für
-      die Anmeldung per Token. Der Befehl kann dabei Rückfragen stellen, etwa zu Datenbank-Migrationen. Antworte vorerst mit den
-      Vorgaben. Routen in dieser Datei bekommen standardmäßig das Präfix `/api`. Eine Route
+      die Anmeldung per Token. Falls der Befehl nachfragt, übernimm vorerst die Vorgaben (Praxishinweis, nicht aus
+      der Doku). Routen in dieser Datei bekommen standardmäßig das Präfix `/api`. Eine Route
       `/kennzahlen` in `routes/api.php` ist also unter `/api/kennzahlen` erreichbar.
 
       ```php
