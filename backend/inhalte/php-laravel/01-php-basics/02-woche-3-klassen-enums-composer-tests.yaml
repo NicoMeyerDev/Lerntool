@@ -1,0 +1,669 @@
+titel: "Woche 3: Klassen, Enums, Composer und erste Tests"
+zusammenfassung: Die dritte Woche der Stufe 1. Du baust dein Skript zu Klassen um, lernst Composer kennen und sicherst den Code mit ersten Tests ab.
+woche: 3
+ziel: Du kannst Klassen, Interfaces und Enums schreiben, Code mit Namespaces ordnen, Pakete mit Composer holen und eine Klasse mit einem kleinen Test absichern.
+sinn: Laravel besteht aus Klassen, Interfaces, Namespaces und Composer-Paketen. Wer das beherrscht, liest Laravel-Code ohne Rätselraten. Tests schützen dein Jahresprojekt, wenn du später etwas änderst. Pakete sind außerdem eine Einfallstür für Angriffe, darum schaust du sie dir vorher an.
+zeit: "5 Kapitel à 20 bis 30 Minuten, dazu der Projekttag am Freitag"
+quellen:
+  - titel: PHP-Handbuch – Classes and Objects
+    url: https://www.php.net/manual/en/language.oop5.php
+  - titel: PHP-Handbuch – Constructor Promotion
+    url: https://www.php.net/manual/en/language.oop5.decon.php
+  - titel: PHP-Handbuch – Visibility
+    url: https://www.php.net/manual/en/language.oop5.visibility.php
+  - titel: PHP-Handbuch – Object Interfaces
+    url: https://www.php.net/manual/en/language.oop5.interfaces.php
+  - titel: PHP-Handbuch – Enumerations
+    url: https://www.php.net/manual/en/language.enumerations.php
+  - titel: PHP-Handbuch – Namespaces
+    url: https://www.php.net/manual/en/language.namespaces.php
+  - titel: Composer – Basic usage
+    url: https://getcomposer.org/doc/01-basic-usage.md
+  - titel: Composer – Kommandozeile (audit)
+    url: https://getcomposer.org/doc/03-cli.md
+  - titel: Composer – Schema (autoload)
+    url: https://getcomposer.org/doc/04-schema.md
+  - titel: PHPUnit – Dokumentation
+    url: https://docs.phpunit.de/en/latest/
+projekttag:
+  titel: Verwundbares Paket finden
+  bauteil: datei-einlesen-kennzahlen
+  beschreibung: |
+    Dein Skript aus Woche 2 wird zu Klassen und bekommt Tests. Zum Schluss prüfst du, ob die
+    Pakete, die du holst, sicher sind. Es gibt nur erfundene Beispieldaten.
+
+    **Aufgabe 1 – Umbau:** Baue das Skript in Klassen um. Zum Beispiel eine Klasse
+    `Trainingseinheit` (Datum, Minuten, Puls, mit `readonly`), eine Klasse, die die Datei
+    einliest, und ein Enum `Belastung` mit `Locker`, `Mittel` und `Hart`. Lege Namespace und
+    Autoloading über `composer.json` an.
+
+    **Aufgabe 2 – Tests:** Schreibe mit PHPUnit mindestens drei Tests: ein normaler Fall, eine
+    leere Datei und ein Pulswert außerhalb des erlaubten Bereichs. Die Tests prüfen mit
+    `assertSame`, nicht mit `assertEquals`.
+
+    **Aufgabe 3 – Paket prüfen:** Hole ein Paket mit `composer require`, zum Beispiel eines für
+    das Rechnen mit Datum und Zeit. Führe `composer audit` aus und lies das Ergebnis. Schreibe
+    dann auf, woran du bei einem Paket vor dem Holen erkennst, ob du ihm vertrauen kannst:
+    Wer pflegt es? Wann gab es die letzte Version? Wie viele Nutzer hat es? Passt der Name
+    genau (Schreibfehler im Namen sind ein bekannter Trick)?
+
+    Wichtig: `composer.lock` kommt ins Repository, der Ordner `vendor` nicht.
+abschnitte:
+  - titel: Klassen und Objekte
+    schwierigkeit: 1
+    inhalt: |
+      Eine **Klasse** ist ein Bauplan. Ein **Objekt** ist ein Ding, das nach dem Bauplan
+      entsteht. Mit `new` erzeugst du es.
+
+      ```php
+      <?php
+
+      declare(strict_types=1);
+
+      class Trainingseinheit
+      {
+          public function __construct(
+              public readonly string $datum,
+              public readonly int $minuten,
+              public readonly int $puls,
+          ) {
+          }
+
+          public function istHart(): bool
+          {
+              return $this->puls >= 160;
+          }
+      }
+
+      $einheit = new Trainingseinheit("2027-04-05", 45, 165);
+      echo $einheit->minuten;       // 45
+      var_dump($einheit->istHart()); // bool(true)
+      ```
+
+      Was du hier siehst:
+
+      * `__construct` läuft beim `new`. Setzt du vor die Parameter `public`, legt PHP die
+        Eigenschaften gleich mit an (**Constructor Promotion**, seit PHP 8.0).
+      * `readonly` (seit PHP 8.1) heißt: Der Wert wird einmal gesetzt und danach nie geändert.
+      * `$this` ist das Objekt selbst. Auf Eigenschaften und Methoden greifst du mit `->` zu.
+      * `public` darf jeder lesen. `private` nur die Klasse selbst. So schützt du Werte vor
+        Änderungen von außen.
+
+      **Bild:** Die Klasse ist die Backform, das Objekt der Kuchen. Mit `readonly` ist der
+      Kuchen fertig gebacken, du änderst ihn nicht mehr.
+
+      *Python-Brücke:* `__construct` ist wie `__init__`, `$this` wie `self`. In PHP musst du
+      `$this->` immer schreiben und `new` beim Erzeugen benutzen.
+    quiz:
+      - frage: "Was ist ein Objekt?"
+        erklaerung: "Ein Objekt entsteht aus einer Klasse, dem Bauplan, mit `new`."
+        antworten:
+          - { text: "ein Exemplar, das nach dem Bauplan einer Klasse entsteht", richtig: true }
+          - { text: "eine Datei mit PHP-Code", richtig: false }
+          - { text: "ein anderer Name für eine Funktion", richtig: false }
+      - frage: "Was bewirkt `readonly` bei einer Eigenschaft?"
+        erklaerung: "Der Wert wird einmal gesetzt und kann danach nicht mehr geändert werden."
+        antworten:
+          - { text: "Der Wert kann nach dem Setzen nicht mehr geändert werden.", richtig: true }
+          - { text: "Der Wert ist für andere Klassen unsichtbar.", richtig: false }
+          - { text: "Der Wert wird in einer Datei gespeichert.", richtig: false }
+      - frage: "Womit greifst du innerhalb einer Klasse auf die Eigenschaft `$puls` des eigenen Objekts zu?"
+        erklaerung: "`$this` steht für das eigene Objekt, `->` führt zur Eigenschaft."
+        antworten:
+          - { text: "`$this->puls`", richtig: true }
+          - { text: "`self.puls`", richtig: false }
+          - { text: "`this.puls`", richtig: false }
+    aufgaben:
+      - typ: ausgabe_vorhersagen
+        anweisung: Was gibt dieses Skript aus?
+        erklaerung: "Der Konstruktor setzt `minuten` auf 30. `verdoppelt()` liefert das Doppelte, also 60."
+        code: |
+          class Einheit
+          {
+              public function __construct(public readonly int $minuten)
+              {
+              }
+
+              public function verdoppelt(): int
+              {
+                  return $this->minuten * 2;
+              }
+          }
+
+          $e = new Einheit(30);
+          echo $e->verdoppelt();
+        optionen:
+          - "60"
+          - "30"
+          - "302"
+        richtig: 0
+      - typ: begriff_finden
+        anweisung: Welches Wort ist gemeint?
+        erklaerung: "Mit `new` erzeugst du aus einer Klasse ein Objekt."
+        beschreibung: Das Schlüsselwort, mit dem du aus einer Klasse ein Objekt erzeugst.
+        begriff: new
+        modus: auswahl
+        optionen:
+          - new
+          - create
+          - make
+      - typ: fehler_finden
+        anweisung: Tippe die Zeile an, die einen Fehler auslöst.
+        erklaerung: "`minuten` ist `readonly`. Nach dem Setzen im Konstruktor darf der Wert nicht mehr geändert werden, PHP wirft einen `Error`."
+        code:
+          - '$e = new Einheit(30);'
+          - 'echo $e->minuten;'
+          - '$e->minuten = 45;'
+        fehlerzeile: 3
+  - titel: Interfaces
+    schwierigkeit: 2
+    inhalt: |
+      Ein **Interface** ist ein Vertrag: Es legt fest, welche Methoden eine Klasse haben muss,
+      aber nicht, wie sie arbeiten.
+
+      ```php
+      interface Bewerter
+      {
+          public function bewerte(int $puls): string;
+      }
+
+      class EinfacherBewerter implements Bewerter
+      {
+          public function bewerte(int $puls): string
+          {
+              return $puls < 120 ? "locker" : "hart";
+          }
+      }
+
+      function ausgeben(Bewerter $bewerter, int $puls): void
+      {
+          echo $bewerter->bewerte($puls);
+      }
+
+      ausgeben(new EinfacherBewerter(), 150); // hart
+      ```
+
+      Die Funktion `ausgeben` kennt nur den Vertrag. Welche Klasse dahinter steckt, ist ihr
+      egal. Du kannst sie später austauschen, ohne `ausgeben` zu ändern. Das ist die Grundlage
+      für die **Dependency Injection** in Laravel (Woche 6).
+
+      * Eine Klasse kann **mehrere** Interfaces umsetzen: `implements A, B`.
+      * Fehlt eine Methode des Vertrags, gibt es einen Fehler.
+      * Mit `instanceof` prüfst du, ob ein Objekt einen Vertrag erfüllt.
+
+      **Bild:** Eine Steckdose ist ein Interface. Es ist egal, ob Lampe oder Ladegerät
+      dahinter hängt, solange der Stecker passt.
+
+      *Python-Brücke:* Das entspricht einer abstrakten Basisklasse oder einem `Protocol`. In
+      PHP prüft die Sprache den Vertrag wirklich.
+    quiz:
+      - frage: "Was legt ein Interface fest?"
+        erklaerung: "Ein Interface nennt die Methoden, die eine Klasse haben muss. Es enthält keine Umsetzung."
+        antworten:
+          - { text: "welche Methoden eine Klasse haben muss", richtig: true }
+          - { text: "wie schnell eine Methode läuft", richtig: false }
+          - { text: "in welcher Datei eine Klasse liegt", richtig: false }
+      - frage: "Mit welchem Schlüsselwort erfüllt eine Klasse ein Interface?"
+        erklaerung: "`implements` verbindet die Klasse mit dem Interface."
+        antworten:
+          - { text: "implements", richtig: true }
+          - { text: "extends interface", richtig: false }
+          - { text: "uses", richtig: false }
+      - frage: "Was passiert, wenn eine Klasse `implements Bewerter` sagt, aber die Methode `bewerte` fehlt?"
+        erklaerung: "PHP meldet einen Fehler, weil der Vertrag nicht erfüllt ist."
+        antworten:
+          - { text: "Es gibt einen Fehler.", richtig: true }
+          - { text: "PHP legt die Methode leer an.", richtig: false }
+          - { text: "Nichts, der Vertrag ist freiwillig.", richtig: false }
+    aufgaben:
+      - typ: ausgabe_vorhersagen
+        anweisung: Was gibt dieses Skript aus?
+        erklaerung: "`new Streng()` erfüllt den Vertrag. Der Aufruf liefert „hart“, weil 150 nicht unter 120 liegt."
+        code: |
+          interface Bewerter
+          {
+              public function bewerte(int $puls): string;
+          }
+
+          class Streng implements Bewerter
+          {
+              public function bewerte(int $puls): string
+              {
+                  return $puls < 120 ? "locker" : "hart";
+              }
+          }
+
+          echo (new Streng())->bewerte(150);
+        optionen:
+          - "hart"
+          - "locker"
+          - "150"
+        richtig: 0
+      - typ: code_puzzle
+        anweisung: Ordne die Zeilen zu einem Interface mit passender Klasse.
+        erklaerung: "Erst das Interface, dann die Klasse mit `implements`. Ein Interface setzt man mit `implements` um, `extends` ist für die Vererbung von Klassen."
+        zeilen:
+          - 'interface Bewerter {'
+          - '    public function bewerte(int $puls): string;'
+          - '}'
+          - 'class Streng implements Bewerter {'
+          - '    public function bewerte(int $puls): string { return "hart"; }'
+          - '}'
+        ablenker:
+          - 'class Streng extends Bewerter {'
+      - typ: begriff_finden
+        anweisung: Welches Wort ist gemeint?
+        erklaerung: "Ein Interface ist ein Vertrag, den Klassen erfüllen."
+        beschreibung: Der Vertrag, der festlegt, welche Methoden eine Klasse haben muss.
+        begriff: Interface
+        modus: auswahl
+        optionen:
+          - Interface
+          - Trait
+          - Closure
+  - titel: Enums
+    schwierigkeit: 2
+    inhalt: |
+      Ein **Enum** ist eine feste Liste erlaubter Werte (seit PHP 8.1). Statt eines Textes wie
+      `"hart"`, bei dem ein Tippfehler unbemerkt bleibt, hast du einen Wert, den es nur
+      geben kann, wenn er in der Liste steht.
+
+      ```php
+      enum Belastung: string
+      {
+          case Locker = 'locker';
+          case Mittel = 'mittel';
+          case Hart = 'hart';
+
+          public function beschreibung(): string
+          {
+              return match ($this) {
+                  self::Locker => 'Erholung',
+                  self::Mittel => 'Normale Einheit',
+                  self::Hart => 'Hohe Belastung',
+              };
+          }
+      }
+
+      $b = Belastung::Hart;
+      echo $b->value;           // hart
+      echo $b->beschreibung();  // Hohe Belastung
+      ```
+
+      Ein Enum mit festen Werten (hier `string`) heißt **Backed Enum**. Er kann aus einem Wert
+      zurück in einen Fall verwandelt werden:
+
+      * `Belastung::from('hart')` liefert den Fall, bei unbekanntem Wert wirft PHP einen
+        `ValueError`.
+      * `Belastung::tryFrom('xyz')` liefert in dem Fall `null`.
+      * `Belastung::cases()` liefert alle Fälle.
+
+      **Sicherheit:** Daten aus Dateien oder Anfragen sind Text. Mit `tryFrom` wandelst du sie
+      in einen Enum um und merkst sofort, wenn sie ungültig sind, statt falsche Werte weiter
+      zu verwenden.
+
+      *Python-Brücke:* Das entspricht `enum.Enum` aus Python. Mit `match` über einen Enum
+      bekommst du einen Fehler, wenn du einen Fall vergisst.
+    quiz:
+      - frage: "Was ist ein Enum?"
+        erklaerung: "Ein Enum ist eine feste Liste erlaubter Werte."
+        antworten:
+          - { text: "eine feste Liste erlaubter Werte", richtig: true }
+          - { text: "eine Schleife über ein Array", richtig: false }
+          - { text: "eine Datei mit Einstellungen", richtig: false }
+      - frage: "Was liefert `Belastung::tryFrom('xyz')`, wenn es den Wert `xyz` nicht gibt?"
+        erklaerung: "`tryFrom` gibt in dem Fall `null` zurück. `from` würde einen `ValueError` werfen."
+        antworten:
+          - { text: "`null`", richtig: true }
+          - { text: "einen ValueError", richtig: false }
+          - { text: "den ersten Fall", richtig: false }
+      - frage: "Wie liest du den festen Wert eines Falls `Belastung::Hart` aus?"
+        erklaerung: "Backed Enums haben die Eigenschaft `value`."
+        antworten:
+          - { text: "`Belastung::Hart->value`", richtig: true }
+          - { text: "`Belastung::Hart.text`", richtig: false }
+          - { text: "`Belastung::Hart()`", richtig: false }
+    aufgaben:
+      - typ: ausgabe_vorhersagen
+        anweisung: Was gibt dieses Skript aus?
+        erklaerung: "`from('mittel')` liefert den Fall `Mittel`, `->value` ist wieder der Text „mittel“."
+        code: |
+          enum Belastung: string
+          {
+              case Locker = 'locker';
+              case Mittel = 'mittel';
+              case Hart = 'hart';
+          }
+
+          echo Belastung::from('mittel')->value;
+        optionen:
+          - "mittel"
+          - "Mittel"
+          - "1"
+        richtig: 0
+      - typ: ausgabe_vorhersagen
+        anweisung: "Es gibt den Enum `Belastung` wie oben. Was gibt dieses Skript aus?"
+        erklaerung: "`tryFrom` liefert bei einem unbekannten Wert `null`. Der Vergleich mit `=== null` ist wahr."
+        code: |
+          $b = Belastung::tryFrom('extrem');
+          echo $b === null ? "ungültig" : "gültig";
+        optionen:
+          - "ungültig"
+          - "gültig"
+          - "einen Fehler"
+        richtig: 0
+      - typ: begriff_finden
+        anweisung: Welches Wort ist gemeint?
+        erklaerung: "Jeder Wert im Enum wird mit `case` angelegt."
+        beschreibung: Das Schlüsselwort, mit dem du in einem Enum einen einzelnen Wert anlegst.
+        begriff: case
+        modus: auswahl
+        optionen:
+          - case
+          - value
+          - item
+  - titel: Namespaces und Composer
+    schwierigkeit: 2
+    inhalt: |
+      Je größer ein Projekt wird, desto mehr Klassen gibt es, und Namen kommen sich in die
+      Quere. **Namespaces** sind Ordner für Namen.
+
+      ```php
+      <?php
+
+      declare(strict_types=1);
+
+      namespace App\Trainings;
+
+      class Trainingseinheit
+      {
+      }
+      ```
+
+      Der volle Name ist jetzt `App\Trainings\Trainingseinheit`. In einer anderen Datei holst du
+      ihn mit `use`:
+
+      ```php
+      use App\Trainings\Trainingseinheit;
+
+      $e = new Trainingseinheit();
+      ```
+
+      **Composer** ist der Paketmanager von PHP. Er macht zwei Dinge:
+
+      1. Er holt Pakete anderer Entwickler und deren Abhängigkeiten.
+      2. Er lädt deine Klassen automatisch (**Autoloading**), damit du kein `require` pro
+         Datei schreibst.
+
+      Die wichtigsten Dateien:
+
+      * `composer.json` beschreibt dein Projekt und die gewünschten Pakete. Hier legst du auch
+        fest, welcher Namespace zu welchem Ordner gehört, zum Beispiel
+        `"autoload": {"psr-4": {"App\\": "src/"}}`.
+      * `composer.lock` hält die **genauen Versionen** fest. Sie kommt **ins Repository**,
+        damit alle dieselben Versionen bekommen.
+      * Der Ordner `vendor/` enthält die geholten Pakete. Er kommt **nicht** ins Repository.
+
+      Befehle: `composer require vendor/paket` holt ein Paket, `composer install` stellt
+      alles nach der `composer.lock` her, `composer audit` zeigt bekannte Sicherheitslücken in
+      deinen Paketen.
+
+      **Sicherheit:** Jedes Paket ist fremder Code, der in deiner Anwendung läuft. Prüfe
+      Namen genau (Schreibfehler im Namen sind ein bekannter Trick), schau, wer das Paket
+      pflegt, und führe `composer audit` regelmäßig aus.
+
+      *Python-Brücke:* `composer.json` entspricht der `pyproject.toml`, `composer.lock` einer
+      Lock-Datei, `vendor/` dem Ordner `site-packages`.
+    quiz:
+      - frage: "Wofür sind Namespaces da?"
+        erklaerung: "Sie ordnen Klassennamen, so dass sich gleiche Namen nicht in die Quere kommen."
+        antworten:
+          - { text: "um Namen zu ordnen und Namenskonflikte zu vermeiden", richtig: true }
+          - { text: "um Dateien zu verschlüsseln", richtig: false }
+          - { text: "um Code schneller zu machen", richtig: false }
+      - frage: "Welche Datei hält die genauen Paketversionen fest?"
+        erklaerung: "`composer.lock` speichert die genauen Versionen und gehört ins Repository."
+        antworten:
+          - { text: "composer.lock", richtig: true }
+          - { text: "vendor.json", richtig: false }
+          - { text: ".env", richtig: false }
+      - frage: "Was zeigt `composer audit`?"
+        erklaerung: "Der Befehl meldet bekannte Sicherheitslücken in den verwendeten Paketen."
+        antworten:
+          - { text: "bekannte Sicherheitslücken in deinen Paketen", richtig: true }
+          - { text: "die Laufzeit deiner Tests", richtig: false }
+          - { text: "die Größe deines Projekts", richtig: false }
+    aufgaben:
+      - typ: begriff_finden
+        anweisung: Welches Wort ist gemeint?
+        erklaerung: "Composer ist der Paketmanager von PHP."
+        beschreibung: Das Werkzeug, mit dem du in PHP Pakete anderer Entwickler holst.
+        begriff: Composer
+        modus: auswahl
+        optionen:
+          - Composer
+          - Maven
+          - Gradle
+      - typ: fehler_finden
+        anweisung: Tippe die Zeile an, die in einem Repository nichts zu suchen hat.
+        erklaerung: "`vendor/` enthält fremden, wieder herstellbaren Code und ist groß. Es wird mit `composer install` aus der `composer.lock` erzeugt und gehört nicht ins Repository."
+        code:
+          - 'composer.json'
+          - 'composer.lock'
+          - 'vendor/'
+          - 'src/Trainingseinheit.php'
+        fehlerzeile: 3
+      - typ: code_puzzle
+        anweisung: Ordne die Zeilen zu einer Datei mit Namespace und Klasse.
+        erklaerung: "Erst `declare`, dann `namespace`, dann die Klasse. `package` ist Java, in PHP heißt es `namespace`."
+        zeilen:
+          - '<?php'
+          - 'declare(strict_types=1);'
+          - 'namespace App\Trainings;'
+          - 'class Trainingseinheit'
+          - '{'
+          - '}'
+        ablenker:
+          - 'package App.Trainings;'
+  - titel: Erste Tests
+    schwierigkeit: 3
+    inhalt: |
+      Ein **Test** ist ein kleines Programm, das deinen Code ausprobiert und sagt, ob das
+      Ergebnis stimmt. Läuft der Test nach jeder Änderung durch, merkst du sofort, wenn du
+      etwas kaputt gemacht hast.
+
+      Laravel nutzt **PHPUnit**. Du holst es mit Composer als Entwicklungs-Paket:
+
+      ```
+      composer require --dev phpunit/phpunit
+      ```
+
+      Ein Test ist eine Klasse mit Methoden:
+
+      ```php
+      <?php
+
+      declare(strict_types=1);
+
+      use PHPUnit\Framework\TestCase;
+
+      final class TrainingseinheitTest extends TestCase
+      {
+          public function testHartAbPuls160(): void
+          {
+              $einheit = new Trainingseinheit("2027-04-05", 45, 165);
+
+              $this->assertTrue($einheit->istHart());
+          }
+
+          public function testPuls150IstNichtHart(): void
+          {
+              $einheit = new Trainingseinheit("2027-04-05", 45, 150);
+
+              $this->assertFalse($einheit->istHart());
+          }
+      }
+      ```
+
+      Gestartet wird mit `vendor/bin/phpunit`. Methoden, deren Name mit `test` beginnt, laufen
+      als Test.
+
+      Die wichtigsten Prüfungen (**Assertions**):
+
+      * `assertSame($erwartet, $ist)` vergleicht strikt wie `===`.
+      * `assertEquals($erwartet, $ist)` vergleicht locker wie `==`. Dort steckt die Falle aus
+        Woche 1: `"1"` und `1` gelten als gleich. Nimm im Zweifel `assertSame`.
+      * `assertTrue`, `assertFalse`, `assertCount` und andere gibt es dazu.
+
+      **Was du testest:** den normalen Fall, die Grenzen (Puls genau 160) und die **Fehlerfälle**
+      (leere Datei, Text statt Zahl). Gerade die Fehlerfälle sind Sicherheit: Dort versteckt
+      sich, was später ausgenutzt wird. Mit `$this->expectException(...)` prüfst du, dass ein
+      Fehler geworfen wird.
+
+      *Python-Brücke:* PHPUnit entspricht `unittest`. `assertSame` prüft wie `assertIs` auf
+      dasselbe Objekt, bei einfachen Werten heißt das: gleicher Wert und gleicher Typ.
+    quiz:
+      - frage: "Welches Werkzeug nutzt Laravel standardmäßig für Tests?"
+        erklaerung: "Laravel setzt auf PHPUnit."
+        antworten:
+          - { text: "PHPUnit", richtig: true }
+          - { text: "pytest", richtig: false }
+          - { text: "JUnit", richtig: false }
+      - frage: "Welche Prüfung vergleicht strikt wie `===`?"
+        erklaerung: "`assertSame` prüft Wert und Typ. `assertEquals` vergleicht locker."
+        antworten:
+          - { text: "assertSame", richtig: true }
+          - { text: "assertEquals", richtig: false }
+          - { text: "assertLoose", richtig: false }
+      - frage: "Warum testest du auch Fehlerfälle wie eine leere Datei?"
+        erklaerung: "Fehlerfälle verstecken die Fehler, die später Abstürze oder Sicherheitslücken verursachen."
+        antworten:
+          - { text: "Dort verstecken sich Fehler, die später Probleme machen.", richtig: true }
+          - { text: "Weil PHPUnit nur Fehlerfälle prüfen kann.", richtig: false }
+          - { text: "Weil normale Fälle nie falsch sein können.", richtig: false }
+    aufgaben:
+      - typ: ausgabe_vorhersagen
+        anweisung: "Welche Aussage über diesen Test stimmt?"
+        erklaerung: "`assertSame` prüft strikt. 3 (int) und \"3\" (string) sind nicht dasselbe, der Test schlägt fehl."
+        code: |
+          public function testMinuten(): void
+          {
+              $this->assertSame(3, "3");
+          }
+        optionen:
+          - "Der Test schlägt fehl."
+          - "Der Test ist grün."
+          - "PHP gibt 3 aus."
+        richtig: 0
+      - typ: fehler_finden
+        anweisung: Tippe die Zeile an, die den Test zu locker macht.
+        erklaerung: "`assertEquals` vergleicht mit `==` und lässt Typ-Tricks durch. Für den Text `\"150\"` und die Zahl 150 wäre der Test fälschlich grün. `assertSame` ist hier besser."
+        code:
+          - 'public function testPuls(): void'
+          - '{'
+          - '    $this->assertEquals(150, $einheit->puls);'
+          - '}'
+        fehlerzeile: 3
+      - typ: begriff_finden
+        anweisung: Welches Wort ist gemeint?
+        erklaerung: "Das Test-Framework von Laravel heißt PHPUnit."
+        beschreibung: Das Test-Framework, das Laravel standardmäßig mitbringt.
+        begriff: PHPUnit
+        modus: auswahl
+        optionen:
+          - PHPUnit
+          - Jest
+          - RSpec
+test:
+  zeitlimit_minuten: 30
+  fragen:
+    - frage: "Wie erzeugst du aus einer Klasse ein Objekt?"
+      erklaerung: "Mit `new` und dem Klassennamen."
+      antworten:
+        - { text: "mit `new Klassenname()`", richtig: true }
+        - { text: "mit `make Klassenname`", richtig: false }
+        - { text: "mit `Klassenname = class`", richtig: false }
+    - frage: "Was ist `$this` innerhalb einer Methode?"
+      erklaerung: "`$this` steht für das aktuelle Objekt."
+      antworten:
+        - { text: "das aktuelle Objekt", richtig: true }
+        - { text: "die Klasse selbst", richtig: false }
+        - { text: "der Elternbereich", richtig: false }
+    - frage: "Was bedeutet `private` bei einer Eigenschaft?"
+      erklaerung: "Nur die Klasse selbst darf zugreifen."
+      antworten:
+        - { text: "Nur die Klasse selbst darf zugreifen.", richtig: true }
+        - { text: "Jeder darf lesen, niemand schreiben.", richtig: false }
+        - { text: "Der Wert wird verschlüsselt.", richtig: false }
+    - frage: "Was macht `public function __construct(public readonly int $minuten)`?"
+      erklaerung: "Constructor Promotion legt die Eigenschaft gleich an und setzt sie. `readonly` verhindert spätere Änderungen."
+      antworten:
+        - { text: "Es legt die Eigenschaft an und setzt sie. Sie ist danach unveränderlich.", richtig: true }
+        - { text: "Es löscht die Eigenschaft nach dem Aufruf.", richtig: false }
+        - { text: "Es erzeugt eine neue Klasse.", richtig: false }
+    - frage: "Wie erfüllt eine Klasse ein Interface?"
+      erklaerung: "Mit `implements` und indem sie alle Methoden des Interface umsetzt."
+      antworten:
+        - { text: "mit `implements` und allen vorgegebenen Methoden", richtig: true }
+        - { text: "mit `include`", richtig: false }
+        - { text: "automatisch, wenn die Namen ähnlich sind", richtig: false }
+    - frage: "Wozu nutzt du `instanceof`?"
+      erklaerung: "Der Operator prüft, ob ein Objekt zu einer Klasse oder einem Interface gehört."
+      antworten:
+        - { text: "um zu prüfen, ob ein Objekt zu einer Klasse oder einem Interface gehört", richtig: true }
+        - { text: "um ein Objekt zu kopieren", richtig: false }
+        - { text: "um eine Klasse zu löschen", richtig: false }
+    - frage: "Seit welcher PHP-Version gibt es Enums?"
+      erklaerung: "Enums gibt es seit PHP 8.1."
+      antworten:
+        - { text: "seit PHP 8.1", richtig: true }
+        - { text: "seit PHP 5", richtig: false }
+        - { text: "seit PHP 7.0", richtig: false }
+    - frage: "Was passiert bei `Belastung::from('xyz')` mit einem unbekannten Wert?"
+      erklaerung: "`from` wirft einen `ValueError`. Das Gegenstück `tryFrom` liefert `null`."
+      antworten:
+        - { text: "Ein ValueError wird geworfen.", richtig: true }
+        - { text: "Es kommt `null` zurück.", richtig: false }
+        - { text: "Es kommt der erste Fall zurück.", richtig: false }
+    - frage: "Warum ist ein Enum besser als ein freier Text wie `\"hart\"`?"
+      erklaerung: "Ein Enum erlaubt nur Werte aus der Liste, ein Tippfehler fällt sofort auf."
+      antworten:
+        - { text: "Er erlaubt nur gültige Werte, Tippfehler fallen sofort auf.", richtig: true }
+        - { text: "Er ist immer schneller.", richtig: false }
+        - { text: "Er braucht keinen Namespace.", richtig: false }
+    - frage: "Was ist der volle Name der Klasse `Trainingseinheit` im Namespace `App\\Trainings`?"
+      erklaerung: "Namespace und Klassenname werden mit einem Backslash verbunden."
+      antworten:
+        - { text: "App\\Trainings\\Trainingseinheit", richtig: true }
+        - { text: "App.Trainings.Trainingseinheit", richtig: false }
+        - { text: "App/Trainings/Trainingseinheit", richtig: false }
+    - frage: "Welche Composer-Datei gehört ins Repository, damit alle dieselben Paketversionen nutzen?"
+      erklaerung: "`composer.lock` hält die genauen Versionen fest."
+      antworten:
+        - { text: "composer.lock", richtig: true }
+        - { text: "vendor/", richtig: false }
+        - { text: "Keine, Composer lädt immer die neuesten.", richtig: false }
+    - frage: "Welcher Ordner gehört nicht ins Repository?"
+      erklaerung: "`vendor/` wird mit `composer install` aus der `composer.lock` erzeugt."
+      antworten:
+        - { text: "vendor/", richtig: true }
+        - { text: "src/", richtig: false }
+        - { text: "tests/", richtig: false }
+    - frage: "Was prüft `composer audit`?"
+      erklaerung: "Es meldet bekannte Sicherheitslücken in den installierten Paketen."
+      antworten:
+        - { text: "bekannte Sicherheitslücken in den Paketen", richtig: true }
+        - { text: "den Stil deines Codes", richtig: false }
+        - { text: "ob deine Tests grün sind", richtig: false }
+    - frage: "Welche Prüfung nimmst du im Test, wenn Typ-Tricks stören sollen?"
+      erklaerung: "`assertSame` vergleicht strikt wie `===`."
+      antworten:
+        - { text: "assertSame", richtig: true }
+        - { text: "assertEquals", richtig: false }
+        - { text: "assertLike", richtig: false }
+    - frage: "Warum sollte ein Paketname vor dem Holen genau geprüft werden?"
+      erklaerung: "Pakete mit fast gleichem Namen können Schadcode enthalten. Auch erfundene Paketnamen aus KI-Antworten sind ein Risiko."
+      antworten:
+        - { text: "Ein ähnlicher Name kann ein gefälschtes oder schädliches Paket sein.", richtig: true }
+        - { text: "Composer akzeptiert nur Namen mit Großbuchstaben.", richtig: false }
+        - { text: "Der Name bestimmt die PHP-Version.", richtig: false }
