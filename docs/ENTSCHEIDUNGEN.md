@@ -408,3 +408,10 @@ Grundlage: `docs/NEUPLANUNG_2027.md`. Sie ergänzt die `CLAUDE.md`. Wo beide sic
 - **Projekttag „Wiederholung“:** Laut Wochenplan kein neuer Angriff. Der Projekttag wiederholt die Prüfliste aus Woche 4 und 5 am umgebauten Endpunkt.
 - **Test-Ersatz:** Der Test trägt den Ersatz mit `$this->app->instance(...)` ein. Der Text warnt, dass ein Ersatz nie in die echte Anwendung gelangen darf.
 
+## 2026-12-14 – G10 Woche 7
+
+- **Voraussetzungen:** Woche 7 nutzt `Request $request` und Controller (Woche 4), Header und 401 (Woche 5), `(int) "abc"`, `filter_var` und `FILTER_VALIDATE_INT` (Woche 2) sowie `if`-Bedingungen (Woche 1). Neu erklärt: Query-String, Body, `query`, `input`, `header`, Standardwert, Statuscodes 200, 201, 400, 404, 500, Doku-Tabelle. `min` und `max` kommen bewusst nicht vor, die Grenzen werden mit `if` geprüft.
+- **Validierung:** Laravel-Validierung (`validate`) folgt laut Wochenplan in Woche 13. Woche 7 prüft von Hand mit `filter_var` und zeigt, warum Validierung nötig ist.
+- **Projekttag:** Aufgabe 1 baut den Parameter `tage` mit Handprüfung, Aufgabe 2 bis 4 sind das Stören und Protokollieren. Alles nur im eigenen Projekt auf dem eigenen Rechner.
+- **Doku-Tabelle:** Die Endpunkte werden zuerst als Tabelle in `docs/API.md` des Lernprojekts dokumentiert. OpenAPI folgt in Woche 15.
+

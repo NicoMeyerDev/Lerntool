@@ -1,0 +1,547 @@
+titel: "Woche 7: Anfragen, JSON-Antworten und Dokumentation"
+zusammenfassung: Die siebte Woche der Stufe 1. Du liest Eingaben aus einer Anfrage, prüfst sie von Hand, antwortest mit passenden Statuscodes und dokumentierst deine Endpunkte.
+woche: 7
+ziel: Du kannst Eingaben aus Adresse und Body lesen, sie von Hand auf Gültigkeit prüfen, mit JSON und einem passenden Statuscode antworten und deine Endpunkte in einer Tabelle dokumentieren.
+sinn: Alles, was von außen kommt, kann falsch, leer oder bösartig sein. Wer Eingaben prüft und klar antwortet, schützt seine Anwendung und macht die API für andere benutzbar.
+zeit: "5 Kapitel à 20 bis 30 Minuten, dazu der Projekttag am Freitag"
+quellen:
+  - titel: Laravel – Requests
+    url: https://laravel.com/docs/13.x/requests
+  - titel: Laravel – Responses
+    url: https://laravel.com/docs/13.x/responses
+  - titel: Laravel – Routing
+    url: https://laravel.com/docs/13.x/routing
+  - titel: Laravel – Fehlerbehandlung
+    url: https://laravel.com/docs/13.x/errors
+  - titel: PHP-Handbuch – filter_var
+    url: https://www.php.net/manual/de/function.filter-var.php
+  - titel: PHP-Handbuch – Filter zur Validierung
+    url: https://www.php.net/manual/de/filter.filters.validate.php
+  - titel: MDN – HTTP-Statuscodes
+    url: https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status
+  - titel: MDN – HTTP-Methoden
+    url: https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods
+projekttag:
+  titel: Unerwartete Eingaben, warum Validierung nötig ist
+  bauteil: erste-json-endpunkte
+  beschreibung: |
+    Du baust den Endpunkt `GET /api/kennzahlen` so aus, dass er den Parameter `tage` liest und
+    prüft. Danach versuchst du, ihn mit unerwarteten Eingaben zu stören. Es gibt nur erfundene
+    Beispieldaten, und du testest nur dein eigenes Projekt auf deinem Rechner.
+
+    **Aufgabe 1 – Parameter lesen:** Dein Endpunkt liest `tage` (Standard 7), prüft ihn von Hand
+    (ganze Zahl von 1 bis 30) und antwortet sonst mit Status 400 und einer Meldung. Der
+    API-Schlüssel aus Woche 5 bleibt aktiv.
+
+    **Aufgabe 2 – Stören:** Rufe den Endpunkt mit `curl` und diesen Werten für `tage` auf und
+    schreibe auf, was zurückkommt: `7`, `abc`, `-5`, `0`, `31`, eine sehr lange Zahl, ein leerer
+    Wert (`?tage=`) und ein weggelassener Parameter. Bei welchen Eingaben hast du das Ergebnis
+    so erwartet, bei welchen nicht?
+
+    **Aufgabe 3 – Tabelle:** Lege eine Tabelle mit Spalten *Eingabe*, *erwartet*, *tatsächlich*
+    und *Statuscode* an. Schreibe dazu in zwei Sätzen, was passiert wäre, wenn du `tage` ohne
+    Prüfung benutzt hättest.
+
+    **Aufgabe 4 – Nichts verraten:** Kommt bei irgendeiner Eingabe eine Fehlerseite mit Pfaden
+    oder Code? Dann prüfe `APP_DEBUG` (Woche 5). Die Fehlermeldung an den Aufrufer darf keine
+    internen Details enthalten.
+
+    In Woche 8 schließt du Stufe 1 ab. Die Prüfung der Eingaben mit den Mitteln von Laravel
+    folgt in Woche 13.
+abschnitte:
+  - titel: Was in einer Anfrage steckt
+    schwierigkeit: 1
+    inhalt: |
+      Eine **Anfrage** (Request) ist alles, was ein Aufrufer an deine App schickt. Sie besteht aus
+      mehreren Teilen:
+
+      * Die **Methode**, zum Beispiel `GET` zum Lesen oder `POST` zum Senden von Daten.
+      * Die **Adresse**, also der Pfad, zum Beispiel `/api/kennzahlen`.
+      * Der **Query-String**: Alles hinter dem Fragezeichen, etwa `?tage=7`.
+      * Die **Header**: Zusatzangaben wie `X-API-Key` aus Woche 5.
+      * Der **Body**: Daten im Rumpf der Anfrage, zum Beispiel ein JSON-Text bei `POST`.
+
+      **Bild:** Ein Brief. Die Anschrift ist die Adresse, der Absendervermerk sind die Header, und
+      im Umschlag liegt der Brief selbst, der Body.
+
+      In Laravel bekommst du all das als Objekt der Klasse `Request`. Du kennst es schon aus
+      Woche 4: Der Controller verlangt `Request $request`, und der Service Container liefert es
+      (Woche 6).
+
+      Wichtig: Was in einer Anfrage steht, bestimmt **der Aufrufer**, nicht du. Er kann alles
+      mitschicken, auch Unsinn.
+
+      *Python-Brücke:* In Django ist es `request.GET` für den Query-String und `request.body` für
+      den Rumpf.
+    quiz:
+      - frage: "Wo steht `tage=7` in der Adresse `/api/kennzahlen?tage=7`?"
+        erklaerung: "Alles hinter dem Fragezeichen ist der Query-String."
+        antworten:
+          - { text: "Im Query-String, hinter dem Fragezeichen", richtig: true }
+          - { text: "Im Header `X-API-Key`, hinter dem Namen", richtig: false }
+          - { text: "Im Body, als Teil des JSON-Textes", richtig: false }
+      - frage: "Wer bestimmt, was in einer Anfrage steht?"
+        erklaerung: "Der Aufrufer. Er kann alles mitschicken, auch falsche oder bösartige Werte."
+        antworten:
+          - { text: "Der Controller, der die Anfrage bearbeitet", richtig: false }
+          - { text: "Der Server, der die Anfrage annimmt", richtig: false }
+          - { text: "Der Aufrufer, der die Anfrage schickt", richtig: true }
+      - frage: "Was ist der Body einer Anfrage?"
+        erklaerung: "Der Body enthält Daten im Rumpf der Anfrage, zum Beispiel einen JSON-Text bei einem POST."
+        antworten:
+          - { text: "Die Zusatzangaben der Anfrage, etwa den Schlüssel", richtig: false }
+          - { text: "Die Daten im Rumpf der Anfrage, etwa ein JSON-Text", richtig: true }
+          - { text: "Der Pfad der Anfrage, etwa `/api/kennzahlen`", richtig: false }
+    aufgaben:
+      - typ: begriff_finden
+        anweisung: Welches Wort ist gemeint?
+        erklaerung: "Die Anfrage ist alles, was ein Aufrufer an deine App schickt: Methode, Adresse, Header und manchmal Daten."
+        beschreibung: Alles, was ein Aufrufer an deine App schickt, also Methode, Adresse, Header und manchmal Daten.
+        begriff: Anfrage
+        modus: auswahl
+        optionen:
+          - Anfrage
+          - Antwort
+          - Container
+      - typ: fehler_finden
+        anweisung: Tippe die Aussage an, die nicht stimmt.
+        erklaerung: "Was in der Anfrage steht, bestimmt der Aufrufer und nicht du. Deshalb darfst du den Inhalt nicht ungeprüft glauben."
+        code:
+          - "Der Query-String steht hinter dem Fragezeichen."
+          - "Header sind Zusatzangaben zur Anfrage."
+          - "Der Inhalt einer Anfrage ist immer vertrauenswürdig."
+          - "Der Body kann zum Beispiel JSON enthalten."
+        fehlerzeile: 3
+      - typ: ausgabe_vorhersagen
+        anweisung: Welcher Teil der Anfrage ist `?tage=7`?
+        erklaerung: "Alles hinter dem Fragezeichen heißt Query-String."
+        code: |
+          GET /api/kennzahlen?tage=7
+          X-API-Key: beispiel-schluessel-nur-zum-ueben
+        optionen:
+          - "Der Query-String"
+          - "Der Header"
+          - "Der Body"
+        richtig: 0
+  - titel: Eingaben lesen
+    schwierigkeit: 1
+    inhalt: |
+      Im Controller liest du Eingaben über das `Request`-Objekt:
+
+      ```php
+      public function index(Request $request): JsonResponse
+      {
+          $tage = $request->query('tage', '7');
+          $name = $request->input('name');
+          $schluessel = $request->header('X-API-Key');
+          // ...
+      }
+      ```
+
+      Was die Methoden tun:
+
+      * `query('tage')` liest nur aus dem **Query-String**.
+      * `input('name')` liest aus dem Query-String **und** aus dem Body. Das gilt auch, wenn der
+        Body JSON ist und der Aufrufer den Header `Content-Type: application/json` sendet.
+      * `header('X-API-Key')` liest einen Header.
+      * Das **zweite Argument** ist ein **Standardwert**. Fehlt die Eingabe, bekommst du ihn.
+        Ohne Standardwert bekommst du `null`.
+
+      Zwei Dinge musst du beachten:
+
+      * Eingaben aus dem Query-String sind **Text**. Auch `?tage=7` liefert den Text `"7"`, keine
+        Zahl.
+      * Die Eingabe kann **fehlen** (`null`) oder **leer** sein (`""`).
+
+      Du kannst Eingaben also nicht einfach rechnen. Du musst sie erst prüfen.
+
+      *Python-Brücke:* `request.GET.get('tage', '7')` in Django entspricht `query('tage', '7')`.
+    quiz:
+      - frage: "Was liefert `$request->query('tage', '7')`, wenn `tage` in der Adresse fehlt?"
+        erklaerung: "Das zweite Argument ist der Standardwert. Er gilt, wenn die Eingabe fehlt."
+        antworten:
+          - { text: "Den Wert `null`, da kein `tage` gefunden wurde", richtig: false }
+          - { text: "Den Standardwert, also den Text `7`", richtig: true }
+          - { text: "Eine Fehlermeldung, da der Parameter fehlt", richtig: false }
+      - frage: "Welchen Datentyp hat der Wert von `?tage=7` aus `query('tage')`?"
+        erklaerung: "Eingaben aus dem Query-String sind Text. Auch `7` kommt als Text `\"7\"` an."
+        antworten:
+          - { text: "Text (String)", richtig: true }
+          - { text: "Ganze Zahl (int)", richtig: false }
+          - { text: "Wahrheitswert (bool)", richtig: false }
+      - frage: "Was liest `input('name')` zusätzlich zu `query('name')`?"
+        erklaerung: "`input` liest aus dem Query-String und aus dem Body, auch bei JSON."
+        antworten:
+          - { text: "Auch Werte aus der `.env`, zum Beispiel Schlüssel", richtig: false }
+          - { text: "Auch Werte aus der Datenbank, zum Beispiel Spieler", richtig: false }
+          - { text: "Auch Werte aus dem Body, zum Beispiel aus JSON", richtig: true }
+    aufgaben:
+      - typ: begriff_finden
+        anweisung: Welches Wort ist gemeint?
+        erklaerung: "Der Standardwert ist das zweite Argument und gilt, wenn die Eingabe fehlt."
+        beschreibung: Der Wert, den du als zweites Argument angibst und der gilt, wenn die Eingabe in der Anfrage fehlt.
+        begriff: Standardwert
+        modus: auswahl
+        optionen:
+          - Standardwert
+          - Alias
+          - Binding
+      - typ: ausgabe_vorhersagen
+        anweisung: "Der Aufruf lautet `GET /api/kennzahlen` ohne Parameter. Was steht in `$tage`?"
+        erklaerung: "`tage` fehlt in der Adresse. Deshalb gilt der Standardwert, der Text `7`."
+        code: |
+          $tage = $request->query('tage', '7');
+        optionen:
+          - "null"
+          - "Der Text 7"
+          - "Die Zahl 0"
+        richtig: 1
+      - typ: code_puzzle
+        anweisung: Ordne die Methode, die einen Parameter aus der Adresse liest.
+        erklaerung: "Erst die Methode mit dem `Request`-Parameter, dann das Lesen von `tage` mit Standardwert."
+        zeilen:
+          - 'public function index(Request $request): JsonResponse'
+          - '{'
+          - "    $tage = $request->query('tage', '7');"
+          - '}'
+        ablenker:
+          - "    $tage = $request->tage;"
+  - titel: Fremde Eingaben prüfen
+    schwierigkeit: 2
+    inhalt: |
+      Eingaben sind **nie vertrauenswürdig**. Nimm an, sie sind falsch, leer oder gemein
+      gewählt, bis du sie geprüft hast.
+
+      In Woche 2 hast du gesehen, dass `(int) "abc"` still `0` ergibt. Das ist gefährlich, weil
+      der Fehler unsichtbar bleibt. Besser ist `filter_var` mit `FILTER_VALIDATE_INT`. Die
+      Funktion liefert die Zahl oder `false`:
+
+      ```php
+      $tage = filter_var($request->query('tage', '7'), FILTER_VALIDATE_INT);
+
+      if ($tage === false || $tage < 1 || $tage > 30) {
+          return response()->json(
+              ['message' => 'tage muss eine ganze Zahl von 1 bis 30 sein'],
+              400
+          );
+      }
+      ```
+
+      Drei Dinge fallen auf:
+
+      * Du prüfst mit `=== false`. Ein einfaches `== false` würde auch die Zahl `0` ablehnen.
+      * Du prüfst die **Grenzen** selbst. `filter_var` sagt nur „ist eine ganze Zahl“, nicht
+        „ist sinnvoll“. Auch `-5` oder `999999` sind ganze Zahlen.
+      * Die Antwort ist **400** („fehlerhafte Anfrage“) mit einer kurzen Meldung, die dem
+        Aufrufer sagt, was falsch war.
+
+      Das Prüfen von Hand ist mühsam und fehleranfällig. Laravel hat dafür eine eigene
+      **Validierung**, die du in Woche 13 kennenlernst. Bis dahin prüfst du so von Hand. Das Prinzip
+      bleibt dasselbe: **Erst prüfen, dann benutzen.**
+    quiz:
+      - frage: "Warum ist `(int) \"abc\"` für Eingaben gefährlich?"
+        erklaerung: "Die Umwandlung ergibt still `0`. Der Fehler bleibt unsichtbar, und du rechnest mit einem falschen Wert."
+        antworten:
+          - { text: "Es wirft immer einen Fehler und beendet die Anfrage.", richtig: false }
+          - { text: "Es ergibt immer `null` und bricht die Rechnung ab.", richtig: false }
+          - { text: "Es ergibt still `0` und der Fehler bleibt unsichtbar.", richtig: true }
+      - frage: "Warum prüfst du das Ergebnis von `filter_var` mit `=== false` und nicht mit `== false`?"
+        erklaerung: "Mit `==` würde auch die gültige Zahl `0` wie `false` behandelt. `===` unterscheidet sie."
+        antworten:
+          - { text: "Mit `==` würde auch der Text `7` als `false` gelten.", richtig: false }
+          - { text: "Mit `==` würde auch die gültige Zahl `0` als `false` gelten.", richtig: true }
+          - { text: "Mit `==` würde die Prüfung immer eine Zahl liefern.", richtig: false }
+      - frage: "Warum reicht `FILTER_VALIDATE_INT` allein nicht aus?"
+        erklaerung: "Es prüft nur, ob der Wert eine ganze Zahl ist. Auch `-5` oder `999999` sind ganze Zahlen, aber vielleicht nicht sinnvoll."
+        antworten:
+          - { text: "Es prüft nicht, ob die Zahl in einem sinnvollen Bereich liegt.", richtig: true }
+          - { text: "Es prüft nicht, ob die Eingabe überhaupt ein Text ist.", richtig: false }
+          - { text: "Es prüft nur Zahlen kleiner als zehn und größer als null.", richtig: false }
+    aufgaben:
+      - typ: begriff_finden
+        anweisung: Welches Wort ist gemeint?
+        erklaerung: "`filter_var` prüft, ob ein Wert zu einem Typ passt, und kann Werte filtern."
+        beschreibung: Die PHP-Funktion, die prüft, ob ein Wert zu einem Typ passt, zum Beispiel eine ganze Zahl.
+        begriff: filter_var
+        modus: auswahl
+        optionen:
+          - filter_var
+          - hash_equals
+          - intdiv
+      - typ: ausgabe_vorhersagen
+        anweisung: Was liefert `filter_var("abc", FILTER_VALIDATE_INT)`?
+        erklaerung: "`abc` ist keine ganze Zahl. `filter_var` liefert deshalb `false`."
+        code: |
+          $wert = filter_var("abc", FILTER_VALIDATE_INT);
+          var_dump($wert);
+        optionen:
+          - "int(0)"
+          - "string(3) \"abc\""
+          - "bool(false)"
+        richtig: 2
+      - typ: fehler_finden
+        anweisung: Tippe die Zeile an, die eine gültige Eingabe fälschlich ablehnen kann.
+        erklaerung: "Mit `== false` wird auch die gültige Zahl `0` abgelehnt, denn `0 == false` ist wahr. Richtig ist `=== false`."
+        code:
+          - "$tage = filter_var($eingabe, FILTER_VALIDATE_INT);"
+          - "if ($tage == false) {"
+          - "    return response()->json(['message' => 'ungültig'], 400);"
+          - "}"
+        fehlerzeile: 2
+  - titel: JSON-Antworten mit Statuscode
+    schwierigkeit: 2
+    inhalt: |
+      Eine API antwortet mit **Daten** und einem **Statuscode**. Der Code sagt dem Aufrufer, ob
+      es geklappt hat. Du setzt ihn als zweites Argument von `response()->json`:
+
+      ```php
+      return response()->json(['durchschnittspuls' => 148], 200);
+      return response()->json(['message' => 'Gespeichert'], 201);
+      return response()->json(['message' => 'Eingabe ungültig'], 400);
+      return response()->json(['message' => 'Nicht gefunden'], 404);
+      ```
+
+      Die wichtigsten Codes:
+
+      * **200**: Alles gut, hier sind die Daten. Das ist der Standard.
+      * **201**: Etwas Neues wurde angelegt.
+      * **400**: Die Anfrage ist fehlerhaft, zum Beispiel eine ungültige Eingabe.
+      * **401**: Gültige Zugangsdaten fehlen (Woche 5).
+      * **404**: Die Adresse oder der Datensatz existiert nicht.
+      * **500**: Auf dem Server ist etwas schiefgegangen.
+
+      Die Gruppen: **2xx** heißt Erfolg, **4xx** Fehler des Aufrufers und **5xx** Fehler des
+      Servers.
+
+      Eine gute **Fehlerantwort** hat immer dieselbe Form, zum Beispiel `{"message": "..."}`. Sie
+      sagt, was falsch war, aber **nicht mehr**. Keine Dateipfade, keine Code-Stücke, keine
+      Datenbankmeldungen, keine Schlüssel. Solche Details helfen einem Angreifer. Mit
+      `APP_DEBUG=false` (Woche 5) zeigt Laravel sie in Produktion auch nicht an.
+    quiz:
+      - frage: "Welcher Statuscode steht für eine ungültige Eingabe des Aufrufers?"
+        erklaerung: "400 steht für eine fehlerhafte Anfrage. Der Fehler liegt beim Aufrufer."
+        antworten:
+          - { text: "201", richtig: false }
+          - { text: "400", richtig: true }
+          - { text: "500", richtig: false }
+      - frage: "Was bedeutet ein Statuscode im Bereich 5xx?"
+        erklaerung: "5xx steht für einen Fehler des Servers, nicht des Aufrufers."
+        antworten:
+          - { text: "Ein Fehler des Aufrufers", richtig: false }
+          - { text: "Ein Erfolg mit neuem Datensatz", richtig: false }
+          - { text: "Ein Fehler auf dem Server", richtig: true }
+      - frage: "Was darf eine Fehlerantwort an den Aufrufer nicht enthalten?"
+        erklaerung: "Interne Details wie Dateipfade, Code-Stücke oder Schlüssel helfen einem Angreifer und gehören nicht in die Antwort."
+        antworten:
+          - { text: "Dateipfade, Code und Schlüssel des Servers", richtig: true }
+          - { text: "Eine kurze Meldung darüber, was falsch war", richtig: false }
+          - { text: "Den Statuscode der Antwort, etwa 400", richtig: false }
+    aufgaben:
+      - typ: begriff_finden
+        anweisung: Welches Wort ist gemeint?
+        erklaerung: "Der Statuscode sagt dem Aufrufer, ob die Anfrage geklappt hat."
+        beschreibung: Die dreistellige Zahl in einer Antwort, die sagt, ob die Anfrage geklappt hat, zum Beispiel 200 oder 404.
+        begriff: Statuscode
+        modus: auswahl
+        optionen:
+          - Statuscode
+          - Namespace
+          - Middleware
+      - typ: code_puzzle
+        anweisung: Ordne die Fehlerantwort für eine ungültige Eingabe.
+        erklaerung: "Die Antwort enthält eine Meldung und den Statuscode 400. Die Klammer schließt den Aufruf."
+        zeilen:
+          - 'return response()->json('
+          - "    ['message' => 'Eingabe ungültig'],"
+          - '    400'
+          - ');'
+        ablenker:
+          - '    200'
+      - typ: ausgabe_vorhersagen
+        anweisung: Welchen Statuscode erwartest du für „Datensatz nicht gefunden“?
+        erklaerung: "404 steht für „nicht gefunden“. 200 wäre Erfolg, 500 ein Serverfehler."
+        code: |
+          return response()->json(['message' => 'Nicht gefunden'], ...);
+        optionen:
+          - "404"
+          - "200"
+          - "500"
+        richtig: 0
+  - titel: Endpunkte dokumentieren
+    schwierigkeit: 3
+    inhalt: |
+      Ein Endpunkt, den niemand versteht, ist kaum nützlich. Deshalb **dokumentierst** du ihn.
+      Für den Anfang reicht eine **Tabelle** in einer Datei, zum Beispiel `docs/API.md`. Pro
+      Endpunkt hältst du fest:
+
+      | Methode | Pfad | Schutz | Parameter | Antwort | Statuscodes |
+      |---|---|---|---|---|---|
+      | GET | /api/kennzahlen | Header `X-API-Key` | `tage` (1 bis 30, Standard 7) | `durchschnittspuls`, `gesamtMinuten` | 200, 400, 401 |
+
+      Dazu gehört ein **Beispielaufruf** und die **Beispielantwort** mit erfundenen Daten:
+
+      ```
+      curl -H "X-API-Key: beispiel-schluessel-nur-zum-ueben" \
+        "http://localhost:8000/api/kennzahlen?tage=7"
+      ```
+
+      ```json
+      {"durchschnittspuls": 148, "gesamtMinuten": 210}
+      ```
+
+      Drei Regeln:
+
+      * **Echte Werte nie in die Doku.** Kein echter Schlüssel, keine echten Daten.
+      * **Die Doku muss zur Wahrheit passen.** `php artisan route:list -v` zeigt dir, welche
+        Routen und Middleware es wirklich gibt. Prüfe die Tabelle dagegen.
+      * **Auch Fehler gehören hinein.** Wer die Statuscodes kennt, kann sie sauber behandeln.
+
+      Später beschreibst du die API in einem festen Format (OpenAPI, Woche 15), aus dem sich
+      Dokumentation und Werkzeuge erzeugen lassen. Die Tabelle ist der erste Schritt dorthin.
+
+      Die Doku hat noch einen Sicherheitsnutzen: Beim Schreiben fällt dir auf, welche Endpunkte
+      du vergessen hast. Ein Endpunkt, der in der Tabelle fehlt, aber in `route:list` steht, ist
+      verdächtig.
+    quiz:
+      - frage: "Was gehört nicht in die Doku eines Endpunkts?"
+        erklaerung: "Echte Schlüssel und echte Daten gehören nie in die Doku. Dort stehen erfundene Beispielwerte."
+        antworten:
+          - { text: "Echte Schlüssel und echte Daten", richtig: true }
+          - { text: "Erfundene Beispielwerte für Aufruf und Antwort", richtig: false }
+          - { text: "Die möglichen Statuscodes des Endpunkts", richtig: false }
+      - frage: "Womit prüfst du, ob deine Tabelle zu den echten Routen passt?"
+        erklaerung: "`php artisan route:list -v` zeigt alle Routen samt Middleware."
+        antworten:
+          - { text: "Mit `php artisan serve`", richtig: false }
+          - { text: "Mit `composer install`", richtig: false }
+          - { text: "Mit `php artisan route:list -v`", richtig: true }
+      - frage: "Was bedeutet es, wenn eine Route in `route:list` steht, aber nicht in deiner Doku?"
+        erklaerung: "Du hast den Endpunkt vergessen oder er gehört nicht dazu. Das ist verdächtig und muss geklärt werden."
+        antworten:
+          - { text: "Der Endpunkt ist dadurch automatisch geschützt.", richtig: false }
+          - { text: "Der Endpunkt wurde vergessen oder ist verdächtig.", richtig: true }
+          - { text: "Der Endpunkt wird von Laravel nicht ausgeführt.", richtig: false }
+    aufgaben:
+      - typ: begriff_finden
+        anweisung: Welches Wort ist gemeint?
+        erklaerung: "Ein Endpunkt ist eine Adresse deiner API mit einer Methode, an der etwas geliefert oder angenommen wird."
+        beschreibung: Eine Adresse deiner API zusammen mit einer Methode, an der Daten geliefert oder angenommen werden.
+        begriff: Endpunkt
+        modus: auswahl
+        optionen:
+          - Endpunkt
+          - Alias
+          - Service
+      - typ: fehler_finden
+        anweisung: Tippe die Zeile an, die nicht in eine Doku gehört.
+        erklaerung: "Echte Schlüssel gehören nicht in die Doku. Dort steht nur ein erfundener Beispielwert."
+        code:
+          - "GET /api/kennzahlen?tage=7"
+          - "Antwort: 200, 400, 401"
+          - "X-API-Key: <der echte Schlüssel aus der .env>"
+          - "Parameter: tage (1 bis 30)"
+        fehlerzeile: 3
+      - typ: ausgabe_vorhersagen
+        anweisung: Welche Spalte der Doku-Tabelle nennt `X-API-Key`?
+        erklaerung: "Der Header `X-API-Key` beschreibt den Schutz des Endpunkts. Er steht in der Spalte „Schutz“."
+        code: |
+          | Methode | Pfad | Schutz | Parameter | Antwort | Statuscodes |
+          | GET | /api/kennzahlen | Header X-API-Key | tage | ... | 200, 400, 401 |
+        optionen:
+          - "Parameter"
+          - "Schutz"
+          - "Statuscodes"
+        richtig: 1
+test:
+  zeitlimit_minuten: 30
+  fragen:
+    - frage: "Aus welchen Teilen besteht eine Anfrage?"
+      erklaerung: "Methode, Adresse mit Query-String, Header und manchmal ein Body."
+      antworten:
+        - { text: "Methode, Datenbank, Cookie und immer ein Body", richtig: false }
+        - { text: "Controller, Adresse, Alias und manchmal ein Header", richtig: false }
+        - { text: "Methode, Adresse, Header und manchmal ein Body", richtig: true }
+    - frage: "Wer bestimmt den Inhalt einer Anfrage?"
+      erklaerung: "Der Aufrufer. Deshalb darfst du den Inhalt nicht ungeprüft glauben."
+      antworten:
+        - { text: "Der Aufrufer, und er kann alles mitschicken", richtig: true }
+        - { text: "Der Server, und er prüft alles automatisch", richtig: false }
+        - { text: "Laravel, und es filtert alles selbst heraus", richtig: false }
+    - frage: "Was liest `$request->query('tage', '7')`?"
+      erklaerung: "Den Wert `tage` aus dem Query-String. Fehlt er, gilt der Standardwert `7`."
+      antworten:
+        - { text: "`tage` aus dem Body, sonst den Text `7`", richtig: false }
+        - { text: "`tage` aus dem Query-String, sonst den Text `7`", richtig: true }
+        - { text: "`tage` aus dem Header, sonst die Zahl `7`", richtig: false }
+    - frage: "Welchen Typ hat eine Eingabe aus dem Query-String?"
+      erklaerung: "Text. Auch `?tage=7` liefert den Text `\"7\"`."
+      antworten:
+        - { text: "Text, auch bei Ziffern", richtig: true }
+        - { text: "Zahl, wenn nur Ziffern enthalten sind", richtig: false }
+        - { text: "Wahrheitswert, wenn der Wert gesetzt ist", richtig: false }
+    - frage: "Worin unterscheiden sich `query` und `input`?"
+      erklaerung: "`query` liest nur den Query-String, `input` liest Query-String und Body."
+      antworten:
+        - { text: "`query` liest auch den Body, `input` nur den Query-String", richtig: false }
+        - { text: "`input` liest nur Header, `query` nur den Body", richtig: false }
+        - { text: "`input` liest auch den Body, `query` nur den Query-String", richtig: true }
+    - frage: "Was ergibt `(int) \"abc\"` und warum ist das ein Problem?"
+      erklaerung: "Es ergibt still `0`. Der Fehler bleibt unsichtbar."
+      antworten:
+        - { text: "`null`, mit Fehler, und die Anfrage wird beendet", richtig: false }
+        - { text: "`0`, ohne Fehler, und der Fehler bleibt unsichtbar", richtig: true }
+        - { text: "`false`, ohne Fehler, und die Rechnung läuft weiter", richtig: false }
+    - frage: "Was liefert `filter_var(\"abc\", FILTER_VALIDATE_INT)`?"
+      erklaerung: "`false`, weil `abc` keine ganze Zahl ist."
+      antworten:
+        - { text: "`0`", richtig: false }
+        - { text: "`false`", richtig: true }
+        - { text: "`null`", richtig: false }
+    - frage: "Warum prüfst du das Ergebnis von `filter_var` mit `=== false`?"
+      erklaerung: "Mit `==` würde auch die gültige Zahl `0` wie `false` behandelt."
+      antworten:
+        - { text: "Sonst würde die gültige Zahl `0` abgelehnt.", richtig: true }
+        - { text: "Sonst würde der Text `7` abgelehnt.", richtig: false }
+        - { text: "Sonst würde `false` als Zahl `1` gelten.", richtig: false }
+    - frage: "Reicht `FILTER_VALIDATE_INT` allein für `tage` aus?"
+      erklaerung: "Nein. Es prüft nur, ob es eine ganze Zahl ist. Die Grenzen, zum Beispiel 1 bis 30, prüfst du selbst."
+      antworten:
+        - { text: "Ja, es prüft auch automatisch die sinnvollen Grenzen.", richtig: false }
+        - { text: "Ja, denn Laravel ergänzt die Grenzen von allein.", richtig: false }
+        - { text: "Nein, die Grenzen musst du zusätzlich selbst prüfen.", richtig: true }
+    - frage: "Welcher Statuscode passt zu einer ungültigen Eingabe?"
+      erklaerung: "400 steht für eine fehlerhafte Anfrage."
+      antworten:
+        - { text: "200", richtig: false }
+        - { text: "503", richtig: false }
+        - { text: "400", richtig: true }
+    - frage: "Welcher Statuscode passt zu „Datensatz nicht gefunden“?"
+      erklaerung: "404 steht für „nicht gefunden“."
+      antworten:
+        - { text: "201", richtig: false }
+        - { text: "404", richtig: true }
+        - { text: "401", richtig: false }
+    - frage: "Was bedeutet ein Statuscode mit 5 am Anfang?"
+      erklaerung: "5xx steht für einen Fehler auf dem Server."
+      antworten:
+        - { text: "Ein Fehler auf dem Server", richtig: true }
+        - { text: "Ein Fehler des Aufrufers", richtig: false }
+        - { text: "Ein erfolgreicher Aufruf", richtig: false }
+    - frage: "Was darf eine Fehlerantwort an den Aufrufer nicht enthalten?"
+      erklaerung: "Interne Details wie Dateipfade, Code oder Schlüssel."
+      antworten:
+        - { text: "Eine kurze Meldung, was falsch war", richtig: false }
+        - { text: "Interne Details wie Pfade, Code und Schlüssel", richtig: true }
+        - { text: "Einen Statuscode wie 400 oder 404", richtig: false }
+    - frage: "Was gehört in die Doku eines Endpunkts?"
+      erklaerung: "Methode, Pfad, Schutz, Parameter, Antwort und Statuscodes mit erfundenen Beispielwerten."
+      antworten:
+        - { text: "Der echte Schlüssel, damit Nutzer ihn ausprobieren", richtig: false }
+        - { text: "Der Quellcode des Controllers, damit alles nachvollziehbar ist", richtig: false }
+        - { text: "Methode, Pfad, Schutz, Parameter, Antwort, Statuscodes", richtig: true }
+    - frage: "Was bedeutet eine Route in `route:list`, die in der Doku fehlt?"
+      erklaerung: "Der Endpunkt wurde vergessen oder ist verdächtig und muss geklärt werden."
+      antworten:
+        - { text: "Der Endpunkt wurde vergessen oder ist verdächtig.", richtig: true }
+        - { text: "Der Endpunkt ist dadurch automatisch geschützt.", richtig: false }
+        - { text: "Der Endpunkt wird von Laravel nicht ausgeführt.", richtig: false }
