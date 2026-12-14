@@ -20,6 +20,7 @@ from lernen.models import (
     Lektion,
     Phase,
     Projektaufgabe,
+    Projektbauteil,
     ProjektPunkt,
     Projekttag,
     Quelle,
@@ -140,13 +141,37 @@ class AbschnittSerializer(serializers.ModelSerializer[Abschnitt]):
 
 
 class ProjekttagSerializer(serializers.ModelSerializer[Projekttag]):
-    """Projekttag einer Woche."""
+    """Projekttag einer Woche mit Bauteil und Erledigt-Stand des angemeldeten Nutzers."""
+
+    bauteil = serializers.SlugRelatedField[Projektbauteil](slug_field="slug", read_only=True)
+    erledigt = serializers.SerializerMethodField()
 
     class Meta:
         """Felder des Projekttags."""
 
         model = Projekttag
-        fields = ["titel", "beschreibung"]
+        fields = ["id", "titel", "beschreibung", "bauteil", "erledigt"]
+
+    def get_erledigt(self, projekttag: Projekttag) -> bool:
+        """Prüft, ob der angemeldete Nutzer den Projekttag erledigt hat.
+
+        Args:
+            projekttag: Der Projekttag.
+
+        Returns:
+            True, wenn erledigt; False, auch ohne Anfrage im Kontext.
+        """
+        anfrage = self.context.get("request")
+        if anfrage is None or not anfrage.user.is_authenticated:
+            return False
+        return projekttag.erledigt.filter(nutzer=anfrage.user).exists()
+
+
+class SchalterSerializer(serializers.Serializer[dict[str, bool]]):
+    """Eingabe eines Wahr/Falsch-Schalters, z. B. „abgeschlossen“ oder „erledigt“."""
+
+    abgeschlossen = serializers.BooleanField(required=False)
+    erledigt = serializers.BooleanField(required=False)
 
 
 class AufgabeSerializer(serializers.ModelSerializer[Aufgabe]):

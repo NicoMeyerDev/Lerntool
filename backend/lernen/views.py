@@ -25,6 +25,12 @@ from lernen.heimweg import (
     erstelle_statistik,
     starte_runde,
 )
+from lernen.jahresprojekt import (
+    BauteilGesperrt,
+    erstelle_stand,
+    setze_abschluss,
+    setze_projekttag_erledigt,
+)
 from lernen.models import (
     Abschnitt,
     Aufgabe,
@@ -34,7 +40,9 @@ from lernen.models import (
     Lektion,
     Phase,
     Projektaufgabe,
+    Projektbauteil,
     ProjektPunkt,
+    Projekttag,
     Quiz,
     Test,
     Thema,
@@ -57,6 +65,7 @@ from lernen.serializers import (
     ProjektPunktSetzenSerializer,
     QuizAbgabeSerializer,
     QuizSerializer,
+    SchalterSerializer,
     TestSerializer,
     ThemaDetailSerializer,
     ThemaSerializer,
@@ -371,6 +380,89 @@ class HeimwegStatistikView(APIView):
         return Response(
             asdict(erstelle_statistik(angemeldeter_nutzer(request), timezone.localdate()))
         )
+
+
+class JahresprojektView(APIView):
+    """`GET /api/jahresprojekt/`: Gesamtsteckbrief und alle Bauteile mit Stand des Nutzers."""
+
+    def get(self, request: Request) -> Response:
+        """Liefert alle Bauteile lesbar; `bearbeitbar` zeigt die Freischaltung.
+
+        Args:
+            request: Die Anfrage.
+
+        Returns:
+            200 mit Steckbrief und Bauteilen; 404, wenn noch kein Jahresprojekt importiert ist.
+        """
+        stand = erstelle_stand(angemeldeter_nutzer(request))
+        if stand is None:
+            return Response(
+                {"detail": "Es ist noch kein Jahresprojekt vorhanden."},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+        return Response(asdict(stand))
+
+
+class BauteilAbschlussView(APIView):
+    """`PUT /api/jahresprojekt/bauteile/<id>/abschluss/`: Bauteil abschließen oder öffnen."""
+
+    def put(self, request: Request, pk: int) -> Response:
+        """Setzt den Abschluss-Zustand eines Bauteils.
+
+        Args:
+            request: Anfrage mit `{"abgeschlossen": true|false}`.
+            pk: ID des Bauteils.
+
+        Returns:
+            200 mit dem Gesamtstand; 400 bei fehlendem Feld; 404 bei unbekanntem Bauteil; 409,
+            wenn das Bauteil noch gesperrt ist oder ein späteres schon abgeschlossen ist.
+        """
+        bauteil = get_object_or_404(Projektbauteil, pk=pk)
+        eingabe = SchalterSerializer(data=request.data)
+        eingabe.is_valid(raise_exception=True)
+        if "abgeschlossen" not in eingabe.validated_data:
+            return Response(
+                {"detail": "Das Feld „abgeschlossen“ fehlt."}, status=status.HTTP_400_BAD_REQUEST
+            )
+        nutzer = angemeldeter_nutzer(request)
+        try:
+            setze_abschluss(nutzer, bauteil, eingabe.validated_data["abgeschlossen"])
+        except BauteilGesperrt as fehler:
+            return Response({"detail": str(fehler)}, status=status.HTTP_409_CONFLICT)
+        return Response(asdict(erstelle_stand(nutzer)))  # type: ignore[arg-type]
+
+
+class ProjekttagErledigtView(APIView):
+    """`PUT /api/projekttage/<id>/erledigt/`: Projekttag als erledigt markieren."""
+
+    def put(self, request: Request, pk: int) -> Response:
+        """Setzt den Erledigt-Zustand eines Projekttags.
+
+        Args:
+            request: Anfrage mit `{"erledigt": true|false}`.
+            pk: ID des Projekttags.
+
+        Returns:
+            200 mit dem neuen Zustand; 400 bei fehlendem Feld; 404 bei unbekanntem Projekttag;
+            409, wenn sein Bauteil noch nicht freigeschaltet ist.
+        """
+        projekttag = get_object_or_404(
+            Projekttag.objects.select_related("bauteil"),
+            pk=pk,
+            lektion__phase__thema__aktiv=True,
+        )
+        eingabe = SchalterSerializer(data=request.data)
+        eingabe.is_valid(raise_exception=True)
+        if "erledigt" not in eingabe.validated_data:
+            return Response(
+                {"detail": "Das Feld „erledigt“ fehlt."}, status=status.HTTP_400_BAD_REQUEST
+            )
+        erledigt = eingabe.validated_data["erledigt"]
+        try:
+            setze_projekttag_erledigt(angemeldeter_nutzer(request), projekttag, erledigt)
+        except BauteilGesperrt as fehler:
+            return Response({"detail": str(fehler)}, status=status.HTTP_409_CONFLICT)
+        return Response({"erledigt": erledigt})
 
 
 class FortschrittListeView(generics.ListAPIView[Fortschritt]):

@@ -11,7 +11,8 @@ Kapitel (Abschnitt). Neue, optionale Felder:
 
 * `phase.yaml`: `monate` (Text, z. B. „1–2“).
 * Wochendatei: `woche` (1 bis 48), `ziel`, `sinn`, `zeit` (Startmaske), `projekttag` mit
-  `titel` und `beschreibung`.
+  `titel`, `beschreibung` und optional `bauteil` (Kennung aus `jahresprojekt.yaml`).
+* `inhalte/jahresprojekt.yaml` (optional): Gesamtsteckbrief und `bauteile` (G7).
 * je Kapitel: `schwierigkeit` (1 bis 5, steigt innerhalb der Woche nicht ab; Standard 1) und
   `aufgaben` (Liste mit `typ`, `anweisung`, `erklaerung` und den Feldern des Typs, siehe
   `lernen/aufgaben.py`). Aufgaben werden bei jedem Import ersetzt (kein Fortschritt daran).
@@ -268,7 +269,7 @@ class _Lektion:
     ziel: str = ""
     sinn: str = ""
     zeit: str = ""
-    projekttag: tuple[str, str] | None = None
+    projekttag: tuple[str, str, str] | None = None
 
 
 @dataclass
@@ -409,7 +410,7 @@ def _pruefe_lektion(datei: Path, nummer: int, slug: str, fehler: list[str]) -> _
     ):
         fehler.append(f"{ort}: „woche“ muss eine Zahl von 1 bis {MAX_WOCHE} sein")
         woche = None
-    projekttag: tuple[str, str] | None = None
+    projekttag: tuple[str, str, str] | None = None
     if "projekttag" in daten:
         roh = daten["projekttag"]
         if not isinstance(roh, dict):
@@ -419,6 +420,7 @@ def _pruefe_lektion(datei: Path, nummer: int, slug: str, fehler: list[str]) -> _
             projekttag = (
                 _text(roh, "titel", stelle, fehler, maximal=200),
                 _text(roh, "beschreibung", stelle, fehler),
+                _text(roh, "bauteil", stelle, fehler, pflicht=False, maximal=100),
             )
     return _Lektion(
         nummer,
@@ -660,7 +662,11 @@ def _speichere_lektion(phase: m.Phase, daten: _Lektion, bericht: ImportBericht) 
     if daten.projekttag is not None:
         m.Projekttag.objects.update_or_create(
             lektion=lektion,
-            defaults={"titel": daten.projekttag[0], "beschreibung": daten.projekttag[1]},
+            defaults={
+                "titel": daten.projekttag[0],
+                "beschreibung": daten.projekttag[1],
+                "bauteil": m.Projektbauteil.objects.filter(slug=daten.projekttag[2]).first(),
+            },
         )
     else:
         m.Projekttag.objects.filter(lektion=lektion).delete()
@@ -731,6 +737,120 @@ def _speichere_projekt(phase: m.Phase, nr: int, projekt: _Projekt, bericht: Impo
     bericht.projekte += 1
 
 
+@dataclass
+class _Bauteil:
+    """Geprüftes Bauteil des Jahresprojekts."""
+
+    slug: str
+    titel: str
+    ziel: str
+    sinn: str
+    abdeckung: str
+    zeit: str
+    stufe: int
+
+
+@dataclass
+class _Jahresprojekt:
+    """Geprüfter Gesamtsteckbrief mit Bauteilen."""
+
+    titel: str
+    ziel: str
+    sinn: str
+    umfang: str
+    bauteile: list[_Bauteil]
+
+
+def _lese_jahresprojekt(datei: Path, fehler: list[str]) -> _Jahresprojekt | None:
+    """Liest und prüft `jahresprojekt.yaml` (optional).
+
+    Args:
+        datei: Pfad der Datei.
+        fehler: Liste, an die Fehlermeldungen angehängt werden.
+
+    Returns:
+        Den geprüften Steckbrief oder None, wenn die Datei fehlt oder fehlerhaft ist.
+    """
+    if not datei.is_file():
+        return None
+    daten = _lese_yaml(datei, fehler)
+    if daten is None:
+        return None
+    ort = str(datei)
+    bauteile: list[_Bauteil] = []
+    for nr, roh in enumerate(_liste(daten, "bauteile", ort, fehler), start=1):
+        stelle = f"{ort}, Bauteil {nr}"
+        if not isinstance(roh, dict):
+            fehler.append(f"{stelle}: erwartet ein Objekt")
+            continue
+        slug = _text(roh, "slug", stelle, fehler, maximal=100)
+        if slug and not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", slug):
+            fehler.append(f"{stelle}: „slug“ muss ein Kurzname sein (Kleinbuchstaben, Ziffern, -)")
+        stufe = roh.get("stufe")
+        if not isinstance(stufe, int) or isinstance(stufe, bool) or not 1 <= stufe <= 6:
+            fehler.append(f"{stelle}: „stufe“ muss eine Zahl von 1 bis 6 sein")
+            stufe = 1
+        bauteile.append(
+            _Bauteil(
+                slug,
+                _text(roh, "titel", stelle, fehler, maximal=200),
+                _text(roh, "ziel", stelle, fehler),
+                _text(roh, "sinn", stelle, fehler),
+                _text(roh, "abdeckung", stelle, fehler),
+                _text(roh, "zeit", stelle, fehler, maximal=100),
+                stufe,
+            )
+        )
+    slugs = [b.slug for b in bauteile]
+    for slug in sorted({s for s in slugs if slugs.count(s) > 1}):
+        fehler.append(f"{ort}: Bauteil „{slug}“ kommt mehrfach vor")
+    return _Jahresprojekt(
+        _text(daten, "titel", ort, fehler, maximal=200),
+        _text(daten, "ziel", ort, fehler),
+        _text(daten, "sinn", ort, fehler),
+        _text(daten, "umfang", ort, fehler),
+        bauteile,
+    )
+
+
+def _speichere_jahresprojekt(projekt: _Jahresprojekt, bericht: ImportBericht) -> None:
+    """Speichert Gesamtsteckbrief und Bauteile (löscht keine Bauteile).
+
+    Args:
+        projekt: Der geprüfte Steckbrief.
+        bericht: Bericht, in dem gewarnt wird.
+    """
+    m.Jahresprojekt.objects.update_or_create(
+        pk=1,
+        defaults={
+            "titel": projekt.titel,
+            "ziel": projekt.ziel,
+            "sinn": projekt.sinn,
+            "umfang": projekt.umfang,
+        },
+    )
+    _raeume_reihenfolge_frei(m.Projektbauteil.objects.all())
+    for nr, bauteil in enumerate(projekt.bauteile, start=1):
+        m.Projektbauteil.objects.update_or_create(
+            slug=bauteil.slug,
+            defaults={
+                "titel": bauteil.titel,
+                "ziel": bauteil.ziel,
+                "sinn": bauteil.sinn,
+                "abdeckung": bauteil.abdeckung,
+                "zeit": bauteil.zeit,
+                "stufe": bauteil.stufe,
+                "reihenfolge": nr,
+            },
+        )
+    fehlend = m.Projektbauteil.objects.exclude(slug__in=[b.slug for b in projekt.bauteile])
+    for bauteil_db in fehlend:
+        bericht.warnungen.append(
+            f"Bauteil „{bauteil_db.slug}“ in der Datenbank ohne Eintrag in der Datei "
+            "(nicht gelöscht)"
+        )
+
+
 def importiere_inhalte(wurzel: Path) -> ImportBericht:
     """Prüft alle Inhaltsdateien und speichert sie, wenn sie fehlerfrei sind.
 
@@ -754,11 +874,24 @@ def importiere_inhalte(wurzel: Path) -> ImportBericht:
     nummern = [daten["reihenfolge"] for daten, _ in themen]
     for nummer in sorted({n for n in nummern if nummern.count(n) > 1}):
         fehler.append(f"{wurzel}: „reihenfolge“ {nummer} kommt bei mehreren Themen vor")
+    steckbrief = _lese_jahresprojekt(wurzel / "jahresprojekt.yaml", fehler)
+    bekannte = {b.slug for b in steckbrief.bauteile} if steckbrief else set()
+    bekannte |= set(m.Projektbauteil.objects.values_list("slug", flat=True))
+    for _, phasen_liste in themen:
+        for phase_roh in phasen_liste:
+            for woche_roh in phase_roh.lektionen:
+                if woche_roh.projekttag and woche_roh.projekttag[2] not in bekannte | {""}:
+                    fehler.append(
+                        f"{wurzel}: Projekttag der Woche „{woche_roh.slug}“ nennt das unbekannte "
+                        f"Bauteil „{woche_roh.projekttag[2]}“"
+                    )
     if fehler:
         raise InhaltsFehler(fehler)
 
     bericht = ImportBericht()
     with transaction.atomic():
+        if steckbrief is not None:
+            _speichere_jahresprojekt(steckbrief, bericht)
         _raeume_reihenfolge_frei(m.Thema.objects.all())
         for daten, phasen in themen:
             thema, _ = m.Thema.objects.update_or_create(
