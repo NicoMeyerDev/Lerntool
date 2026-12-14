@@ -201,7 +201,7 @@ abschnitte:
           - { text: "Sonst würde PHP die Methode nicht finden.", richtig: false }
           - { text: "Sonst würde durch null geteilt.", richtig: true }
           - { text: "Sonst würde die Middleware den Aufruf stoppen.", richtig: false }
-      - frage: "Welche Ordner schreibt Laravel für Services vor?"
+      - frage: "Welchen Ordner schreibt Laravel für Services vor?"
         erklaerung: "Keinen. `app/Services` ist nur eine übliche Konvention, die du selbst anlegst."
         antworten:
           - { text: "Keinen, `app/Services` ist nur eine übliche Konvention.", richtig: true }
@@ -482,7 +482,7 @@ abschnitte:
       - frage: "Was ist der große Vorteil von Dependency Injection beim Testen?"
         erklaerung: "Du kannst im Test die echte Klasse durch einen einfachen Ersatz austauschen, ohne den Controller zu ändern."
         antworten:
-          - { text: "Tests laufen dadurch schneller, weil PHP weniger Code lädt.", richtig: false }
+          - { text: "Tests brauchen dadurch keinen Container mehr, egal was der Service tut.", richtig: false }
           - { text: "Tests müssen dadurch nie mehr angepasst werden.", richtig: false }
           - { text: "Du kannst die echte Klasse durch einen Ersatz austauschen.", richtig: true }
       - frage: "Womit trägst du im Test ein fertiges Objekt in den Container ein?"
