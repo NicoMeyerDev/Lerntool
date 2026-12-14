@@ -17,8 +17,18 @@ quellen:
     url: https://www.php.net/manual/en/function.array-sum.php
   - titel: PHP-Handbuch – Type declarations
     url: https://www.php.net/manual/en/language.types.declarations.php
-  - titel: PHP-Handbuch – Exceptions
-    url: https://www.php.net/manual/en/language.exceptions.php
+  - titel: PHP-Handbuch – try/catch
+    url: https://www.php.net/manual/en/control-structures.try-catch.php
+  - titel: PHP-Handbuch – declare
+    url: https://www.php.net/manual/en/control-structures.declare.php
+  - titel: PHP-Handbuch – Sicherheit, Fehlerbehandlung
+    url: https://www.php.net/manual/en/security.errors.php
+  - titel: PHP-Handbuch – Sicherheit, Dateisystem
+    url: https://www.php.net/manual/en/security.filesystem.php
+  - titel: PHP-Handbuch – DivisionByZeroError
+    url: https://www.php.net/manual/en/class.divisionbyzeroerror.php
+  - titel: PHP-Handbuch – array_values
+    url: https://www.php.net/manual/en/function.array-values.php
   - titel: PHP-Handbuch – file_get_contents
     url: https://www.php.net/manual/en/function.file-get-contents.php
   - titel: PHP-Handbuch – is_readable
@@ -88,8 +98,8 @@ abschnitte:
       ```
 
       **Bild:** Eine Funktion ist eine Küchenmaschine mit eigener Schüssel. Was in der
-      Schüssel passiert, bleibt dort. Variablen von außen sieht die Funktion nicht, du musst
-      sie als Parameter hineingeben.
+      Schüssel passiert, bleibt dort. Variablen von außen sieht eine normale Funktion nicht,
+      du musst sie als Parameter hineingeben.
 
       *Python-Brücke:* Statt `def` schreibst du `function`, statt Einrückung nimmst du
       geschweifte Klammern, und jede Variable beginnt mit `$`.
@@ -218,7 +228,7 @@ abschnitte:
         fehlerzeile: 2
       - typ: code_puzzle
         anweisung: Ordne die Zeilen, so dass der Durchschnitt 150 ausgegeben wird.
-        erklaerung: "Erst die Liste, dann die Summe, dann geteilt durch die Anzahl, am Ende die Ausgabe. `length` gibt es in PHP nicht, es heißt `count`."
+        erklaerung: "Erst die Liste, dann die Summe, dann geteilt durch die Anzahl, am Ende die Ausgabe. Der Aufruf von `length` führt zu einem Fehler, die Funktion gibt es in PHP nicht. Sie heißt `count`."
         zeilen:
           - '$werte = [140, 150, 160];'
           - '$summe = array_sum($werte);'
@@ -442,6 +452,10 @@ abschnitte:
       $zeilen = explode("\n", trim($inhalt));
       ```
 
+      Vorsicht bei leeren Dateien: `explode` liefert auch für einen leeren Text ein Array mit
+      einem leeren Eintrag. Prüfe darum jede Zeile, auch die erste. Dateien aus Windows enden
+      Zeilen mit `\r\n`, dann bleibt ein `\r` hängen. Ein `trim` pro Zeile hilft.
+
       `file_get_contents` liefert den ganzen Inhalt als Text. Klappt das nicht, liefert es
       `false` und meldet eine Warnung. Prüfe darum mit `===`, wie in Woche 1. Bei großen Dateien
       liest du Zeile für Zeile mit `fopen`, `fgetcsv` und `fclose`.
@@ -495,7 +509,7 @@ abschnitte:
           - "2027-04-05"
         richtig: 0
       - typ: fehler_finden
-        anweisung: Tippe die Zeile an, die einen Angriff über den Dateinamen erlaubt.
+        anweisung: Tippe die Zeile an, in der der unsichere Dateiname in den Pfad eingesetzt wird.
         erklaerung: "Der Dateiname kommt aus der Anfrage. Mit `../` kann jemand den Ordner verlassen und fremde Dateien lesen."
         code:
           - '$name = $_GET["datei"];'
@@ -504,7 +518,7 @@ abschnitte:
         fehlerzeile: 2
       - typ: code_puzzle
         anweisung: Ordne die Zeilen, so dass die Datei erst geprüft und dann gelesen wird.
-        erklaerung: "Erst der feste Pfad, dann die Prüfung mit Exception, dann das Lesen. `file_exists_and_ok` gibt es nicht, die Funktion heißt `is_readable`."
+        erklaerung: "Erst der feste Pfad, dann die Prüfung mit Exception, dann das Lesen. Ein Aufruf von `file_exists_and_ok` führt zu einem Fehler, die Funktion gibt es nicht. Sie heißt `is_readable`."
         zeilen:
           - '$pfad = __DIR__ . "/training.csv";'
           - 'if (!is_readable($pfad)) {'
