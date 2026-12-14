@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-14
+- feat: Inhalte Woche 5 „Middleware, Anfrage-Ablauf und Konfiguration“ (5 Kapitel, Quiz, 15 Aufgaben, Test mit 15 Fragen, Projekttag „Debug-Modus und Secrets, die nach außen durchsickern“).
 - feat: Inhalte Woche 4 „Laravel, Routing und Controller“ (Laravel 13 laut Doku; 5 Kapitel, Quiz, 15 Aufgaben, Test mit 15 Fragen, Projekttag „Offene Endpunkte“).
 - feat: Inhalte Woche 3 „Klassen, Enums, Composer und erste Tests“ (5 Kapitel, Quiz, 15 Aufgaben, Test mit 15 Fragen, Projekttag „Verwundbares Paket finden“).
 - docs: Wochenplan als `docs/WOCHENPLAN_2027.md` abgelegt.

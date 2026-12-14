@@ -393,3 +393,10 @@ Grundlage: `docs/NEUPLANUNG_2027.md`. Sie ergänzt die `CLAUDE.md`. Wo beide sic
 - **Versionsfrage entfernt:** Eine Frage nach der aktuellen Laravel-Version veraltet. Stattdessen wird gefragt, wo man die Version prüft.
 - **Reihenfolge:** Woche 4 setzt Klassen, Namensräume und Composer aus Woche 3 voraus. Woche 3 ist mit PR #55 in `main`, `main` wurde in diesen Branch übernommen.
 - **Alternativen:** Zentrales Mischen im Backend (würde auch Woche 1 und 2 betreffen) bleibt als Verbesserung offen.
+
+## 2026-12-14 – G10 Woche 5
+
+- **Voraussetzungen (Regel aus „Voraussetzungen vor Verwendung“):** Woche 5 nutzt nur Gelerntes aus Woche 1 bis 4: Klassen, Namensräume und `use` (Woche 3), Artisan, Routen, Controller, `curl`, `.env` und `APP_DEBUG` (Woche 4). Neu eingeführt und erklärt: Middleware, `handle` mit `$next`, Alias in `bootstrap/app.php`, `config()` und `env()`, `.env.example`, `hash_equals`, Status 401.
+- **Alias statt Klassenname:** Die Middleware wird in `bootstrap/app.php` mit einem Alias registriert, weil das die aktuelle Struktur von Laravel ist. Der Klassenname als Alternative wird genannt.
+- **Quellen:** Neben laravel.com wird das PHP-Handbuch für `hash_equals` genutzt (offizielle Sprachdokumentation). Die Python-Brücken zu Django sind Eigenerklärungen, keine Doku-Aussagen.
+- **Antwortverteilung und Länge:** Die richtige Antwort ist über die Positionen verteilt, und die falschen Antworten haben ähnliche Länge, damit die richtige nicht an der Länge erkennbar ist.
