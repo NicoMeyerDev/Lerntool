@@ -35,7 +35,7 @@ Regeln: Immer die oberste offene Aufgabe aus „Jetzt“ bearbeiten. Aufgaben au
 - [x] **G8 Neue Oberfläche:** fünf Reiter (Start, Lernen, Lernpfad, Projekt, Auswertung) nach Abschnitt 10 der Neuplanung. Design-Tokens zentral.
 - [x] **G9 Auswertung:** Wochenzusammenfassung, Trefferquote, Lernprotokoll-PDF pro Monat.
 - [~] **G10 Inhalte Stufe 1, Wochen 1 bis 8** (Woche 1 fertig, Wochen 2 bis 8 warten auf den Wochenplan, siehe docs/OFFEN.md) mit Fragenpool, Security-Einheiten der Stufe 1 (zunächst mit Untertiteln), Projekttagen. Jede Woche einzeln mit `quellenpruefer`.
-- [ ] **G11 Rollen-Durchläufe:** automatisierte Durchläufe (neuer Lernender, Lernender mit Rückstand, Handy und PC), z. B. mit Playwright.
+- [x] **G11 Rollen-Durchläufe:** automatisierte Durchläufe (neuer Lernender, Lernender mit Rückstand, Handy und PC), z. B. mit Playwright.
 - [ ] **G12 Hosting:** erst nach Entscheidung des Lernenden (siehe `docs/OFFEN.md`).
 
 Danach: Stufe 2 bis 6 jeweils als eigene Aufgaben, immer einen Monat im Voraus.
