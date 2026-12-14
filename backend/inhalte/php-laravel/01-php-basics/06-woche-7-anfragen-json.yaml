@@ -15,7 +15,7 @@ quellen:
     url: https://laravel.com/docs/13.x/errors
   - titel: PHP-Handbuch – filter_var
     url: https://www.php.net/manual/de/function.filter-var.php
-  - titel: PHP-Handbuch – Filter zur Validierung
+  - titel: PHP-Handbuch – Filter-Konstanten
     url: https://www.php.net/manual/de/filter.constants.php
   - titel: Laravel – Validierung
     url: https://laravel.com/docs/13.x/validation
