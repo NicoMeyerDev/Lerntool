@@ -96,8 +96,8 @@ AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]
 
-# Erster Tag des Wochenplans (Montag, 16.11.2026). Davor zeigt der Plan keine Abschnitte.
-LERNSTART = env_date("LERNTOOL_LERNSTART", "2026-11-16")
+# Erster Tag des Lernplans (Qualifizierungsstart 01.04.2027). Davor ist nichts „nachzuholen“.
+LERNSTART = env_date("LERNTOOL_LERNSTART", "2027-04-01")
 
 LANGUAGE_CODE = "de-de"
 TIME_ZONE = "Europe/Berlin"
