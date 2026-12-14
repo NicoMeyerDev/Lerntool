@@ -145,8 +145,12 @@ Reine Notiz für die spätere Ausarbeitung (Backlog C6), keine Entscheidung des 
 
 ## Wochen 2 bis 8 der Stufe 1 (G10)
 
-Der Wochenplan liegt als `docs/WOCHENPLAN_2027.md` vor (Stand 2026-12-14). Woche 1 und 2 sind gebaut, Wochen 3 bis 8 folgen. Laut Plan gleicht der Nutzer die Themen im Januar mit der Videoliste der Firma ab. Die alten Lektionen sind entfernt (siehe ENTSCHEIDUNGEN).
+Der Wochenplan liegt als `docs/WOCHENPLAN_2027.md` vor (Stand 2026-12-14). Woche 1, 2 und 4 sind gebaut, Woche 3 liegt auf `feature/woche-3-oop-composer-tests`, Wochen 5 bis 8 folgen. Laut Plan gleicht der Nutzer die Themen im Januar mit der Videoliste der Firma ab. Die alten Lektionen sind entfernt (siehe ENTSCHEIDUNGEN).
 
 ## Woche 4: schwächste Themen zur Wiederholung (G10)
 
 Der Wochenplan nennt bei Woche 4 „Die App zeigt die schwächsten Themen zur Wiederholung“ (Lernstandsbewertung der Firma). Dafür wurde keine neue Funktion gebaut (Neuplanung, Abschnitt 15). Der Projekttag verweist auf die vorhandene Auswertung „Trefferquote pro Thema“. Bitte entscheiden, ob eine eigene Anzeige „Schwächste Themen“ nötig ist.
+
+## Woche 4 setzt Woche 3 voraus (G10)
+
+Woche 4 nutzt `class`, `extends`, `namespace`, `use` und Composer aus Woche 3 (OOP, Composer). Woche 3 liegt auf `feature/woche-3-oop-composer-tests` und ist noch nicht in `main`. **Woche 3 muss vor Woche 4 gemergt werden**, sonst fehlt der Stoff.

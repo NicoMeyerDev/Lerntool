@@ -62,3 +62,18 @@ def test_woche_4_projekttag_gehoert_zum_bauteil_json_endpunkte(woche_4: m.Lektio
     """Der Projekttag gehört zum Bauteil „Erste Laravel-Endpunkte als JSON“."""
     assert woche_4.projekttag.bauteil is not None
     assert woche_4.projekttag.bauteil.slug == "erste-json-endpunkte"
+
+
+def test_woche_4_richtige_antwort_ist_nicht_immer_vorn(woche_4: m.Lektion) -> None:
+    """Die richtige Antwort steht in Quiz und Test nicht immer an derselben Stelle.
+
+    Das Backend mischt diese Antworten nicht. Stünde die richtige immer vorn, wäre sie erratbar.
+    """
+    fragen = list(m.Frage.objects.filter(quiz__abschnitt__lektion=woche_4)) + list(
+        woche_4.test.fragen.all()
+    )
+    stellen = [next(i for i, a in enumerate(f.antworten.all()) if a.ist_richtig) for f in fragen]
+
+    assert len(stellen) == 30
+    assert set(stellen) == {0, 1, 2}
+    assert stellen.count(0) <= 12
