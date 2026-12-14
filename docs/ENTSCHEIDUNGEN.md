@@ -373,3 +373,10 @@ Grundlage: `docs/NEUPLANUNG_2027.md`. Sie ergänzt die `CLAUDE.md`. Wo beide sic
 - **Rollen:** neuer Lernender (Start, alle fünf Bereiche, Projekt mit Sperre), Lernender mit Rückstand (Weiter-Knopf und Nachholen), Bedienung (Reiter mindestens 44 px hoch, kein seitliches Überlaufen), ohne Anmeldung. Je als PC (Desktop Chrome) und Handy (Pixel 7).
 - **Nicht abgedeckt:** Lesen eines Kapitels, Quiz, Aufgaben, Heimweg-Quiz und Lernprotokoll im Browser; echte Anbindung ans Backend. Das sind sinnvolle nächste Durchläufe.
 - **Neue Abhängigkeit:** `@playwright/test` (nur Entwicklung). Der Browser wird in der CI mit `playwright install` geladen.
+
+## 2026-12-14 – Navigation oben, Start nach Entwurf
+
+- **Auf Wunsch des Lernenden** steht die Navigation oben (Logo, fünf Bereiche, Abmelden), auf dem Handy in einer zweiten Zeile. Sie ersetzt die Reiterleiste unten aus G8.
+- **Entwurf jetzt gelesen** (Dateien `Hub.dc.html` und `Main.dc.html` des Artefakts). Übernommen: Farbwerte, Kopfzeile mit Logo, die Karte „Wo du stehst“, der Spruch, „Liegen geblieben“. **Noch nicht übernommen:** der Hub mit großem Titel und Fortschrittsring am PC, die Kacheln „Deine Bereiche“, die Wochenübersicht „Diese Woche“ (Montag bis Freitag), die Symbole in den Listen und die Handy-Ansichten von Kapitel, Aufgaben und Auswertung. Zu klären: Wochenübersicht Montag bis Freitag setzt einen festen Tagesplan voraus, den die Neuplanung nicht vorsieht.
+- **Neuer Endpunkt `/api/start/`:** Die Auswahl der aktuellen Woche und des nächsten Kapitels gehört ins Backend. Die aktuelle Woche ist die erste Woche aktiver Themen mit einem offenen Kapitel.
+- **Name:** Der Entwurf grüßt mit „Hallo Nico“. Die App kennt keinen Vornamen, deshalb „Willkommen zurück“.

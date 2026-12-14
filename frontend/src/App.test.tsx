@@ -108,7 +108,15 @@ describe('Anmeldung', () => {
     const attrappe = mockeApi({
       ...HEALTH,
       'POST /api/auth/login/': { json: { token: 'neu' } },
-      'GET /api/nachholen/': { json: { anzahl: 0, eintraege: [] } },
+      'GET /api/start/': {
+        json: {
+          woche: null,
+          woche_gesamt: 48,
+          naechstes: null,
+          zuletzt: null,
+          liegen_geblieben: 0,
+        },
+      },
     })
     renderMitProvidern(<App />, { pfad: '/login', angemeldet: false })
 
@@ -143,7 +151,15 @@ describe('Anmeldung', () => {
   it('meldet ab und kehrt zum Login zurück', async () => {
     const attrappe = mockeApi({
       ...HEALTH,
-      'GET /api/nachholen/': { json: { anzahl: 0, eintraege: [] } },
+      'GET /api/start/': {
+        json: {
+          woche: null,
+          woche_gesamt: 48,
+          naechstes: null,
+          zuletzt: null,
+          liegen_geblieben: 0,
+        },
+      },
       'POST /api/auth/logout/': { status: 204 },
     })
     renderMitProvidern(<App />)
@@ -161,7 +177,7 @@ describe('Anmeldung', () => {
   it('wechselt zum Login, wenn das Backend das Token ablehnt', async () => {
     mockeApi({
       ...HEALTH,
-      'GET /api/nachholen/': { status: 401, json: { detail: 'Ungültiges Token.' } },
+      'GET /api/start/': { status: 401, json: { detail: 'Ungültiges Token.' } },
     })
     renderMitProvidern(<App />)
 

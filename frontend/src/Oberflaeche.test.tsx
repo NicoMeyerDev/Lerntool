@@ -10,6 +10,9 @@ import { mockeApi, renderMitProvidern } from './test/hilfen'
 
 const HEALTH = { 'GET /api/health/': { json: { status: 'ok', datenbank: 'ok' } } }
 const LEER = { json: { anzahl: 0, eintraege: [] } }
+const START_LEER = {
+  json: { woche: null, woche_gesamt: 48, naechstes: null, zuletzt: null, liegen_geblieben: 0 },
+}
 const EINTRAG = {
   abschnitt_id: 5,
   lektion_id: 7,
@@ -48,7 +51,12 @@ function bauteil(nummer: number, status: 'abgeschlossen' | 'offen' | 'gesperrt')
 
 describe('Reiterleiste', () => {
   it('zeigt die fünf Reiter und wechselt den Bereich', async () => {
-    mockeApi({ ...HEALTH, 'GET /api/nachholen/': LEER, 'GET /api/themen/': { json: [] } })
+    mockeApi({
+      ...HEALTH,
+      'GET /api/start/': START_LEER,
+      'GET /api/themen/': { json: [] },
+      'GET /api/nachholen/': LEER,
+    })
     renderMitProvidern(<App />)
 
     const leiste = await screen.findByRole('navigation', { name: 'Hauptnavigation' })
@@ -63,17 +71,51 @@ describe('Reiterleiste', () => {
 })
 
 describe('Start', () => {
-  it('führt mit dem großen Knopf zum ältesten liegengebliebenen Kapitel', async () => {
-    mockeApi({ ...HEALTH, 'GET /api/nachholen/': { json: { anzahl: 3, eintraege: [EINTRAG] } } })
+  it('zeigt Woche, zuletzt erledigtes Kapitel und führt mit dem großen Knopf zum nächsten Kapitel', async () => {
+    mockeApi({
+      ...HEALTH,
+      'GET /api/start/': {
+        json: {
+          woche: {
+            lektion_id: 7,
+            titel: 'Woche 1: Variablen',
+            woche: 1,
+            kapitel_erledigt: 2,
+            kapitel_gesamt: 5,
+            projekttag: 'Trainingswerte bewerten',
+          },
+          woche_gesamt: 48,
+          naechstes: { abschnitt_id: 5, lektion_id: 7, nummer: 3, titel: 'Vergleiche' },
+          zuletzt: { abschnitt_id: 4, lektion_id: 7, nummer: 2, titel: 'Strings' },
+          liegen_geblieben: 3,
+        },
+      },
+    })
     renderMitProvidern(<App />)
 
-    const knopf = await screen.findByRole('link', { name: 'Weiter mit Kapitel 2: Arrays' })
+    const knopf = await screen.findByRole('link', { name: 'Weiter mit Kapitel 3: Vergleiche' })
     expect(knopf).toHaveAttribute('href', '/lektionen/7')
+    expect(screen.getByText('Lernwoche 1 von 48')).toBeInTheDocument()
+    expect(screen.getByText('Woche 1: Variablen')).toBeInTheDocument()
+    expect(screen.getByRole('progressbar', { name: '2 von 5 Kapiteln' })).toBeInTheDocument()
+    expect(screen.getByText('Kapitel 2 · Strings')).toBeInTheDocument()
+    expect(screen.getByText(/Projekttag am Freitag: Trainingswerte bewerten/)).toBeInTheDocument()
     expect(screen.getByText('3 Kapitel warten auf dich.')).toBeInTheDocument()
   })
 
+  it('führt ohne offene Woche zum Lernen', async () => {
+    mockeApi({ ...HEALTH, 'GET /api/start/': START_LEER })
+    renderMitProvidern(<App />)
+
+    expect(await screen.findByRole('link', { name: 'Weiter mit dem Lernen' })).toHaveAttribute(
+      'href',
+      '/lernen',
+    )
+    expect(screen.getByText('Nichts liegt zurück.')).toBeInTheDocument()
+  })
+
   it('meldet Fehler beim Laden', async () => {
-    mockeApi({ ...HEALTH, 'GET /api/nachholen/': { status: 500, json: {} } })
+    mockeApi({ ...HEALTH, 'GET /api/start/': { status: 500, json: {} } })
     renderMitProvidern(<App />)
 
     expect(await screen.findByText('Der Stand konnte nicht geladen werden.')).toBeInTheDocument()

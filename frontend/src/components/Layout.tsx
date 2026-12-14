@@ -1,12 +1,12 @@
 /**
- * Rahmen für alle Seiten nach der Anmeldung: Kopfzeile mit Abmelden, Inhalt und
- * Reiterleiste mit den fünf Bereichen (Start, Lernen, Lernpfad, Projekt, Auswertung).
+ * Rahmen für alle Seiten nach der Anmeldung: Kopfzeile mit Logo, Navigation mit den fünf
+ * Bereichen (Start, Lernen, Lernpfad, Projekt, Auswertung) und Abmelden, darunter der Inhalt.
  */
 import { Link, Navigate, NavLink, Outlet } from 'react-router'
 
 import { useAuth } from '../auth/kontext'
 
-/** Die fünf Reiter in fester Reihenfolge. */
+/** Die fünf Bereiche in fester Reihenfolge. */
 const REITER = [
   { pfad: '/', name: 'Start', ende: true },
   { pfad: '/lernen', name: 'Lernen', ende: false },
@@ -16,7 +16,7 @@ const REITER = [
 ] as const
 
 /**
- * Geschützter Bereich: ohne Anmeldung Weiterleitung zum Login, sonst Kopfzeile, Seite und Reiter.
+ * Geschützter Bereich: ohne Anmeldung Weiterleitung zum Login, sonst Kopfzeile und Seite.
  *
  * @returns Das Layout mit der aktuellen Unterseite oder eine Weiterleitung.
  */
@@ -26,51 +26,58 @@ export function GeschuetzterBereich() {
     return <Navigate to="/login" replace />
   }
   return (
-    <div className="min-h-dvh pb-24">
-      <header className="border-b print:hidden border-border bg-surface/80">
-        <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-2">
-          <Link
-            to="/"
-            className="inline-flex min-h-12 items-center bg-linear-to-r from-accent-cyan to-accent-violet bg-clip-text font-display text-xl font-extrabold text-transparent"
-          >
-            Lerntool
+    <div className="min-h-dvh">
+      <header className="sticky top-0 z-10 border-b border-border bg-bg/90 backdrop-blur print:hidden">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-4 px-4 py-2">
+          <Link to="/" className="inline-flex min-h-12 items-center gap-2.5">
+            <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+              <rect width="32" height="32" rx="9" fill="#22D3EE" />
+              <path
+                d="M10 11l-4 5 4 5M22 11l4 5-4 5M18 9l-4 14"
+                stroke="#06202A"
+                strokeWidth="2.5"
+                fill="none"
+                strokeLinecap="round"
+              />
+            </svg>
+            <span className="font-display text-xl font-bold">Lerntool</span>
           </Link>
+          <nav
+            aria-label="Hauptnavigation"
+            className="order-last -mx-1 w-full overflow-x-auto sm:order-none sm:mx-0 sm:w-auto"
+          >
+            <ul className="flex gap-1">
+              {REITER.map((reiter) => (
+                <li key={reiter.pfad}>
+                  <NavLink
+                    to={reiter.pfad}
+                    end={reiter.ende}
+                    className={({ isActive }) =>
+                      `inline-flex min-h-11 items-center rounded-[10px] px-2.5 text-sm font-medium whitespace-nowrap sm:px-3.5 sm:text-[15px] ${
+                        isActive
+                          ? 'bg-surface-raised text-text'
+                          : 'text-[#c7cedd] hover:bg-surface hover:text-text'
+                      }`
+                    }
+                  >
+                    {reiter.name}
+                  </NavLink>
+                </li>
+              ))}
+            </ul>
+          </nav>
           <button
             type="button"
             onClick={() => void abmelden()}
-            className="min-h-12 rounded-lg px-4 text-text-muted hover:bg-surface-raised hover:text-text"
+            className="min-h-11 rounded-[10px] px-3.5 text-text-muted hover:bg-surface hover:text-text"
           >
             Abmelden
           </button>
         </div>
       </header>
-      <main className="mx-auto max-w-3xl px-4 py-6">
+      <main className="mx-auto max-w-5xl px-4 py-8">
         <Outlet />
       </main>
-      <nav
-        aria-label="Hauptnavigation"
-        className="print:hidden fixed inset-x-0 bottom-0 border-t border-border bg-surface/95 backdrop-blur"
-      >
-        <ul className="mx-auto grid max-w-3xl grid-cols-5">
-          {REITER.map((reiter) => (
-            <li key={reiter.pfad}>
-              <NavLink
-                to={reiter.pfad}
-                end={reiter.ende}
-                className={({ isActive }) =>
-                  `flex min-h-14 items-center justify-center px-1 text-xs font-semibold sm:text-sm ${
-                    isActive
-                      ? 'border-t-2 border-accent-cyan text-accent-cyan'
-                      : 'border-t-2 border-transparent text-text-muted hover:text-text'
-                  }`
-                }
-              >
-                {reiter.name}
-              </NavLink>
-            </li>
-          ))}
-        </ul>
-      </nav>
     </div>
   )
 }

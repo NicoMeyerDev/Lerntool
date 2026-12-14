@@ -26,6 +26,7 @@ import {
   rueckblickSchema,
   jahresprojektSchema,
   nachholenSchema,
+  startSchema,
   lektionSchema,
   projektSchema,
   quizErgebnisSchema,
@@ -46,6 +47,7 @@ import {
   type Rueckblick,
   type Jahresprojekt,
   type Nachholen,
+  type Startstand,
   type Lektion,
   type Projekt,
   type Quiz,
@@ -499,5 +501,17 @@ export function useLernprotokoll(monat: string): UseQueryResult<Lernprotokoll> {
         `/api/auswertung/protokoll/?monat=${encodeURIComponent(monat)}`,
         lernprotokollSchema,
       ),
+  })
+}
+
+/**
+ * Lädt den Stand für die Startseite.
+ *
+ * @returns Abfrage-Zustand mit aktueller Woche, nächstem und zuletzt erledigtem Kapitel.
+ */
+export function useStart(): UseQueryResult<Startstand> {
+  return useQuery({
+    queryKey: [...FORTSCHRITT_SCHLUESSEL, 'start'],
+    queryFn: () => apiAnfrage('/api/start/', startSchema),
   })
 }

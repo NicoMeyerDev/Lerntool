@@ -202,6 +202,7 @@ Alle Endpunkte außer `health` und `login` brauchen den Header `Authorization: T
 | `PUT /api/jahresprojekt/bauteile/<id>/abschluss/`, `PUT /api/projekttage/<id>/erledigt/` | Bauteil abschließen, Projekttag erledigen |
 | `GET/PUT /api/auswertung/woche/?datum=` | Wochenzusammenfassung: Zahlen und eigene Texte |
 | `GET /api/auswertung/protokoll/?monat=JJJJ-MM` | Datenbasis des Lernprotokolls |
+| `GET /api/start/` | Stand für die Startseite: aktuelle Woche, nächstes und zuletzt erledigtes Kapitel |
 | `GET /api/nachholen/` | Liegengebliebene Kapitel (Anzahl und die ältesten Einträge) |
 | `GET`/`POST /api/abschnitte/<id>/rueckblick/` | Rückblick: Fragen zum vorigen Kapitel holen und auswerten (nicht gespeichert) |
 | `GET /api/fortschritt/`, `GET /api/dashboard/` | Fortschritt, Abzeichen, Meilensteine |

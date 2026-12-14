@@ -87,6 +87,7 @@ from lernen.services import (
     werte_quiz_aus,
     werte_test_aus,
 )
+from lernen.start import erstelle_startstand
 from lernen.wochenplan import MAX_JAHR, MIN_JAHR, erstelle_wochenplan
 
 
@@ -273,6 +274,24 @@ class AbschnittRueckblickView(APIView):
         except UngueltigeAbgabe as fehler:
             return Response({"detail": str(fehler)}, status=status.HTTP_400_BAD_REQUEST)
         return Response(asdict(ergebnis))
+
+
+class StartView(APIView):
+    """`GET /api/start/`: Stand für die Startseite (aktuelle Woche, nächstes Kapitel, Rückstand)."""
+
+    def get(self, request: Request) -> Response:
+        """Berechnet den Startstand für heute.
+
+        Args:
+            request: Die Anfrage.
+
+        Returns:
+            200 mit Woche, nächstem und zuletzt erledigtem Kapitel und dem Rückstand.
+        """
+        stand = erstelle_startstand(
+            angemeldeter_nutzer(request), timezone.localdate(), settings.LERNSTART
+        )
+        return Response(asdict(stand))
 
 
 class NachholenView(APIView):
