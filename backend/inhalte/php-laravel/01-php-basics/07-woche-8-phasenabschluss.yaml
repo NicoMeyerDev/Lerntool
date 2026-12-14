@@ -1,0 +1,541 @@
+titel: "Woche 8: Phasenabschluss Monat 1 und 2"
+zusammenfassung: Die achte Woche der Stufe 1. Du wiederholst PHP und Laravel-Grundlagen, prüfst dein Projekt wie ein Reviewer und räumst auf.
+woche: 8
+ziel: Du kannst die wichtigsten Punkte aus Monat 1 und 2 erklären, dein Projekt mit einer Prüfliste durchgehen, Befunde mit Schwere und Maßnahme aufschreiben und das Projekt aufräumen.
+sinn: Wer sein Projekt selbst prüft, findet Fehler und offene Türen, bevor es andere tun. Das Review ist eine Gewohnheit, die du in jedem späteren Projekt brauchst.
+zeit: "5 Kapitel à 20 bis 30 Minuten, dazu der große Projekttag am Freitag"
+quellen:
+  - titel: Laravel – Routing
+    url: https://laravel.com/docs/13.x/routing
+  - titel: Laravel – Middleware
+    url: https://laravel.com/docs/13.x/middleware
+  - titel: Laravel – Konfiguration
+    url: https://laravel.com/docs/13.x/configuration
+  - titel: Laravel – Service Container
+    url: https://laravel.com/docs/13.x/container
+  - titel: Laravel – Requests
+    url: https://laravel.com/docs/13.x/requests
+  - titel: Laravel – Deployment
+    url: https://laravel.com/docs/13.x/deployment
+  - titel: PHP-Handbuch – Vergleichsoperatoren
+    url: https://www.php.net/manual/de/language.operators.comparison.php
+  - titel: PHP-Handbuch – filter_var
+    url: https://www.php.net/manual/de/function.filter-var.php
+  - titel: Laravel – Validierung
+    url: https://laravel.com/docs/13.x/validation
+  - titel: Laravel – Request Lifecycle
+    url: https://laravel.com/docs/13.x/lifecycle
+  - titel: Laravel – Artisan-Konsole
+    url: https://laravel.com/docs/13.x/artisan
+  - titel: Laravel – Controller
+    url: https://laravel.com/docs/13.x/controllers
+  - titel: Laravel – Mocking in Tests
+    url: https://laravel.com/docs/13.x/mocking
+  - titel: PHP-Handbuch – hash_equals
+    url: https://www.php.net/manual/de/function.hash-equals.php
+  - titel: PHP-Handbuch – Ganzzahlen (Umwandlung mit (int))
+    url: https://www.php.net/manual/de/language.types.integer.php
+  - titel: PHP-Handbuch – Exceptions
+    url: https://www.php.net/manual/de/language.exceptions.php
+  - titel: PHP-Handbuch – Enumerationen
+    url: https://www.php.net/manual/de/language.enumerations.php
+  - titel: PHP-Handbuch – Eigenschaften (readonly)
+    url: https://www.php.net/manual/de/language.oop5.properties.php
+  - titel: Composer – Kommandozeile (audit)
+    url: https://getcomposer.org/doc/03-cli.md#audit
+  - titel: MDN – HTTP-Statuscodes
+    url: https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status
+projekttag:
+  titel: Großer Projekttag, alles aus Monat 1 und 2
+  bauteil: erste-json-endpunkte
+  beschreibung: |
+    Du prüfst dein eigenes Projekt wie ein Reviewer und schreibst einen kurzen Bericht. Es gibt
+    nur erfundene Beispieldaten, und du prüfst nur dein eigenes Projekt auf deinem Rechner.
+
+    **Aufgabe 1 – Prüfliste:** Gehe diese Punkte durch und hake sie ab oder notiere einen Befund:
+
+    - **Vergleiche (Woche 1):** Steht irgendwo `==`, wo `===` richtig wäre?
+    - **Dateien (Woche 2):** Was passiert bei einer fehlenden, leeren oder kaputten
+      `training.csv`? Kommt eine verständliche Meldung statt eines Absturzes?
+    - **Pakete (Woche 3):** Was meldet `composer audit`? Notiere die Meldungen.
+      Prüfe außerdem von Hand, ob du Pakete nicht mehr brauchst (`composer audit` findet das nicht).
+    - **Endpunkte (Woche 4):** Was zeigt `php artisan route:list -v`? Gibt es Testrouten, die
+      du löschen musst? Welche Endpunkte sind offen, und ist das gewollt?
+    - **Geheimnisse (Woche 5):** Steht ein Schlüssel im Code oder im Repository? Ist die `.env`
+      aus dem Repository heraus? Steht `APP_DEBUG` für Produktion auf `false`?
+    - **Aufbau (Woche 6):** Liegt die Berechnung im Service, und bekommt der Controller ihn
+      per Dependency Injection?
+    - **Eingaben (Woche 7):** Wird jede Eingabe geprüft, bevor du sie benutzt? Antwortet der
+      Endpunkt mit passenden Statuscodes und ohne interne Details?
+    - **Doku (Woche 7):** Passt `docs/API.md` zu `route:list`?
+    - **Tests (Woche 3 und 6):** Laufen alle Tests grün?
+
+    **Aufgabe 2 – Bericht:** Lege eine Tabelle an mit den Spalten *Befund*, *Ort*, *Schwere*
+    (hoch, mittel, niedrig) und *Maßnahme*. Sortiere nach Schwere. Offene Türen und
+    Geheimnisse gehören nach oben.
+
+    **Aufgabe 3 – Aufräumen:** Setze die Maßnahmen für alle Befunde mit Schwere „hoch“ um.
+    Lösche Testrouten und tote Dateien. Starte die Tests noch einmal, damit nichts kaputt ist.
+
+    **Nach der Woche:** Schau in der Auswertung auf die Trefferquote pro Thema und wiederhole
+    die schwächsten Themen.
+abschnitte:
+  - titel: PHP im Rückblick
+    schwierigkeit: 1
+    inhalt: |
+      Zuerst die PHP-Grundlagen aus Woche 1 bis 3. Die wichtigsten Punkte:
+
+      * **Vergleiche:** `===` vergleicht Wert **und** Typ. `==` wandelt vorher um und ist
+        tückisch: Zum Beispiel ist `0 == false` wahr. Nimm im Zweifel `===`.
+      * **Umwandlung:** `(int) "abc"` ergibt still `0`. Der Fehler bleibt unsichtbar.
+        `filter_var($wert, FILTER_VALIDATE_INT)` liefert dagegen `false`, wenn der Wert keine
+        ganze Zahl ist.
+      * **Schleifen und Arrays:** `foreach` geht eine Liste durch, mit `+=` summierst du.
+        `count` zählt die Einträge.
+      * **Exceptions:** Wenn etwas schiefgeht, wirfst du eine Exception und fängst sie mit
+        `try` und `catch`. Der Nutzer sieht eine kurze Meldung statt eines Absturzes.
+      * **Klassen:** Eine Klasse mit `readonly`-Eigenschaften hält Werte, die sich nicht mehr
+        ändern. Ein **Enum** ist eine feste Auswahl benannter Werte, etwa `Locker`, `Mittel`,
+        `Hart`.
+      * **Composer:** Er holt Pakete und lädt deine Klassen automatisch. `composer audit` meldet
+        bekannte Sicherheitslücken in deinen Paketen.
+
+      **Bild:** Dein Werkzeugkasten. Jedes Teil hat einen Zweck, und die gefährlichen Teile (wie
+      `==`) benutzt du mit Vorsicht.
+    quiz:
+      - frage: "Was liefert `0 == false` in PHP?"
+        erklaerung: "Der Vergleich mit `==` wandelt um. `0` gilt dabei als `false`, deshalb ist der Vergleich wahr."
+        antworten:
+          - { text: "Wahr, weil `==` vor dem Vergleich umwandelt.", richtig: true }
+          - { text: "Falsch, weil `0` und `false` verschiedene Typen haben.", richtig: false }
+          - { text: "Einen Fehler, weil der Vergleich nicht erlaubt ist.", richtig: false }
+      - frage: "Was ergibt `(int) \"abc\"`?"
+        erklaerung: "Die Umwandlung ergibt still `0`, ohne Fehler."
+        antworten:
+          - { text: "`null`, mit einer Warnung in der Ausgabe", richtig: false }
+          - { text: "`false`, weil `abc` keine Zahl ist", richtig: false }
+          - { text: "`0`, ohne Fehler und ohne Meldung", richtig: true }
+      - frage: "Wofür nutzt du `composer audit`?"
+        erklaerung: "Es meldet bekannte Sicherheitslücken in den Paketen deines Projekts."
+        antworten:
+          - { text: "Um alle Pakete auf die neueste Version zu heben", richtig: false }
+          - { text: "Um bekannte Sicherheitslücken in Paketen zu finden", richtig: true }
+          - { text: "Um die Tests des Projekts automatisch zu starten", richtig: false }
+    aufgaben:
+      - typ: begriff_finden
+        anweisung: Welches Wort ist gemeint?
+        erklaerung: "Ein Enum ist eine feste Auswahl benannter Werte, zum Beispiel Locker, Mittel und Hart."
+        beschreibung: Eine feste Auswahl benannter Werte, zum Beispiel Locker, Mittel und Hart.
+        begriff: Enum
+        modus: auswahl
+        optionen:
+          - Enum
+          - Alias
+          - Service
+      - typ: ausgabe_vorhersagen
+        anweisung: Was liefert `filter_var("abc", FILTER_VALIDATE_INT)`?
+        erklaerung: "`abc` ist keine ganze Zahl. `filter_var` liefert deshalb `false`."
+        code: |
+          $wert = filter_var("abc", FILTER_VALIDATE_INT);
+          var_dump($wert);
+        optionen:
+          - "bool(false)"
+          - "int(0)"
+          - "NULL"
+        richtig: 0
+      - typ: fehler_finden
+        anweisung: Tippe die Zeile an, die eine gültige Zahl fälschlich ablehnen kann.
+        erklaerung: "Mit `== false` würde auch die gültige Zahl `0` abgelehnt. Richtig ist `=== false`."
+        code:
+          - "$zahl = filter_var($eingabe, FILTER_VALIDATE_INT);"
+          - "if ($zahl == false) {"
+          - "    throw new InvalidArgumentException('ungültig');"
+          - "}"
+        fehlerzeile: 2
+  - titel: Der Weg einer Anfrage im Rückblick
+    schwierigkeit: 1
+    inhalt: |
+      Jetzt Laravel aus Woche 4 und 5. Jede Anfrage startet in `public/index.php`. Dann gilt:
+      Die **Middleware** einer Route prüft die Anfrage, bevor der **Controller** läuft. Sie kann die
+      Anfrage stoppen, indem sie `$next` nicht aufruft und selbst antwortet.
+
+      Die wichtigsten Befehle:
+
+      * `php artisan make:controller` und `make:middleware` legen Klassen an.
+      * `php artisan route:list` zeigt alle Routen, mit `-v` auch die Middleware je Route.
+
+      Die Middleware für den API-Schlüssel aus Woche 5:
+
+      * Sie liest den Header `X-API-Key` und vergleicht ihn mit `hash_equals`, damit die Dauer
+        des Vergleichs nichts verrät.
+      * Ist in der Konfiguration kein Schlüssel eingetragen, lehnt sie alles ab. Sonst würde ein
+        leerer Header „passen“.
+      * Bei einem Fehler antwortet sie mit Status **401**.
+
+      Du registrierst sie in `bootstrap/app.php` mit einem **Alias** und hängst sie mit
+      `->middleware('api.key')` an die Route oder an eine Gruppe.
+
+      **Wichtig:** Eine Route ohne Schutz-Middleware ist offen. Prüfe das mit `route:list -v`.
+    quiz:
+      - frage: "Was passiert, wenn eine Middleware `$next` nicht aufruft?"
+        erklaerung: "Die Anfrage wird gestoppt. Der Controller läuft nicht, die Middleware antwortet selbst."
+        antworten:
+          - { text: "Die Anfrage wird an den Controller weitergegeben.", richtig: false }
+          - { text: "Die Anfrage wird gestoppt, und der Controller läuft nicht.", richtig: true }
+          - { text: "Die Anfrage wird erst am Ende der Seite gestoppt.", richtig: false }
+      - frage: "Womit siehst du, welche Middleware an welcher Route hängt?"
+        erklaerung: "`php artisan route:list -v` zeigt zu jeder Route auch die Middleware."
+        antworten:
+          - { text: "Mit `php artisan route:list -v`", richtig: true }
+          - { text: "Mit `php artisan make:middleware`", richtig: false }
+          - { text: "Mit `php artisan serve --verbose`", richtig: false }
+      - frage: "Welchen Status gibt die API-Schlüssel-Middleware bei falschem Schlüssel zurück?"
+        erklaerung: "401 bedeutet, dass gültige Zugangsdaten fehlen."
+        antworten:
+          - { text: "200", richtig: false }
+          - { text: "404", richtig: false }
+          - { text: "401", richtig: true }
+    aufgaben:
+      - typ: begriff_finden
+        anweisung: Welches Wort ist gemeint?
+        erklaerung: "Die Middleware sitzt zwischen Anfrage und Controller und kann Anfragen prüfen oder stoppen."
+        beschreibung: Der Teil, durch den eine Anfrage läuft, bevor sie den Controller erreicht, und der sie prüfen oder stoppen kann.
+        begriff: Middleware
+        modus: auswahl
+        optionen:
+          - Middleware
+          - Container
+          - Namespace
+      - typ: ausgabe_vorhersagen
+        anweisung: "Es steht kein Schlüssel in der Konfiguration, und der Aufruf kommt ohne Header. Welchen Status bekommt der Aufrufer?"
+        erklaerung: "Der konfigurierte Schlüssel ist leer. Die Middleware lehnt dann alles ab und antwortet mit 401."
+        code: |
+          $erwartet = (string) config('services.training.api_key');
+          $gesendet = (string) $request->header('X-API-Key');
+
+          if ($erwartet === '' || ! hash_equals($erwartet, $gesendet)) {
+              return response()->json(['message' => 'Nicht erlaubt'], 401);
+          }
+        optionen:
+          - "200"
+          - "401"
+          - "500"
+        richtig: 1
+      - typ: code_puzzle
+        anweisung: Ordne die Route mit Middleware.
+        erklaerung: "Erst die Route, dann der Aufruf von `middleware` mit dem Alias."
+        zeilen:
+          - "Route::get('/kennzahlen', [KennzahlenController::class, 'index'])"
+          - "    ->middleware('api.key');"
+        ablenker:
+          - "    ->guard('api.key');"
+  - titel: Konfiguration und Geheimnisse im Rückblick
+    schwierigkeit: 2
+    inhalt: |
+      Geheimnisse und umgebungsabhängige Werte gehören in die **`.env`**, nicht in den Code und
+      nicht in das Repository. Die Regeln aus Woche 4 und 5:
+
+      * Die `.env` wird **nicht** committet. Die `.env.example` zeigt nur die Namen mit
+        Platzhaltern und darf ins Repository.
+      * `env()` rufst du nur in den Dateien in `config/` auf. Im restlichen Code nutzt du
+        `config('datei.schluessel')`. Nach `php artisan config:cache` liefert `env()` für Werte aus
+        der `.env` nur noch `null`.
+      * `APP_DEBUG` muss in Produktion `false` sein. Sonst können vertrauliche Konfigurationswerte
+        offengelegt werden.
+      * Fehlerantworten verraten keine Pfade, keinen Code und keine Schlüssel.
+
+      Typische Lecks, nach denen du im Review suchst:
+
+      * Ein Schlüssel im Quellcode oder in einer Beispielantwort.
+      * Eine `.env`, die im Repository liegt.
+      * Eine Fehlerseite mit ausführlichen Fehlerdetails, weil `APP_DEBUG` noch `true` ist.
+      * Eine vergessene Testroute, die interne Daten ausgibt.
+
+      Ein Fund hier hat fast immer Schwere **hoch**, weil er Angreifern direkt hilft.
+    quiz:
+      - frage: "Wo rufst du `env()` laut Laravel-Doku auf?"
+        erklaerung: "Nur in den Dateien in `config/`. Im restlichen Code nutzt du `config()`."
+        antworten:
+          - { text: "In jedem Controller, der einen Wert braucht", richtig: false }
+          - { text: "Nur in der Datei `routes/web.php`", richtig: false }
+          - { text: "Nur in den Konfigurationsdateien in `config/`", richtig: true }
+      - frage: "Welche Datei darf ins Repository, welche nicht?"
+        erklaerung: "Die `.env.example` ohne echte Werte darf ins Repository. Die `.env` mit echten Werten nicht."
+        antworten:
+          - { text: "`.env` darf hinein, `.env.example` nicht", richtig: false }
+          - { text: "`.env.example` darf hinein, `.env` nicht", richtig: true }
+          - { text: "Beide dürfen hinein, wenn das Repository privat ist", richtig: false }
+      - frage: "Welchen Wert muss `APP_DEBUG` in Produktion haben?"
+        erklaerung: "`false`. Mit `true` können vertrauliche Konfigurationswerte offengelegt werden."
+        antworten:
+          - { text: "false", richtig: true }
+          - { text: "true", richtig: false }
+          - { text: "Der Wert spielt in Produktion keine Rolle.", richtig: false }
+    aufgaben:
+      - typ: begriff_finden
+        anweisung: Welches Wort ist gemeint?
+        erklaerung: "`APP_DEBUG` steuert, wie ausführlich Fehler angezeigt werden. In Produktion muss es `false` sein."
+        beschreibung: Die Einstellung in der `.env`, die steuert, wie ausführlich Fehler angezeigt werden, und in Produktion `false` sein muss.
+        begriff: APP_DEBUG
+        modus: auswahl
+        optionen:
+          - APP_DEBUG
+          - APP_KEY
+          - TRAINING_API_KEY
+      - typ: fehler_finden
+        anweisung: Tippe die Zeile an, die ein Geheimnis in den Code schreibt.
+        erklaerung: "Der Schlüssel steht fest im Code. Er gehört in die `.env` und wird über `config()` gelesen."
+        code:
+          - "$erwartet = config('services.training.api_key');"
+          - "$gesendet = $request->header('X-API-Key');"
+          - "$schluessel = 'abc-123-mein-schluessel';"
+          - "if ($gesendet !== $erwartet) { /* ... */ }"
+        fehlerzeile: 3
+      - typ: fehler_finden
+        anweisung: Tippe die Datei an, die NICHT ins Repository gehört.
+        erklaerung: "Die `.env` enthält echte Werte und Geheimnisse. Die `.env.example` zeigt nur Namen mit Platzhaltern."
+        code:
+          - ".env"
+          - ".env.example"
+          - "config/services.php"
+          - "routes/api.php"
+        fehlerzeile: 1
+  - titel: Aufbau und Eingaben im Rückblick
+    schwierigkeit: 2
+    inhalt: |
+      Zuletzt Woche 6 und 7.
+
+      **Aufbau:** Die Berechnung liegt in einem **Service**, nicht im Controller. Der Controller
+      bekommt ihn per **Dependency Injection** im Konstruktor, und der **Service Container**
+      liefert ihn anhand des Typs. Verlangt der Controller ein **Interface**, bindest du es im
+      `AppServiceProvider` mit `$this->app->bind(Interface::class, Klasse::class)` an die echte
+      Klasse. Im Test trägst du mit `$this->app->instance(...)` einen Ersatz ein, der nur dort
+      gilt.
+
+      **Eingaben:** Alles aus einer Anfrage kommt vom Aufrufer und ist nie vertrauenswürdig.
+      `query('tage', '7')` liest aus dem Query-String, `input` zusätzlich aus dem Body. Werte
+      aus dem Query-String sind Text. Du prüfst sie mit `filter_var` und prüfst die Grenzen selbst.
+
+      **Antworten:** Du antwortest mit JSON und einem passenden Statuscode (Laravels eigene
+      Validierung antwortet später meist mit **422**, die Handprüfung hier mit 400): **200** für Erfolg,
+      **400** für eine ungültige Eingabe, **401** für fehlende Zugangsdaten, **404** für „nicht
+      gefunden“. Die Gruppen: 2xx Erfolg, 4xx Fehler des Aufrufers, 5xx Fehler des Servers.
+
+      **Doku:** Jeder Endpunkt steht in einer Tabelle (Methode, Pfad, Schutz, Parameter, Antwort,
+      Statuscodes), mit erfundenen Beispielwerten.
+    quiz:
+      - frage: "Was liefert der Service Container einem Controller, der `KennzahlenService` im Konstruktor verlangt?"
+        erklaerung: "Der Container erkennt den Typ im Konstruktor und liefert das passende Objekt."
+        antworten:
+          - { text: "Einen Alias, der auf eine Middleware zeigt", richtig: false }
+          - { text: "Ein passendes Objekt, ohne dass du `new` aufrufst", richtig: true }
+          - { text: "Die Route, die zum Controller passt", richtig: false }
+      - frage: "Warum prüfst du Eingaben aus einer Anfrage, bevor du sie benutzt?"
+        erklaerung: "Der Aufrufer bestimmt den Inhalt der Anfrage. Er kann falsche oder bösartige Werte schicken."
+        antworten:
+          - { text: "Laravel lehnt ungeprüfte Eingaben sonst immer selbst ab.", richtig: false }
+          - { text: "Eingaben sind sonst für die Datenbank zu groß.", richtig: false }
+          - { text: "Der Aufrufer kann alles schicken, auch Falsches und Bösartiges.", richtig: true }
+      - frage: "Welcher Statuscode passt zu einer ungültigen Eingabe?"
+        erklaerung: "400 steht für eine fehlerhafte Anfrage. Der Fehler liegt beim Aufrufer."
+        antworten:
+          - { text: "400", richtig: true }
+          - { text: "201", richtig: false }
+          - { text: "503", richtig: false }
+    aufgaben:
+      - typ: begriff_finden
+        anweisung: Welches Wort ist gemeint?
+        erklaerung: "Ein Interface beschreibt, welche Methoden eine Klasse haben muss, ohne sie auszuführen."
+        beschreibung: Die Beschreibung, welche Methoden eine Klasse haben muss, ohne die Methoden selbst auszuführen.
+        begriff: Interface
+        modus: auswahl
+        optionen:
+          - Interface
+          - Enum
+          - Namespace
+      - typ: ausgabe_vorhersagen
+        anweisung: Was steht in `$tage`, wenn der Aufruf `GET /api/kennzahlen` ohne Parameter kommt?
+        erklaerung: "Der Parameter `tage` fehlt in der Adresse. Deshalb gilt der Standardwert, der Text `7`."
+        code: |
+          $tage = $request->query('tage', '7');
+        optionen:
+          - "null"
+          - "Die Zahl 0"
+          - "Der Text 7"
+        richtig: 2
+      - typ: code_puzzle
+        anweisung: Ordne die Fehlerantwort für eine ungültige Eingabe.
+        erklaerung: "Die Antwort enthält eine Meldung und den Statuscode 400 als zweites Argument. Ein Eintrag wie `'status' => 400` gehört nicht als Argument in den Aufruf."
+        zeilen:
+          - 'return response()->json('
+          - "    ['message' => 'Eingabe ungültig'],"
+          - '    400'
+          - ');'
+        ablenker:
+          - "    'status' => 400"
+  - titel: Projekt-Review und Aufräumen
+    schwierigkeit: 3
+    inhalt: |
+      Ein **Review** heißt: Du liest dein Projekt mit den Augen eines Fremden und suchst, was
+      schiefgehen kann. Gehe in dieser Reihenfolge vor:
+
+      1. **Sammeln:** Gehe die Prüfliste durch (Dateien, Pakete, Endpunkte, Geheimnisse, Aufbau,
+         Eingaben, Doku). Notiere jeden **Befund**, auch kleine.
+      2. **Einordnen:** Gib jedem Befund eine **Schwere**. Die Stufen hoch, mittel und niedrig sind
+         eine Lernkonvention dieser App, kein Standard.
+         * **Hoch:** Ein Angreifer kann direkt etwas ausnutzen, zum Beispiel ein offener Endpunkt
+           oder ein Schlüssel im Repository.
+         * **Mittel:** Es schadet erst in Verbindung mit etwas anderem, zum Beispiel eine
+           fehlende Grenze bei einer Eingabe.
+         * **Niedrig:** Es ist unschön, aber ungefährlich, zum Beispiel eine veraltete Doku-Zeile.
+      3. **Beheben:** Du beginnst mit **hoch**. Dann mittel, dann niedrig.
+      4. **Prüfen:** Nach jeder Änderung laufen die Tests. Ein „Aufräumen“, das etwas kaputt
+         macht, ist keine Hilfe.
+
+      Aufräumen heißt konkret: Testrouten löschen, tote Dateien und ungenutzte Hilfsfunktionen
+      entfernen, die Doku an den echten Stand anpassen, `composer audit` auswerten.
+
+      Ein guter Bericht nennt den Befund, den **Ort** (Datei oder Route), die **Schwere** und die
+      **Maßnahme**. „Alles gut“ ohne Prüfliste ist kein Ergebnis.
+    quiz:
+      - frage: "Womit beginnst du beim Beheben der Befunde?"
+        erklaerung: "Mit den Befunden der Schwere hoch, denn dort kann ein Angreifer direkt etwas ausnutzen."
+        antworten:
+          - { text: "Mit der Schwere hoch, etwa offenen Endpunkten", richtig: true }
+          - { text: "Mit der Schwere niedrig, weil sie schnell erledigt ist", richtig: false }
+          - { text: "Mit der Doku, weil sie alle Befunde enthält", richtig: false }
+      - frage: "Welcher Befund hat die Schwere hoch?"
+        erklaerung: "Ein Schlüssel im Repository oder ein offener Endpunkt hilft einem Angreifer direkt."
+        antworten:
+          - { text: "Eine Doku-Zeile nennt einen alten Parameternamen.", richtig: false }
+          - { text: "Ein Hilfsskript hat einen unschönen Namen.", richtig: false }
+          - { text: "Ein echter Schlüssel liegt im Repository.", richtig: true }
+      - frage: "Was gehört in einen Befund im Bericht?"
+        erklaerung: "Befund, Ort, Schwere und Maßnahme. So kann jemand anderes ihn nachvollziehen und beheben."
+        antworten:
+          - { text: "Befund, Alias, Middleware und Route", richtig: false }
+          - { text: "Befund, Ort, Schwere und Maßnahme", richtig: true }
+          - { text: "Ort, Statuscode, Maßnahme und Route", richtig: false }
+    aufgaben:
+      - typ: begriff_finden
+        anweisung: Welches Wort ist gemeint?
+        erklaerung: "Ein Befund ist ein gefundenes Problem, das du mit Ort, Schwere und Maßnahme aufschreibst."
+        beschreibung: Ein beim Review gefundenes Problem, das du mit Ort, Schwere und Maßnahme aufschreibst.
+        begriff: Befund
+        modus: auswahl
+        optionen:
+          - Befund
+          - Alias
+          - Statuscode
+      - typ: code_puzzle
+        anweisung: Ordne die Schritte eines Reviews von vorn nach hinten.
+        erklaerung: "Erst sammeln, dann einordnen, dann beheben und am Ende prüfen."
+        zeilen:
+          - 'Sammeln'
+          - 'Einordnen'
+          - 'Beheben'
+          - 'Prüfen'
+        ablenker:
+          - 'Ignorieren'
+      - typ: fehler_finden
+        anweisung: Tippe den Befund an, der die Schwere „hoch“ hat.
+        erklaerung: "Eine offene Route, die interne Daten ausgibt, kann ein Angreifer direkt ausnutzen. Die anderen Befunde sind mittel oder niedrig."
+        code:
+          - "Doku nennt einen alten Parameternamen"
+          - "Eingabe `tage` hat keine obere Grenze"
+          - "Route /debug-info gibt phpinfo() ohne Schutz aus"
+          - "Hilfsfunktion hat einen unschönen Namen"
+        fehlerzeile: 3
+test:
+  zeitlimit_minuten: 30
+  fragen:
+    - frage: "Was passiert mit einer Exception, die du mit `try` und `catch` abfängst?"
+      erklaerung: "Der `catch`-Block läuft statt des Absturzes. Der Nutzer sieht eine kurze Meldung."
+      antworten:
+        - { text: "Das Skript startet danach automatisch von vorn.", richtig: false }
+        - { text: "Die Exception wird in `.env` gespeichert.", richtig: false }
+        - { text: "Der `catch`-Block läuft statt eines Absturzes.", richtig: true }
+    - frage: "Was ergibt `(int) \"abc\"` und warum ist das ein Problem?"
+      erklaerung: "Es ergibt still `0`. Der Fehler bleibt unsichtbar."
+      antworten:
+        - { text: "`0`, und der Fehler bleibt unsichtbar", richtig: true }
+        - { text: "`null`, und die Anfrage wird beendet", richtig: false }
+        - { text: "`false`, und die Rechnung läuft normal weiter", richtig: false }
+    - frage: "Was liefert `filter_var(\"abc\", FILTER_VALIDATE_INT)`?"
+      erklaerung: "`false`, weil `abc` keine ganze Zahl ist."
+      antworten:
+        - { text: "`0`", richtig: false }
+        - { text: "`false`", richtig: true }
+        - { text: "`\"abc\"`", richtig: false }
+    - frage: "Was ist ein Enum in PHP?"
+      erklaerung: "Ein Enum ist eine feste Auswahl benannter Werte, zum Beispiel Locker, Mittel und Hart."
+      antworten:
+        - { text: "Eine feste Auswahl benannter Werte", richtig: true }
+        - { text: "Eine Liste, die beliebig wachsen darf", richtig: false }
+        - { text: "Eine Datei mit Zugangsdaten", richtig: false }
+    - frage: "Wann prüft die Schlüssel-Middleware einer Route die Anfrage?"
+      erklaerung: "Die Schlüssel-Middleware prüft vor dem Controller und kann die Anfrage stoppen."
+      antworten:
+        - { text: "Erst nachdem der Controller geantwortet hat", richtig: false }
+        - { text: "Nur einmal beim Start des Servers", richtig: false }
+        - { text: "Bevor der Controller der Route läuft", richtig: true }
+    - frage: "Was meldet `composer audit`?"
+      erklaerung: "Es meldet bekannte Sicherheitslücken in den Paketen deines Projekts."
+      antworten:
+        - { text: "Syntaxfehler in deinen eigenen PHP-Dateien", richtig: false }
+        - { text: "Bekannte Sicherheitslücken in deinen Paketen", richtig: true }
+        - { text: "Routen, die keine Middleware haben", richtig: false }
+    - frage: "Warum lehnt die Schlüssel-Middleware alles ab, wenn kein Schlüssel konfiguriert ist?"
+      erklaerung: "Sonst würde ein fehlender Header mit dem leeren Schlüssel übereinstimmen."
+      antworten:
+        - { text: "Laravel kann leere Konfigurationen nicht lesen.", richtig: false }
+        - { text: "Ein fehlender Header würde sonst als richtig gelten.", richtig: true }
+        - { text: "Header werden grundsätzlich großgeschrieben.", richtig: false }
+    - frage: "Wo rufst du `env()` auf?"
+      erklaerung: "Nur in den Dateien in `config/`. Im restlichen Code nutzt du `config()`."
+      antworten:
+        - { text: "Nur in den Dateien in config/", richtig: true }
+        - { text: "In jedem Controller des Projekts", richtig: false }
+        - { text: "Nur in der Datei public/index.php", richtig: false }
+    - frage: "Welcher Statuscode passt zu einer ungültigen Eingabe?"
+      erklaerung: "400 steht für eine fehlerhafte Anfrage. Der Fehler liegt beim Aufrufer."
+      antworten:
+        - { text: "201", richtig: false }
+        - { text: "401", richtig: false }
+        - { text: "400", richtig: true }
+    - frage: "Wozu trägst du in einem Test mit `$this->app->instance(...)` einen Ersatz ein?"
+      erklaerung: "Der Container liefert im Test den Ersatz statt der echten Klasse. Außerhalb des Tests ändert sich nichts."
+      antworten:
+        - { text: "Die echte Klasse wird im Projekt dauerhaft ersetzt.", richtig: false }
+        - { text: "Der Test nutzt dadurch die Datenbank von Produktion.", richtig: false }
+        - { text: "Der Container liefert im Test den Ersatz statt der echten Klasse.", richtig: true }
+    - frage: "Wer erzeugt das Objekt, das ein Controller im Konstruktor verlangt?"
+      erklaerung: "Der Service Container erkennt den Typ und liefert das Objekt."
+      antworten:
+        - { text: "Die Middleware der Route", richtig: false }
+        - { text: "Der Service Container", richtig: true }
+        - { text: "Die Konfiguration in `config/app.php`", richtig: false }
+    - frage: "Warum muss ein Interface im Container gebunden werden?"
+      erklaerung: "Ein Interface lässt sich nicht mit `new` anlegen. Laravel muss wissen, welche Klasse es liefern soll."
+      antworten:
+        - { text: "Laravel muss wissen, welche Klasse es liefern soll.", richtig: true }
+        - { text: "Ohne Binding fehlt der Alias der Middleware.", richtig: false }
+        - { text: "Ohne Binding läuft der Controller nur ohne Middleware.", richtig: false }
+    - frage: "Was liest `$request->query('tage', '7')`?"
+      erklaerung: "Den Wert `tage` aus dem Query-String. Fehlt er, gilt der Standardwert `7`."
+      antworten:
+        - { text: "Den Header `tage` der Anfrage", richtig: false }
+        - { text: "Den Parameter `tage` aus dem Query-String", richtig: true }
+        - { text: "Die Umgebungsvariable `tage` aus der `.env`", richtig: false }
+    - frage: "Womit beginnst du beim Beheben der Befunde eines Reviews?"
+      erklaerung: "Mit der Schwere hoch, denn dort kann ein Angreifer direkt etwas ausnutzen."
+      antworten:
+        - { text: "Mit den Befunden der Schwere niedrig", richtig: false }
+        - { text: "Mit der Befund-Reihenfolge nach Alphabet", richtig: false }
+        - { text: "Mit den Befunden der Schwere hoch", richtig: true }
+    - frage: "Wozu dient ein Controller in Laravel?"
+      erklaerung: "Er nimmt die Anfrage entgegen, ruft die Logik auf (zum Beispiel einen Service) und liefert die Antwort."
+      antworten:
+        - { text: "Er nimmt die Anfrage entgegen und liefert die Antwort.", richtig: true }
+        - { text: "Er speichert die Geheimnisse des Projekts.", richtig: false }
+        - { text: "Er legt Routen in der Datei `.env` an.", richtig: false }

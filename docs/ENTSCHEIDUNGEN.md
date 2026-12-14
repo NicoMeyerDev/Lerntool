@@ -415,3 +415,10 @@ Grundlage: `docs/NEUPLANUNG_2027.md`. Sie ergänzt die `CLAUDE.md`. Wo beide sic
 - **Projekttag:** Aufgabe 1 baut den Parameter `tage` mit Handprüfung, Aufgabe 2 und 3 sind das Stören und Protokollieren, Aufgabe 4 dokumentiert den Endpunkt in `docs/API.md` und Aufgabe 5 prüft, dass nichts nach außen dringt. Der Doku-Abgleich steht im Projekttag, weil der Wochenplan „Endpunkte dokumentiert“ verlangt. Alles nur im eigenen Projekt auf dem eigenen Rechner.
 - **Doku-Tabelle:** Die Endpunkte werden zuerst als Tabelle in `docs/API.md` des Lernprojekts dokumentiert. OpenAPI folgt in Woche 15.
 
+## 2026-12-14 – G10 Woche 8
+
+- **Aufbau:** Woche 8 ist der Phasenabschluss. Die fünf Kapitel wiederholen Woche 1 bis 7 (PHP, Weg einer Anfrage, Konfiguration und Geheimnisse, Aufbau und Eingaben) und führen das Projekt-Review ein. Neue Begriffe: Review, Befund, Schwere, Ort.
+- **Projekttag:** Der große Projekttag ist eine Prüfliste über alle Wochen, ein Bericht (Befund, Ort, Schwere, Maßnahme) und das Aufräumen der Befunde mit Schwere hoch. Das entspricht der Wochenplan-Zeile 8.
+- **Schwere:** Die Stufen hoch, mittel und niedrig sind eine Lernkonvention dieser App, kein Standard. Die Lektion kennzeichnet das.
+- **Aufgabentypen:** Nur `fehler_finden`, `begriff_finden`, `ausgabe_vorhersagen` (nur wo Code eine Ausgabe liefert) und `code_puzzle`. Bewertungsfragen („welche Schwere?“, „welche Datei gehört nicht ins Repository?“) sind `fehler_finden`.
+- **Zwischenbewertung:** Der Wochenplan nennt für Woche 8 keine Zwischenbewertung. Die Lektion erwähnt keine.
