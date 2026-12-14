@@ -87,7 +87,7 @@ abschnitte:
       **Python-Brücke:** Das entspricht in Django einem Modell-Objekt mit `session.save()`.
     quiz:
       - frage: "Was macht `$session->save()`, wenn `$session` ein neues Objekt ist?"
-        erklaerung: "`save()` legt die Zeile in der Tabelle an. Laravel trägt `created_at` und `updated_at` selbst ein."
+        erklaerung: "`save()` legt die Zeile in der Tabelle an. Hat die Tabelle die Spalten `created_at` und `updated_at`, trägt Laravel sie selbst ein."
         antworten:
           - { text: "Es legt eine neue Zeile in der Tabelle an.", richtig: true }
           - { text: "Es löscht alle Zeilen der Tabelle.", richtig: false }
@@ -468,7 +468,7 @@ test:
     - frage: "Wann trägt Laravel beim Speichern `created_at` und `updated_at` ein?"
       erklaerung: "Wenn die Tabelle diese Spalten hat, also die Migration `timestamps()` enthält."
       antworten:
-        - { text: "Wenn das Modell mit der Option `-m` angelegt wurde", richtig: false }
+        - { text: "Wenn die Tabelle mehr als eine Spalte vom Typ `date` hat", richtig: false }
         - { text: "Wenn die Migration `timestamps()` enthält", richtig: true }
         - { text: "Wenn `save()` mit einem Array aufgerufen wird", richtig: false }
     - frage: "Was liefert `find(999)`, wenn es die Zeile nicht gibt?"
