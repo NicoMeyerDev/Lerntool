@@ -1,7 +1,7 @@
 titel: "Woche 10: Eloquent und Query Builder"
 zusammenfassung: Die zweite Woche der Stufe 2. Du speicherst Trainingseinheiten in der Datenbank, liest sie gefiltert und sortiert wieder aus und lernst, warum Eingaben nie direkt in eine SQL-Abfrage gehören.
 woche: 10
-ziel: Du kannst Datensätze mit Eloquent anlegen, lesen, ändern und löschen, Abfragen mit `where` und `orderBy` bauen und erklären, wie SQL-Injection entsteht und wie du sie verhinderst.
+ziel: Du kannst Datensätze mit Eloquent anlegen und lesen, Abfragen mit `where` und `orderBy` bauen und erklären, wie SQL-Injection entsteht und wie du sie verhinderst.
 sinn: Fast jede Anfrage an deine API liest oder schreibt Daten. Wer Abfragen sicher baut, schützt die Datenbank vor Eingaben von außen.
 zeit: "5 Kapitel à 20 bis 30 Minuten, dazu der Projekttag am Freitag"
 quellen:
@@ -11,6 +11,8 @@ quellen:
     url: https://laravel.com/docs/13.x/queries
   - titel: Laravel – Datenbank, Einstieg und Roh-Abfragen
     url: https://laravel.com/docs/13.x/database
+  - titel: Laravel – Antworten (Responses)
+    url: https://laravel.com/docs/13.x/responses
   - titel: Laravel – Eloquent Collections
     url: https://laravel.com/docs/13.x/eloquent-collections
   - titel: OWASP – SQL Injection
@@ -27,9 +29,10 @@ projekttag:
     können. Du arbeitest nur in deinem eigenen Projekt auf deinem Rechner, mit erfundenen
     Beispieldaten.
 
-    **Aufgabe 1 – Speichern:** Lege für `TrainingSession` einen Endpunkt an, der eine Einheit mit
-    festen Beispielwerten speichert (`new TrainingSession()`, Eigenschaften setzen, `save()`).
-    Rufe ihn dreimal auf, mit verschiedenen Werten im Code.
+    **Aufgabe 1 – Speichern:** Lege für `TrainingSession` einen Endpunkt `POST /api/sessions`
+    an, der eine Einheit mit festen Beispielwerten speichert (`new TrainingSession()`,
+    Eigenschaften setzen, `save()`). Rufe ihn mit `curl -X POST` oder einem Werkzeug wie
+    Postman dreimal auf und ändere die Werte im Code zwischen den Aufrufen.
 
     **Aufgabe 2 – Abfragen:** Baue `GET /api/sessions`. Der Endpunkt liest den Parameter
     `min_minuten` aus dem Query-String (Woche 7: mit `filter_var` prüfen, bei Fehler 400),
@@ -37,12 +40,21 @@ projekttag:
     die Treffer als JSON zurück.
 
     **Aufgabe 3 – Störversuche:** Rufe den Endpunkt mit `min_minuten=30`, `min_minuten=abc`,
-    `min_minuten=30 OR 1=1` und `min_minuten='` auf. Notiere in einer Tabelle, welche Antwort
-    kommt und warum die Eingaben die Abfrage nicht verändern.
+    `min_minuten=30 OR 1=1` und `min_minuten='` auf. Lege eine Tabelle mit den Spalten *Eingabe*,
+    *Antwort*, *abgelehnt durch die Prüfung* und *wäre durch die Bindung unschädlich* an.
+    Entferne danach zum Test kurz die Prüfung mit `filter_var` und reiche den Wert direkt an
+    `where` weiter. Was passiert jetzt mit den vier Eingaben? Bringe die Prüfung danach wieder an.
 
     **Aufgabe 4 – Absichtlich unsicher:** Schreibe in einer Wegwerf-Route eine Abfrage, die den
     Wert mit `.` in den SQL-Text einsetzt, und rufe sie mit einem Wert wie `x' OR '1'='1` auf.
-    Was passiert? Lösche die Route danach wieder. Das ist nur eine Übung auf deinem Rechner.
+    Was passiert? Dabei gelten feste Regeln:
+
+    - Die Route läuft nur auf deinem Rechner mit deiner lokalen Übungs-Datenbank und
+      erfundenen Daten, nie gegen einen Server oder echte Daten.
+    - Du nutzt nur lesende Beispielwerte wie oben, keine Befehle, die Daten ändern oder löschen.
+    - Du schützt die Route mit `abort_unless(app()->environment('local'), 404);` als erster Zeile.
+    - Du löschst die Route danach wieder und prüfst mit `git status`, dass sie nicht
+      eingecheckt oder hochgeladen wird.
 
     **Aufgabe 5 – Sortierung:** Erlaube dem Aufrufer, mit `?sortierung=datum` oder
     `?sortierung=minuten` zu sortieren. Erlaube nur diese beiden Namen (Liste prüfen) und lehne
@@ -62,8 +74,9 @@ abschnitte:
       $session->save();
       ```
 
-      Jede Eigenschaft gehört zu einer Spalte der Tabelle. Beim Speichern trägt Laravel auch die
-      Spalten `created_at` und `updated_at` selbst ein.
+      Eine Zeile der Tabelle heißt auch **Datensatz**. Jede Eigenschaft gehört zu einer Spalte der Tabelle. Beim Speichern trägt Laravel auch die
+      Spalten `created_at` und `updated_at` selbst ein, wenn deine Migration `timestamps()`
+      enthält (Woche 9).
 
       **Bild:** Das Modell ist ein leeres Formular. Du füllst die Felder aus, und `save()` legt
       es in der Tabelle ab.
@@ -181,7 +194,7 @@ abschnitte:
         optionen:
           - "NULL"
           - "bool(false)"
-          - "object(TrainingSession)"
+          - "object(App\\Models\\TrainingSession)"
         richtig: 0
       - typ: fehler_finden
         anweisung: Tippe die Zeile an, die abstürzt, wenn es die Einheit nicht gibt.
@@ -274,7 +287,7 @@ abschnitte:
     schwierigkeit: 2
     inhalt: |
       Hinter Eloquent arbeitet der **Query Builder**. Du kannst ihn auch ohne Modell nutzen,
-      direkt auf einer Tabelle:
+      direkt auf einer Tabelle. Dafür gibt es die Laravel-Klasse `DB`:
 
       ```php
       $rows = DB::table('training_sessions')
@@ -313,7 +326,7 @@ abschnitte:
         antworten:
           - { text: "Die Datenbank speichert den Wert verschlüsselt ab.", richtig: false }
           - { text: "Die Datenbank prüft, ob der Wert eine Zahl ist.", richtig: false }
-          - { text: "Die Datenbank behandelt den Wert nie als Teil des Befehls.", richtig: true }
+          - { text: "Die Datenbank behandelt den Wert nicht als Teil des Befehls.", richtig: true }
       - frage: "Was ist SQL?"
         erklaerung: "SQL ist die Sprache, in der Datenbanken ihre Befehle bekommen, zum Beispiel `select`."
         antworten:
@@ -375,7 +388,8 @@ abschnitte:
       **So verhinderst du es:**
 
       * **Platzhalter und Parameterbindung:** Eloquent, der Query Builder und `DB::select` mit
-        `?` binden Werte getrennt. Dort entsteht die Lücke nicht.
+        `?` binden Werte getrennt. Für **Werte** entsteht die Lücke dort nicht. Das gilt nicht für
+        rohe Ausdrücke (zum Beispiel `whereRaw`, `DB::raw`) und nicht für Namen von Spalten.
       * **Keine Eingaben im SQL-Text:** Setze Eingaben nie mit `.` in einen Befehl ein.
       * **Spaltennamen sind eine Ausnahme:** Platzhalter gelten für Werte, nicht für Namen von
         Spalten. Die Laravel-Doku warnt ausdrücklich davor, Spaltennamen (auch in `orderBy`) von
@@ -391,7 +405,7 @@ abschnitte:
         antworten:
           - { text: "Eine Eingabe wird in den SQL-Text eingesetzt.", richtig: true }
           - { text: "Eine Eingabe ist länger als 255 Zeichen.", richtig: false }
-          - { text: "Eine Tabelle hat keinen Primärschlüssel.", richtig: false }
+          - { text: "Eine Tabelle hat keine Spalte `id`.", richtig: false }
       - frage: "Was liefert der Befehl `... where kuerzel = 'x' OR '1'='1'`?"
         erklaerung: "`'1'='1'` ist immer wahr. Die Abfrage liefert deshalb alle Zeilen."
         antworten:
@@ -416,14 +430,16 @@ abschnitte:
           - Rollback
           - Binding
       - typ: ausgabe_vorhersagen
-        anweisung: "`$kuerzel` ist `x' OR '1'='1`. Wie lautet der Befehl, der an die Datenbank geht?"
-        erklaerung: "Der Wert wird unverändert in den Text eingesetzt. Das Anführungszeichen im Wert beendet den Text, und `OR '1'='1'` wird Teil des Befehls."
+        anweisung: "Die Tabelle hat zwei Spieler mit den Kürzeln AB und CD. Was gibt dieser Code aus?"
+        erklaerung: "Der Wert wird gebunden und bleibt ein Wert. Kein Spieler hat das Kürzel `x' OR '1'='1`, also gibt es null Treffer."
         code: |
-          $sql = "select * from players where kuerzel = '" . $kuerzel . "'";
+          $kuerzel = "x' OR '1'='1";
+          $rows = DB::select('select * from players where kuerzel = ?', [$kuerzel]);
+          echo count($rows);
         optionen:
-          - "select * from players where kuerzel = 'x'"
-          - "select * from players where kuerzel = ''"
-          - "select * from players where kuerzel = 'x' OR '1'='1'"
+          - "2"
+          - "1"
+          - "0"
         richtig: 2
       - typ: fehler_finden
         anweisung: Tippe die Zeile an, die dem Aufrufer erlaubt, den Spaltennamen frei zu wählen.
@@ -449,12 +465,12 @@ test:
         - { text: "Eine einzelne Zeile einer Tabelle", richtig: true }
         - { text: "Eine einzelne Spalte einer Tabelle", richtig: false }
         - { text: "Eine einzelne Migration im Projekt", richtig: false }
-    - frage: "Warum setzt du die Eigenschaften in Woche 10 einzeln?"
-      erklaerung: "Die Kurzform mit Array hat eine Sicherheitsfalle, die Woche 11 behandelt."
+    - frage: "Wann trägt Laravel beim Speichern `created_at` und `updated_at` ein?"
+      erklaerung: "Wenn die Tabelle diese Spalten hat, also die Migration `timestamps()` enthält."
       antworten:
-        - { text: "Die Kurzform mit Array gibt es nicht mehr.", richtig: false }
-        - { text: "Die Kurzform mit Array hat eine Sicherheitsfalle.", richtig: true }
-        - { text: "Die Kurzform mit Array ist langsamer.", richtig: false }
+        - { text: "Wenn das Modell mit der Option `-m` angelegt wurde", richtig: false }
+        - { text: "Wenn die Migration `timestamps()` enthält", richtig: true }
+        - { text: "Wenn `save()` mit einem Array aufgerufen wird", richtig: false }
     - frage: "Was liefert `find(999)`, wenn es die Zeile nicht gibt?"
       erklaerung: "`null`."
       antworten:
@@ -501,7 +517,7 @@ test:
       erklaerung: "Die Datenbank behandelt den Wert nie als Teil des Befehls."
       antworten:
         - { text: "Der Wert wird in der Datenbank verschlüsselt.", richtig: false }
-        - { text: "Der Wert wird nie als Teil des Befehls gedeutet.", richtig: true }
+        - { text: "Der Wert wird nicht als Teil des Befehls gedeutet.", richtig: true }
         - { text: "Der Wert wird vor dem Speichern gekürzt.", richtig: false }
     - frage: "Wodurch entsteht eine SQL-Injection?"
       erklaerung: "Durch das Einsetzen von Eingaben in den SQL-Text."
