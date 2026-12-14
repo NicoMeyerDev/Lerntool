@@ -235,3 +235,90 @@ export const jahresprojektSchema = z.object({
   bauteile: z.array(bauteilSchema),
 })
 export type Jahresprojekt = z.infer<typeof jahresprojektSchema>
+
+/** Übungsaufgabe ohne Lösung (`GET /api/abschnitte/<id>/aufgaben/`). */
+export const aufgabeSchema = z.object({
+  id: z.number(),
+  typ: z.string(),
+  anweisung: z.string(),
+  daten: z.record(z.string(), z.unknown()),
+  reihenfolge: z.number(),
+})
+export type Aufgabe = z.infer<typeof aufgabeSchema>
+export const aufgabenSchema = z.array(aufgabeSchema)
+
+/** Auswertung einer Aufgabe (`POST /api/aufgaben/<id>/pruefen/`). */
+export const aufgabenErgebnisSchema = z.object({
+  ist_richtig: z.boolean(),
+  loesung: z.unknown(),
+  erklaerung: z.string(),
+})
+export type AufgabenErgebnis = z.infer<typeof aufgabenErgebnisSchema>
+
+/** Rückblick-Fragen zum vorigen Kapitel (nichts wird gespeichert). */
+export const rueckblickSchema = z.object({
+  vorheriges_kapitel: z.object({ id: z.number(), titel: z.string() }).nullable(),
+  fragen: quizSchema.shape.fragen,
+})
+export type Rueckblick = z.infer<typeof rueckblickSchema>
+
+/** Auswertung des Rückblicks. */
+export const rueckblickErgebnisSchema = z.object({
+  punkte: z.number(),
+  max_punkte: z.number(),
+  fragen: quizErgebnisSchema.shape.fragen,
+})
+
+/** Runde des Heimweg-Quiz mit Fragen ohne Lösung. */
+export const heimwegRundeSchema = z.object({
+  id: z.number(),
+  gestartet_am: z.string(),
+  beendet_am: z.string().nullable(),
+  serie: z.number(),
+  beste_serie: z.number(),
+  beantwortet: z.number(),
+  fragen: z.array(
+    z.object({
+      id: z.number(),
+      text: z.string(),
+      antworten: z.array(z.object({ id: z.number(), text: z.string(), reihenfolge: z.number() })),
+      beantwortet: z.boolean(),
+    }),
+  ),
+})
+export type HeimwegRunde = z.infer<typeof heimwegRundeSchema>
+
+/** Ergebnis einer beantworteten Heimweg-Frage. */
+export const heimwegAntwortSchema = z.object({
+  ist_richtig: z.boolean(),
+  richtige_antwort_id: z.number().nullable(),
+  erklaerung: z.string(),
+  fach: z.number(),
+  faellig_am: z.string(),
+  serie: z.number(),
+  beste_serie: z.number(),
+  beantwortet: z.number(),
+  gesamt: z.number(),
+  beendet: z.boolean(),
+  richtige: z.number(),
+})
+export type HeimwegAntwort = z.infer<typeof heimwegAntwortSchema>
+
+/** Statistik des Heimweg-Quiz. */
+export const heimwegStatistikSchema = z.object({
+  faellig: z.number(),
+  runden_beendet: z.number(),
+  beste_serie: z.number(),
+  themen: z.array(
+    z.object({
+      slug: z.string(),
+      titel: z.string(),
+      richtig: z.number(),
+      falsch: z.number(),
+      trefferquote_prozent: z.number().nullable(),
+      karten_je_fach: z.array(z.number()),
+      faellig: z.number(),
+    }),
+  ),
+})
+export type HeimwegStatistik = z.infer<typeof heimwegStatistikSchema>

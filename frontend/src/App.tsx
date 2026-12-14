@@ -5,6 +5,7 @@ import { Link, Route, Routes } from 'react-router'
 
 import { GeschuetzterBereich } from './components/Layout'
 import { AuswertungSeite } from './pages/AuswertungSeite'
+import { HeimwegSeite } from './pages/HeimwegSeite'
 import { JahresprojektSeite } from './pages/JahresprojektSeite'
 import { LektionSeite } from './pages/LektionSeite'
 import { LoginSeite } from './pages/LoginSeite'
@@ -43,6 +44,7 @@ export default function App() {
       <Route element={<GeschuetzterBereich />}>
         <Route index element={<StartSeite />} />
         <Route path="lernen" element={<LernenSeite />} />
+        <Route path="heimweg" element={<HeimwegSeite />} />
         <Route path="lernpfad" element={<LernpfadSeite />} />
         <Route path="projekt" element={<JahresprojektSeite />} />
         <Route path="auswertung" element={<AuswertungSeite />} />
