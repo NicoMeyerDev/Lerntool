@@ -17,6 +17,8 @@ import {
   aufgabenErgebnisSchema,
   aufgabenSchema,
   fortschrittSchema,
+  lernprotokollSchema,
+  wochenzusammenfassungSchema,
   heimwegAntwortSchema,
   heimwegRundeSchema,
   heimwegStatistikSchema,
@@ -36,6 +38,8 @@ import {
   type Aufgabe,
   type AufgabenErgebnis,
   type Fortschritt,
+  type Lernprotokoll,
+  type Wochenzusammenfassung,
   type HeimwegAntwort,
   type HeimwegRunde,
   type HeimwegStatistik,
@@ -425,5 +429,75 @@ export function useHeimwegStatistik(): UseQueryResult<HeimwegStatistik> {
   return useQuery({
     queryKey: ['heimweg-statistik'],
     queryFn: () => apiAnfrage('/api/heimweg/statistik/', heimwegStatistikSchema),
+  })
+}
+
+/** Eigene Texte einer Woche. */
+export interface Wochentexte {
+  lief_gut: string
+  lief_schlecht: string
+  eigener_satz: string
+}
+
+/**
+ * Lädt die Wochenzusammenfassung.
+ *
+ * @param datum - Ein Datum (JJJJ-MM-TT) in der Woche; `null` für die aktuelle.
+ * @returns Abfrage-Zustand mit Zahlen und Texten.
+ */
+export function useWochenzusammenfassung(
+  datum: string | null,
+): UseQueryResult<Wochenzusammenfassung> {
+  return useQuery({
+    queryKey: ['auswertung', 'woche', datum],
+    queryFn: () =>
+      apiAnfrage(
+        datum === null
+          ? '/api/auswertung/woche/'
+          : `/api/auswertung/woche/?datum=${encodeURIComponent(datum)}`,
+        wochenzusammenfassungSchema,
+      ),
+  })
+}
+
+/**
+ * Speichert die eigenen Texte einer Woche.
+ *
+ * @param datum - Ein Datum in der Woche; `null` für die aktuelle.
+ * @returns Mutation mit den Texten.
+ */
+export function useWochentexteSpeichern(
+  datum: string | null,
+): UseMutationResult<Wochenzusammenfassung, Error, Wochentexte> {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (texte: Wochentexte) =>
+      apiAnfrage(
+        datum === null
+          ? '/api/auswertung/woche/'
+          : `/api/auswertung/woche/?datum=${encodeURIComponent(datum)}`,
+        wochenzusammenfassungSchema,
+        { method: 'PUT', body: texte },
+      ),
+    onSuccess: (daten) => {
+      client.setQueryData(['auswertung', 'woche', datum], daten)
+    },
+  })
+}
+
+/**
+ * Lädt die Datenbasis des Lernprotokolls.
+ *
+ * @param monat - Monat als `JJJJ-MM`.
+ * @returns Abfrage-Zustand mit dem Protokoll.
+ */
+export function useLernprotokoll(monat: string): UseQueryResult<Lernprotokoll> {
+  return useQuery({
+    queryKey: ['auswertung', 'protokoll', monat],
+    queryFn: () =>
+      apiAnfrage(
+        `/api/auswertung/protokoll/?monat=${encodeURIComponent(monat)}`,
+        lernprotokollSchema,
+      ),
   })
 }

@@ -7,6 +7,7 @@ import { GeschuetzterBereich } from './components/Layout'
 import { AuswertungSeite } from './pages/AuswertungSeite'
 import { HeimwegSeite } from './pages/HeimwegSeite'
 import { JahresprojektSeite } from './pages/JahresprojektSeite'
+import { LernprotokollSeite } from './pages/LernprotokollSeite'
 import { LektionSeite } from './pages/LektionSeite'
 import { LoginSeite } from './pages/LoginSeite'
 import { LernenSeite } from './pages/LernenSeite'
@@ -48,6 +49,7 @@ export default function App() {
         <Route path="lernpfad" element={<LernpfadSeite />} />
         <Route path="projekt" element={<JahresprojektSeite />} />
         <Route path="auswertung" element={<AuswertungSeite />} />
+        <Route path="auswertung/protokoll" element={<LernprotokollSeite />} />
         <Route path="themen/:slug" element={<ThemaSeite />} />
         <Route path="lektionen/:id" element={<LektionSeite />} />
         <Route path="tests/:id" element={<TestSeite />} />

@@ -167,6 +167,18 @@ class ProjekttagSerializer(serializers.ModelSerializer[Projekttag]):
         return projekttag.erledigt.filter(nutzer=anfrage.user).exists()
 
 
+class WochentexteSerializer(serializers.Serializer[dict[str, str]]):
+    """Eingabe der Freitexte einer Woche."""
+
+    lief_gut = serializers.CharField(allow_blank=True, max_length=2000, required=False, default="")
+    lief_schlecht = serializers.CharField(
+        allow_blank=True, max_length=2000, required=False, default=""
+    )
+    eigener_satz = serializers.CharField(
+        allow_blank=True, max_length=2000, required=False, default=""
+    )
+
+
 class SchalterSerializer(serializers.Serializer[dict[str, bool]]):
     """Eingabe eines Wahr/Falsch-Schalters, z. B. „abgeschlossen“ oder „erledigt“."""
 

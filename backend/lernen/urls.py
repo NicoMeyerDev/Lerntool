@@ -57,5 +57,7 @@ urlpatterns = [
     ),
     path("fortschritt/", views.FortschrittListeView.as_view(), name="fortschritt"),
     path("dashboard/", views.DashboardView.as_view(), name="dashboard"),
+    path("auswertung/woche/", views.WochenzusammenfassungView.as_view(), name="auswertung-woche"),
+    path("auswertung/protokoll/", views.LernprotokollView.as_view(), name="auswertung-protokoll"),
     path("wochenplan/", views.WochenplanView.as_view(), name="wochenplan"),
 ]
