@@ -1,6 +1,8 @@
 # Changelog
 
 ## 2026-12-14
+- docs: Wochenplan als `docs/WOCHENPLAN_2027.md` abgelegt.
+- feat: Inhalte Woche 2 „Funktionen, Arrays und Dateien“ (5 Kapitel, Quiz, 14 Aufgaben, Test mit 15 Fragen, Projekttag „Kaputte und böswillige Dateien“).
 - docs: `docs/NEUPLANUNG_2027.md` durch die komplette Vorgabe (mit Anhang A) ersetzt.
 - feat: Schriften Space Grotesk, Inter und JetBrains Mono werden selbst ausgeliefert (`@fontsource`).
 - feat: Navigation oben (statt unten) und Startseite nach dem Entwurf: „Wo du stehst“ mit Fortschritt, zuletzt abgeschlossenem Kapitel und Weiter-Knopf, Karte „Liegen geblieben“. Neuer Endpunkt `/api/start/`. Farben an den Entwurf angeglichen.
