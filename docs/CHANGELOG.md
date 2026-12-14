@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-14
+- feat: Inhalte Woche 1 (G10): fünf Kapitel mit Quiz und Übungsaufgaben, Test mit 15 Fragen als Fragenpool, Projekttag zum ersten Bauteil. Von der Quellenprüfung freigegeben, alle Code-Ausgaben mit PHP 8.5 nachgerechnet.
 - feat: Auswertung (G9): Wochenzusammenfassung mit eigenen Texten, Datenbasis und Seite für das monatliche Lernprotokoll (Ausdruck als PDF). Neues Modell `Wochenrueckblick` (Migration 0008).
 - feat: Oberfläche für Rückblick (aufklappbar am Kapitelanfang), vier Aufgabentypen (unter dem Kapitel) und Heimweg-Quiz (`/heimweg`, Link in „Lernen“). Alles prüft das Backend.
 - feat: neue Oberfläche (G8): fünf Reiter (Start, Lernen, Lernpfad, Projekt, Auswertung) mit Reiterleiste unten, Start-Hub mit „Weiter“-Knopf, Nachholen, Jahresprojekt-Karten mit Abschluss. Alter Wochenplan (Seite und Tests) entfernt. Farben und Schriften zentral in `index.css`.

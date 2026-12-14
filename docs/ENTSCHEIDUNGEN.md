@@ -358,3 +358,11 @@ Grundlage: `docs/NEUPLANUNG_2027.md`. Sie ergänzt die `CLAUDE.md`. Wo beide sic
 - **Zeitstempel sind „zuletzt bearbeitet“:** `Fortschritt.erledigt_am` wird bei jeder neuen Abgabe überschrieben, ein früherer Monat kann deshalb ein Ergebnis verlieren, wenn das Quiz später wiederholt wird. Ein Verlaufsprotokoll gibt es nicht.
 - **„Liegen geblieben“ nur für die laufende Woche und den laufenden Monat,** weil der Stand der Vergangenheit nicht rückwirkend berechnet wird.
 - **Trefferquote pro Thema:** liefert weiter das Heimweg-Quiz (`/api/heimweg/statistik/`) und die Gesamt-Trefferquote das Dashboard; die Wochenzusammenfassung zeigt die Trefferquote der Woche aus Quiz und Test.
+
+## 2026-12-14 – G10 Woche 1
+
+- **Nur Woche 1 gebaut.** Für Woche 1 nennt die Neuplanung Kapitel und Projekttag genau (Abschnitt 4). Für die Wochen 2 bis 8 steht nur die grobe Stufentabelle im Repo, der Wochenplan fehlt (`docs/WOCHENPLAN_STUFE_1.md` soll vor dem Bau der Stufe abgestimmt werden). Die Themen der Wochen zu erfinden, würde von den Firmenvideos abweichen. Deshalb Stopp, Eintrag in `docs/OFFEN.md`.
+- **Fragenpool = Test der Woche** mit 15 Fragen. Das Heimweg-Quiz zieht seine Fragen aus Quizzen und Tests abgegebener Kapitel (G6). Ein eigener Pool je Woche mit Quelle je Frage bleibt offen.
+- **Prüfung:** Quellenprüfung durch einen allgemeinen Agenten nach den Regeln aus `.claude/agents/quellenprüfer.md` (der Projekt-Agent war in dieser Sitzung nicht startbar). Ergebnis FREIGABE. Zusätzlich wurden alle Code-Ausgaben mit PHP 8.5 ausgeführt. **Stichproben durch den Lernenden stehen aus**, und die Mehr-KI-Prüfung aus Abschnitt 11 der Neuplanung ist nicht erfolgt.
+- **Alte Lektionen bleiben:** `01-variablen-und-typen` und `02-operatoren-und-kontrollstrukturen` decken ähnlichen Stoff ab und erscheinen neben Woche 1. Der Import löscht nichts. Zusammenführen siehe OFFEN.
+- **Security-Video** zu Typ-Tricks (Stufe 1) ist nicht gebaut (Audio-Werkzeug offen); ein Abschnitt zum Thema steht im Kapitel „Vergleiche“.
