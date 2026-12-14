@@ -1,0 +1,538 @@
+titel: "Woche 9: Migrationen und Modelle"
+zusammenfassung: Die erste Woche der Stufe 2. Du legst Tabellen für Spieler und Trainingseinheiten mit Migrationen an, schreibst Modelle dazu und entscheidest, welche Daten überhaupt gespeichert werden.
+woche: 9
+ziel: Du kannst Migrationen schreiben und ausführen, Tabellen und Spalten beschreiben, ein Modell zu einer Tabelle anlegen und begründen, welche Daten nicht in eine Tabelle gehören.
+sinn: Ab jetzt liegen deine Daten in einer Datenbank. Wer die Tabellen sauber und sparsam plant, muss später weniger schützen, weniger aufräumen und weniger erklären.
+zeit: "5 Kapitel à 20 bis 30 Minuten, dazu der Projekttag am Freitag"
+quellen:
+  - titel: Laravel – Migrationen
+    url: https://laravel.com/docs/13.x/migrations
+  - titel: Laravel – Eloquent, Modelle
+    url: https://laravel.com/docs/13.x/eloquent
+  - titel: Laravel – Datenbank, Einstieg
+    url: https://laravel.com/docs/13.x/database
+  - titel: Laravel – Konfiguration
+    url: https://laravel.com/docs/13.x/configuration
+  - titel: Laravel – Strings (Str::plural)
+    url: https://laravel.com/docs/13.x/strings
+  - titel: Laravel – Artisan-Konsole
+    url: https://laravel.com/docs/13.x/artisan
+  - titel: DSGVO (EUR-Lex), Artikel 5 und 9
+    url: https://eur-lex.europa.eu/legal-content/DE/TXT/?uri=CELEX:32016R0679
+projekttag:
+  titel: Datensparsamkeit, was nicht in die Tabelle gehört
+  bauteil: datenbank-import-openapi-tests
+  beschreibung: |
+    Du planst die ersten beiden Tabellen deines Jahresprojekts und legst sie mit Migrationen an.
+    Es gibt nur erfundene Beispieldaten, keine echten Daten.
+
+    **Aufgabe 1 – Spalten sammeln:** Schreibe für die Tabellen `players` (Spieler) und
+    `training_sessions` (Trainingseinheiten) alle Spalten auf, die dir einfallen. Zum Beispiel
+    Kürzel, Name, Geburtsdatum, Position, Datum, Minuten, Durchschnittspuls, Notizen.
+
+    **Aufgabe 2 – Zweck prüfen:** Lege eine Tabelle an mit den Spalten *Spalte*, *Zweck*,
+    *wird sie gebraucht?* und *Maßnahme*. Streiche jede Spalte, für die du keinen klaren Zweck
+    nennen kannst. Wo es genügt, speicherst du weniger genau, zum Beispiel das Geburtsjahr statt
+    des Geburtsdatums oder ein Kürzel statt des vollen Namens.
+
+    **Aufgabe 3 – Migrationen schreiben:** Lege mit `php artisan make:model Player -m` und
+    `php artisan make:model TrainingSession -m` Modelle und Migrationen an. Trage nur die
+    Spalten ein, die du behalten hast. Führe `php artisan migrate` aus und prüfe mit
+    `php artisan migrate:status`, dass beide gelaufen sind.
+
+    **Aufgabe 4 – Zurückrollen:** Rolle mit `php artisan migrate:rollback` zurück und führe
+    danach `php artisan migrate` noch einmal aus. Funktioniert beides ohne Fehler? Dann stimmt
+    auch deine `down()`-Methode.
+
+    **Aufgabe 5 – Bericht:** Schreibe in drei Sätzen auf, welche Spalte du am Ende gestrichen
+    hast und warum. Frage dich: Was könnte schiefgehen, wenn diese Daten in falsche Hände
+    gerieten?
+abschnitte:
+  - titel: Was eine Migration ist
+    schwierigkeit: 1
+    inhalt: |
+      Bisher hatte dein Projekt keine Datenbank. Jetzt speicherst du Spieler und Trainingseinheiten
+      in **Tabellen**. Eine Tabelle hat **Spalten** (die Felder) und **Zeilen** (die einzelnen
+      Einträge).
+
+      Die Tabellen legst du nicht von Hand an. Du beschreibst sie in einer **Migration**. Das ist
+      eine PHP-Klasse mit zwei Methoden:
+
+      * `up()` baut die Tabelle auf oder ändert sie.
+      * `down()` macht das wieder rückgängig.
+
+      **Bild:** Eine Migration ist wie ein Bauplan mit einer Rückbauanleitung. Jede Änderung an
+      der Datenbank steht in einer eigenen Datei, in der Reihenfolge, in der du sie gemacht hast.
+      Wer dieselben Schritte ausführt, hat dieselben Tabellen.
+
+      Die wichtigsten Befehle:
+
+      * `php artisan make:migration create_players_table` legt eine neue Migration an.
+      * `php artisan migrate` führt alle Migrationen aus, die noch nicht gelaufen sind.
+      * `php artisan migrate:status` zeigt, welche Migrationen schon gelaufen sind.
+      * `php artisan migrate:rollback` nimmt den letzten Schub zurück und nutzt dafür `down()`.
+
+      Welche Datenbank dein Projekt nutzt, steht in der `.env` (`DB_CONNECTION`). Das kennst du
+      aus Woche 5: Zugangsdaten gehören dorthin und nicht in den Code.
+
+      **Python-Brücke:** Das ist dasselbe Prinzip wie die Migrationen in Django (`makemigrations`
+      und `migrate`). Der Unterschied: In Django erzeugt das Framework die Migration aus deinen
+      Modellen, in Laravel schreibst du sie selbst.
+    quiz:
+      - frage: "Was macht die Methode `up()` in einer Migration?"
+        erklaerung: "`up()` baut die Tabelle auf oder ändert sie. `down()` macht das rückgängig."
+        antworten:
+          - { text: "Sie baut die Tabelle auf oder ändert sie.", richtig: true }
+          - { text: "Sie löscht alle Zeilen der Tabelle.", richtig: false }
+          - { text: "Sie startet den Entwicklungsserver neu.", richtig: false }
+      - frage: "Womit führst du alle noch nicht gelaufenen Migrationen aus?"
+        erklaerung: "`php artisan migrate` führt alle offenen Migrationen aus."
+        antworten:
+          - { text: "Mit `php artisan make:migration`", richtig: false }
+          - { text: "Mit `php artisan route:list`", richtig: false }
+          - { text: "Mit `php artisan migrate`", richtig: true }
+      - frage: "Wo steht, welche Datenbank dein Laravel-Projekt nutzt?"
+        erklaerung: "In der `.env` steht `DB_CONNECTION`. Zugangsdaten gehören nicht in den Code."
+        antworten:
+          - { text: "In der Datei `routes/web.php` unter den Routen", richtig: false }
+          - { text: "In der `.env`, zum Beispiel unter `DB_CONNECTION`", richtig: true }
+          - { text: "In der Middleware für den API-Schlüssel", richtig: false }
+    aufgaben:
+      - typ: begriff_finden
+        anweisung: Welches Wort ist gemeint?
+        erklaerung: "Eine Migration beschreibt eine Änderung an der Datenbank als PHP-Klasse, mit `up()` und `down()`."
+        beschreibung: Eine PHP-Klasse, die eine Änderung an der Datenbank beschreibt und mit up() und down() vor- und zurückgerollt werden kann.
+        begriff: Migration
+        modus: auswahl
+        optionen:
+          - Migration
+          - Middleware
+          - Namespace
+      - typ: ausgabe_vorhersagen
+        anweisung: Du führst den Befehl zweimal hintereinander aus. Was passiert beim zweiten Mal?
+        erklaerung: "Laravel merkt sich, welche Migrationen schon gelaufen sind. Beim zweiten Mal gibt es nichts zu tun."
+        code: |
+          php artisan migrate
+          php artisan migrate
+        optionen:
+          - "Die Migration läuft nicht noch einmal, es gibt nichts zu tun."
+          - "Die Tabelle wird gelöscht und danach neu angelegt."
+          - "Die Tabelle wird doppelt angelegt und bekommt eine Nummer."
+        richtig: 0
+      - typ: fehler_finden
+        anweisung: Tippe die Zeile an, die das Zurückrollen unmöglich macht.
+        erklaerung: "`down()` muss die Tabelle `players` löschen, die `up()` angelegt hat. Hier steht ein anderer Name."
+        code:
+          - "public function up(): void"
+          - "{ Schema::create('players', function (Blueprint $table) { $table->id(); }); }"
+          - "public function down(): void"
+          - "{ Schema::dropIfExists('player'); }"
+        fehlerzeile: 4
+  - titel: Tabellen und Spalten beschreiben
+    schwierigkeit: 1
+    inhalt: |
+      In `up()` beschreibst du die Tabelle mit dem **Schema Builder**. Du bekommst ein Objekt
+      `$table` und rufst darauf Methoden auf, eine pro Spalte:
+
+      ```php
+      Schema::create('players', function (Blueprint $table) {
+          $table->id();
+          $table->string('kuerzel', 10)->unique();
+          $table->string('position')->nullable();
+          $table->timestamps();
+      });
+      ```
+
+      Was die Zeilen tun:
+
+      * `id()` legt eine Spalte `id` an, die jede Zeile eindeutig nummeriert.
+      * `string('kuerzel', 10)` legt eine Textspalte mit höchstens 10 Zeichen an.
+      * `unique()` verbietet doppelte Werte in dieser Spalte.
+      * `nullable()` erlaubt, dass die Spalte leer bleibt (`null`). Ohne `nullable()` muss sie
+        immer einen Wert haben.
+      * `timestamps()` legt die Spalten `created_at` und `updated_at` an.
+
+      Weitere Typen, die du bald brauchst: `integer` (ganze Zahl), `text` (langer Text), `boolean`
+      (ja oder nein), `date` (Datum) und `dateTime` (Datum mit Uhrzeit). Dazu kommt `default(...)`
+      für einen Standardwert.
+
+      **Merke:** Die Methoden werden mit `->` verkettet, jede legt eine Eigenschaft der Spalte
+      fest. Vergisst du die Klammern (`->unique` statt `->unique()`), rufst du nichts auf, und
+      die Spalte bleibt ohne die gewünschte Eigenschaft.
+    quiz:
+      - frage: "Was bewirkt `->nullable()` an einer Spalte?"
+        erklaerung: "Die Spalte darf leer bleiben. Ohne `nullable()` braucht jede Zeile einen Wert."
+        antworten:
+          - { text: "Die Spalte darf nur Zahlen enthalten.", richtig: false }
+          - { text: "Die Spalte darf leer bleiben.", richtig: true }
+          - { text: "Die Spalte darf keine doppelten Werte haben.", richtig: false }
+      - frage: "Was bewirkt `->unique()` an einer Spalte?"
+        erklaerung: "Jeder Wert darf in der Spalte nur einmal vorkommen, zum Beispiel ein Kürzel."
+        antworten:
+          - { text: "Jeder Wert darf nur einmal vorkommen.", richtig: true }
+          - { text: "Die Spalte darf nie leer sein.", richtig: false }
+          - { text: "Die Spalte wird beim Speichern verschlüsselt.", richtig: false }
+      - frage: "Welche Spalten legt `$table->timestamps()` an?"
+        erklaerung: "`created_at` und `updated_at`. Sie halten fest, wann eine Zeile angelegt und geändert wurde."
+        antworten:
+          - { text: "`start_time` und `end_time`", richtig: false }
+          - { text: "`id` und `deleted_at`", richtig: false }
+          - { text: "`created_at` und `updated_at`", richtig: true }
+    aufgaben:
+      - typ: begriff_finden
+        anweisung: Welches Wort ist gemeint?
+        erklaerung: "Eine Spalte ist ein Feld der Tabelle, zum Beispiel das Kürzel. Eine Zeile ist ein einzelner Eintrag."
+        beschreibung: Ein Feld einer Tabelle, zum Beispiel das Kürzel eines Spielers.
+        begriff: Spalte
+        modus: auswahl
+        optionen:
+          - Spalte
+          - Zeile
+          - Route
+      - typ: code_puzzle
+        anweisung: Ordne den Aufbau einer Tabelle in `up()`.
+        erklaerung: "Erst `Schema::create` mit dem Namen, dann die Spalten, am Ende schließt `});` den Aufruf."
+        zeilen:
+          - "Schema::create('players', function (Blueprint $table) {"
+          - "    $table->id();"
+          - "    $table->string('kuerzel', 10)->unique();"
+          - "    $table->timestamps();"
+          - "});"
+        ablenker:
+          - "    $table->create('players');"
+      - typ: fehler_finden
+        anweisung: Tippe die Zeile an, in der eine Klammer fehlt und die Spalte deshalb nicht eindeutig wird.
+        erklaerung: "`->unique` ohne Klammern ruft nichts auf. Richtig ist `->unique()`."
+        code:
+          - "Schema::create('players', function (Blueprint $table) {"
+          - "    $table->id();"
+          - "    $table->string('kuerzel', 10)->unique;"
+          - "    $table->timestamps();"
+          - "});"
+        fehlerzeile: 3
+  - titel: Modelle, eine Klasse pro Tabelle
+    schwierigkeit: 2
+    inhalt: |
+      Die Tabelle gibt es jetzt. Damit dein PHP-Code sie benutzen kann, legst du ein **Modell**
+      an. Ein Modell ist eine PHP-Klasse, die zu genau einer Tabelle gehört. Laravel nennt diese
+      Modelle **Eloquent**-Modelle.
+
+      Der Befehl legt Modell und Migration auf einmal an:
+
+      ```bash
+      php artisan make:model Player -m
+      ```
+
+      Das Modell liegt dann in `app/Models/Player.php` und ist fast leer:
+
+      ```php
+      class Player extends Model
+      {
+      }
+      ```
+
+      Trotzdem weiß es schon, zu welcher Tabelle es gehört. Laravel leitet den Tabellennamen aus
+      dem Klassennamen ab: Er wird in Kleinbuchstaben mit Unterstrichen geschrieben (**Snake
+      Case**) und in die **Mehrzahl** gesetzt. `Player` gehört zur Tabelle `players`,
+      `TrainingSession` zu `training_sessions`.
+
+      **Wichtig:** Die Mehrzahl bildet Laravel nach englischen Regeln. Die Doku sagt, dass diese
+      Funktion nur Englisch unterstützt. Darum nennst du Modelle englisch (`Player`,
+      `TrainingSession`). Bei einem deutschen Namen wie `Spieler` käme eine unpassende Mehrzahl
+      heraus.
+
+      **Python-Brücke:** Das entspricht einem Django-Modell. Der Unterschied: In Django steht die
+      Beschreibung der Spalten im Modell selbst, in Laravel steht sie in der Migration.
+    quiz:
+      - frage: "Zu welcher Tabelle gehört das Modell `TrainingSession` nach Laravels Regeln?"
+        erklaerung: "Snake Case und Mehrzahl: `training_sessions`."
+        antworten:
+          - { text: "`TrainingSession`", richtig: false }
+          - { text: "`trainingsession`", richtig: false }
+          - { text: "`training_sessions`", richtig: true }
+      - frage: "Was legt `php artisan make:model Player -m` an?"
+        erklaerung: "Das Modell `Player` und dazu eine Migration für die Tabelle."
+        antworten:
+          - { text: "Nur eine Route für Spieler", richtig: false }
+          - { text: "Ein Modell und eine passende Migration", richtig: true }
+          - { text: "Ein Modell und die Tabelle selbst, ohne Migration", richtig: false }
+      - frage: "Warum nennst du Modelle englisch, zum Beispiel `Player` statt `Spieler`?"
+        erklaerung: "Laravel bildet die Mehrzahl für den Tabellennamen nach englischen Regeln."
+        antworten:
+          - { text: "Die Mehrzahl für den Tabellennamen folgt englischen Regeln.", richtig: true }
+          - { text: "PHP erlaubt in Klassennamen keine deutschen Wörter.", richtig: false }
+          - { text: "Deutsche Namen funktionieren nur mit einer Zusatzmigration.", richtig: false }
+    aufgaben:
+      - typ: begriff_finden
+        anweisung: Welches Wort ist gemeint?
+        erklaerung: "Ein Modell ist eine PHP-Klasse, die zu genau einer Tabelle gehört."
+        beschreibung: Eine PHP-Klasse, die zu genau einer Tabelle der Datenbank gehört.
+        begriff: Modell
+        modus: auswahl
+        optionen:
+          - Modell
+          - Service
+          - Alias
+      - typ: ausgabe_vorhersagen
+        anweisung: Zu welcher Tabelle gehört dieses Modell?
+        erklaerung: "`TrainingSession` wird zu Snake Case und Mehrzahl: `training_sessions`."
+        code: |
+          class TrainingSession extends Model
+          {
+          }
+        optionen:
+          - "trainingsessions"
+          - "training_sessions"
+          - "training_session"
+        richtig: 1
+      - typ: code_puzzle
+        anweisung: Ordne den Befehl, der Modell und Migration für Spieler anlegt.
+        erklaerung: "Der Befehl heißt `php artisan make:model`, dann der Name, am Ende `-m` für die Migration."
+        zeilen:
+          - "php"
+          - "artisan"
+          - "make:model"
+          - "Player"
+          - "-m"
+        ablenker:
+          - "make:route"
+  - titel: Migrationen sicher ausführen
+    schwierigkeit: 2
+    inhalt: |
+      Migrationen verändern Datenbanken. Das ist harmlos auf deinem Rechner und gefährlich, wo
+      echte Daten liegen. Darum gelten diese Regeln:
+
+      * **Rollback prüfen:** Probiere `migrate:rollback` und danach `migrate` aus, bevor du eine
+        Migration weitergibst. Stimmt `down()` nicht, merkst du es sofort.
+      * **`migrate:fresh` löscht alles:** Der Befehl wirft alle Tabellen weg und baut sie neu
+        auf. Alle Daten sind weg. Er gehört nur auf deinen Entwicklungsrechner.
+      * **In Produktion fragt Laravel nach:** Zerstörerische Befehle verlangen dort eine
+        Bestätigung. Mit der Option `--force` überspringt man die Rückfrage. Nutze sie nur
+        bewusst.
+      * **Faustregel (kein Doku-Beleg):** Eine Migration, die schon bei anderen oder auf dem
+        Server gelaufen ist, änderst du nicht mehr. Schreibe stattdessen eine neue Migration,
+        die den Stand ändert. Sonst haben zwei Datenbanken dieselbe Migration mit verschiedenem
+        Ergebnis.
+      * **Vor einer Änderung an echten Daten:** Sichere die Datenbank. Was weg ist, kommt nicht
+        zurück.
+
+      **Bild:** Eine Migration ist wie ein Umbau am laufenden Betrieb. Auf dem Probegelände darfst
+      du alles einreißen. Im echten Gebäude baust du vorsichtig und mit Sicherung.
+    quiz:
+      - frage: "Was macht `php artisan migrate:fresh`?"
+        erklaerung: "Es löscht alle Tabellen samt Daten und führt alle Migrationen neu aus."
+        antworten:
+          - { text: "Es führt nur die neuesten Migrationen aus.", richtig: false }
+          - { text: "Es löscht alle Tabellen samt Daten und baut sie neu auf.", richtig: true }
+          - { text: "Es nimmt den letzten Schub zurück und behält die Daten.", richtig: false }
+      - frage: "Wie gehst du mit einer Migration um, die schon auf dem Server gelaufen ist?"
+        erklaerung: "Faustregel: Nicht mehr ändern, sondern eine neue Migration schreiben, die den Stand anpasst."
+        antworten:
+          - { text: "Ich ändere die alte Migration und führe sie erneut aus.", richtig: false }
+          - { text: "Ich lösche die alte Migration aus dem Projekt.", richtig: false }
+          - { text: "Ich schreibe eine neue Migration für die Änderung.", richtig: true }
+      - frage: "Wozu dient `--force` bei zerstörerischen Befehlen in Produktion?"
+        erklaerung: "Es überspringt die Sicherheitsabfrage. Darum nutzt man es nur bewusst."
+        antworten:
+          - { text: "Es überspringt die Rückfrage vor dem Ausführen.", richtig: true }
+          - { text: "Es sichert die Datenbank vor dem Ausführen.", richtig: false }
+          - { text: "Es führt die Migration nur zur Probe aus.", richtig: false }
+    aufgaben:
+      - typ: begriff_finden
+        anweisung: Welches Wort ist gemeint?
+        erklaerung: "Ein Rollback nimmt den letzten Schub von Migrationen mit `down()` zurück."
+        beschreibung: Das Zurücknehmen der zuletzt ausgeführten Migrationen mit der Methode down().
+        begriff: Rollback
+        modus: auswahl
+        optionen:
+          - Rollback
+          - Binding
+          - Import
+      - typ: fehler_finden
+        anweisung: Tippe die Zeile an, die auf einem Server mit echten Daten gefährlich ist.
+        erklaerung: "`migrate:fresh` löscht alle Tabellen samt Daten. Das gehört nur auf den Entwicklungsrechner."
+        code:
+          - "php artisan migrate:status"
+          - "php artisan migrate:fresh"
+          - "php artisan route:list -v"
+          - "php artisan config:cache"
+        fehlerzeile: 2
+      - typ: ausgabe_vorhersagen
+        anweisung: Was zeigt `php artisan migrate:status`, nachdem du `migrate` ausgeführt hast?
+        erklaerung: "`migrate:status` listet jede Migration und zeigt, ob sie schon gelaufen ist."
+        code: |
+          php artisan migrate
+          php artisan migrate:status
+        optionen:
+          - "Nur die Migrationen, die noch nicht gelaufen sind"
+          - "Die Zeilen der Tabelle `players`"
+          - "Jede Migration, mit dem Hinweis, dass sie gelaufen ist"
+        richtig: 2
+  - titel: Datensparsamkeit, was in die Tabelle gehört
+    schwierigkeit: 3
+    inhalt: |
+      Bevor du eine Spalte anlegst, frage: **Brauche ich diese Angabe wirklich?** Die DSGVO nennt
+      das **Datenminimierung**. Personenbezogene Daten sollen dem Zweck angemessen und auf das
+      notwendige Maß beschränkt sein (Artikel 5 Absatz 1 Buchstabe c).
+
+      Praktisch heißt das:
+
+      * **Zweck nennen:** Jede Spalte braucht einen Satz, wozu sie dient. Fällt dir keiner ein,
+        streichst du sie.
+      * **Weniger genau speichern:** Geburtsjahr statt Geburtsdatum, Position statt Adresse,
+        Kürzel statt vollem Namen, wenn das reicht.
+      * **Nichts auf Vorrat:** „Vielleicht brauche ich es später“ ist kein Zweck. Später kannst
+        du eine neue Migration schreiben.
+      * **Vorsicht bei Gesundheitswerten:** Puls- und andere Körperwerte können je nach
+        Zusammenhang Gesundheitsdaten sein. Die DSGVO schützt sie besonders (Artikel 9). In
+        diesem Lernprojekt gibt es nur erfundene Werte.
+      * **Keine Geheimnisse im Klartext:** Passwörter, Schlüssel und Ähnliches gehören nicht
+        lesbar in eine Tabelle.
+
+      **Warum das nützt:** Was nicht gespeichert wird, kann nicht gestohlen, verwechselt oder
+      falsch ausgewertet werden. Weniger Spalten heißen auch weniger Arbeit beim Schutz und
+      beim Löschen.
+
+      **Hinweis:** Das ist eine Einführung, keine Rechtsberatung. Wie ein echtes Projekt mit
+      echten Daten umgeht, klärst du mit der zuständigen Stelle.
+    quiz:
+      - frage: "Was verlangt die Datenminimierung?"
+        erklaerung: "Personenbezogene Daten sollen auf das für den Zweck notwendige Maß beschränkt sein."
+        antworten:
+          - { text: "Nur speichern, was für den Zweck nötig ist", richtig: true }
+          - { text: "Alles speichern, falls es später nützlich wird", richtig: false }
+          - { text: "Alle Daten nach genau einem Tag löschen", richtig: false }
+      - frage: "Was tust du mit einer Spalte, für die du keinen Zweck nennen kannst?"
+        erklaerung: "Eine Spalte ohne klaren Zweck gehört nicht in die Tabelle."
+        antworten:
+          - { text: "Ich lasse sie leer und behalte sie auf Vorrat.", richtig: false }
+          - { text: "Ich verschlüssele sie und behalte sie trotzdem.", richtig: false }
+          - { text: "Ich streiche sie.", richtig: true }
+      - frage: "Wie speicherst du ein Alter datensparsam?"
+        erklaerung: "Wenn das Jahr genügt, speicherst du das Geburtsjahr statt des genauen Geburtsdatums."
+        antworten:
+          - { text: "Als Geburtsdatum mit Geburtsort für alle Fälle", richtig: false }
+          - { text: "Als Geburtsjahr, wenn das Jahr genügt", richtig: true }
+          - { text: "Als Geburtsdatum, damit nichts verloren geht", richtig: false }
+    aufgaben:
+      - typ: begriff_finden
+        anweisung: Welches Wort ist gemeint?
+        erklaerung: "Datenminimierung heißt: nur so viele personenbezogene Daten speichern, wie für den Zweck nötig sind."
+        beschreibung: Der Grundsatz, nur so viele personenbezogene Daten zu speichern, wie für den Zweck nötig sind.
+        begriff: Datenminimierung
+        modus: auswahl
+        optionen:
+          - Datenminimierung
+          - Validierung
+          - Dokumentation
+      - typ: fehler_finden
+        anweisung: Tippe die Spalte an, die du streichen würdest, wenn die App nur Trainingswerte auswertet.
+        erklaerung: "Die Privatadresse hat mit der Auswertung von Trainingswerten nichts zu tun. Sie hat keinen Zweck."
+        code:
+          - "$table->string('kuerzel', 10)->unique();"
+          - "$table->string('position')->nullable();"
+          - "$table->string('privatadresse')->nullable();"
+          - "$table->integer('geburtsjahr')->nullable();"
+        fehlerzeile: 3
+      - typ: fehler_finden
+        anweisung: Tippe die Zeile an, die gegen die Datensparsamkeit verstößt.
+        erklaerung: "Der Geburtsort hat mit der Auswertung nichts zu tun. Er ist genauer als nötig."
+        code:
+          - "$table->date('datum');"
+          - "$table->integer('minuten');"
+          - "$table->string('geburtsort')->nullable();"
+          - "$table->integer('durchschnittspuls')->nullable();"
+        fehlerzeile: 3
+test:
+  zeitlimit_minuten: 30
+  fragen:
+    - frage: "Was ist eine Migration in Laravel?"
+      erklaerung: "Eine PHP-Klasse, die eine Änderung an der Datenbank beschreibt, mit `up()` und `down()`."
+      antworten:
+        - { text: "Eine Route, die Daten aus der Datenbank liefert", richtig: false }
+        - { text: "Eine Datei, die Zugangsdaten für die Datenbank enthält", richtig: false }
+        - { text: "Eine PHP-Klasse, die eine Datenbankänderung beschreibt", richtig: true }
+    - frage: "Wozu dient die Methode `down()` einer Migration?"
+      erklaerung: "Sie macht rückgängig, was `up()` gemacht hat."
+      antworten:
+        - { text: "Sie macht die Änderung von `up()` rückgängig.", richtig: true }
+        - { text: "Sie führt die Änderung zuerst zur Probe aus.", richtig: false }
+        - { text: "Sie sichert die Daten der Tabelle in eine Datei.", richtig: false }
+    - frage: "Womit legst du eine neue Migration an?"
+      erklaerung: "`php artisan make:migration` legt eine neue Migration an."
+      antworten:
+        - { text: "php artisan migrate create_players_table", richtig: false }
+        - { text: "php artisan make:migration create_players_table", richtig: true }
+        - { text: "php artisan route:migration players", richtig: false }
+    - frage: "Welcher Befehl zeigt, welche Migrationen schon gelaufen sind?"
+      erklaerung: "`php artisan migrate:status` listet alle Migrationen mit ihrem Stand."
+      antworten:
+        - { text: "php artisan migrate:status", richtig: true }
+        - { text: "php artisan route:list", richtig: false }
+        - { text: "php artisan config:show", richtig: false }
+    - frage: "Was bewirkt `$table->string('kuerzel', 10)->unique()`?"
+      erklaerung: "Eine Textspalte mit höchstens 10 Zeichen, in der jeder Wert nur einmal vorkommen darf."
+      antworten:
+        - { text: "Eine Zahlenspalte mit höchstens 10 Stellen", richtig: false }
+        - { text: "Eine Textspalte, die immer genau 10 Zeichen enthält", richtig: false }
+        - { text: "Eine Textspalte mit höchstens 10 Zeichen und eindeutigen Werten", richtig: true }
+    - frage: "Was erlaubt `->nullable()`?"
+      erklaerung: "Die Spalte darf leer bleiben."
+      antworten:
+        - { text: "Dass die Spalte doppelte Werte enthält", richtig: false }
+        - { text: "Dass die Spalte leer bleiben darf", richtig: true }
+        - { text: "Dass die Spalte beliebig lange Texte enthält", richtig: false }
+    - frage: "Welche Spalten legt `timestamps()` an?"
+      erklaerung: "`created_at` und `updated_at`."
+      antworten:
+        - { text: "start_at und end_at", richtig: false }
+        - { text: "created_at und updated_at", richtig: true }
+        - { text: "id und uuid", richtig: false }
+    - frage: "Zu welcher Tabelle gehört das Modell `Player`?"
+      erklaerung: "Snake Case und Mehrzahl: `players`."
+      antworten:
+        - { text: "players", richtig: true }
+        - { text: "Player", richtig: false }
+        - { text: "player_table", richtig: false }
+    - frage: "Warum nennst du Modelle englisch?"
+      erklaerung: "Laravel bildet die Mehrzahl des Tabellennamens nach englischen Regeln."
+      antworten:
+        - { text: "PHP erlaubt keine deutschen Klassennamen.", richtig: false }
+        - { text: "Deutsche Namen lassen sich nicht migrieren.", richtig: false }
+        - { text: "Die Mehrzahl des Tabellennamens folgt englischen Regeln.", richtig: true }
+    - frage: "Was passiert bei `php artisan migrate:fresh`?"
+      erklaerung: "Alle Tabellen werden gelöscht und neu aufgebaut. Die Daten sind weg."
+      antworten:
+        - { text: "Nur die neueste Migration wird noch einmal ausgeführt.", richtig: false }
+        - { text: "Die Daten bleiben erhalten, nur die Spalten ändern sich.", richtig: false }
+        - { text: "Alle Tabellen samt Daten werden gelöscht und neu gebaut.", richtig: true }
+    - frage: "Was gilt (Faustregel) für eine Migration, die schon auf dem Server gelaufen ist?"
+      erklaerung: "Nicht mehr ändern, sondern eine neue Migration schreiben."
+      antworten:
+        - { text: "Sie wird bei jeder Änderung angepasst.", richtig: false }
+        - { text: "Sie bleibt, Änderungen kommen in eine neue Migration.", richtig: true }
+        - { text: "Sie wird nach dem Lauf gelöscht.", richtig: false }
+    - frage: "Wozu dient `--force` in Produktion?"
+      erklaerung: "Es überspringt die Rückfrage. Man nutzt es nur bewusst."
+      antworten:
+        - { text: "Es überspringt die Sicherheitsabfrage.", richtig: true }
+        - { text: "Es legt vorher eine Sicherung an.", richtig: false }
+        - { text: "Es führt die Migration nur zur Probe aus.", richtig: false }
+    - frage: "Was verlangt die Datenminimierung?"
+      erklaerung: "Nur so viele personenbezogene Daten speichern, wie der Zweck braucht."
+      antworten:
+        - { text: "Alles speichern, weil es später nützen könnte", richtig: false }
+        - { text: "Nur speichern, was für den Zweck nötig ist", richtig: true }
+        - { text: "Alle Daten täglich neu erfassen", richtig: false }
+    - frage: "Welche Angabe speicherst du datensparsam?"
+      erklaerung: "Das Geburtsjahr genügt für eine Altersgruppe. Geburtsdatum und Geburtsort sind genauer als nötig."
+      antworten:
+        - { text: "Das Geburtsdatum samt Geburtsort", richtig: false }
+        - { text: "Die Privatadresse, falls sie später nützt", richtig: false }
+        - { text: "Das Geburtsjahr, wenn das Jahr genügt", richtig: true }
+    - frage: "Warum nennst du bei jeder Spalte einen Zweck?"
+      erklaerung: "Eine Spalte ohne Zweck streichst du. Was nicht gespeichert wird, kann nicht gestohlen werden."
+      antworten:
+        - { text: "Eine Spalte ohne Zweck wird gestrichen.", richtig: true }
+        - { text: "Der Zweck steht danach automatisch in der Spaltenbeschreibung.", richtig: false }
+        - { text: "Ohne Zweck lässt Laravel die Migration nicht laufen.", richtig: false }
