@@ -12,7 +12,9 @@ Kapitel (Abschnitt). Neue, optionale Felder:
 * `phase.yaml`: `monate` (Text, z. B. „1–2“).
 * Wochendatei: `woche` (1 bis 48), `ziel`, `sinn`, `zeit` (Startmaske), `projekttag` mit
   `titel` und `beschreibung`.
-* je Kapitel: `schwierigkeit` (1 bis 5, steigt innerhalb der Woche nicht ab; Standard 1).
+* je Kapitel: `schwierigkeit` (1 bis 5, steigt innerhalb der Woche nicht ab; Standard 1) und
+  `aufgaben` (Liste mit `typ`, `anweisung`, `erklaerung` und den Feldern des Typs, siehe
+  `lernen/aufgaben.py`). Aufgaben werden bei jedem Import ersetzt (kein Fortschritt daran).
 * `thema.yaml`: `aktiv` (false = pausiert).
 
 `NN` ist die Reihenfolge (zweistellig), der Rest ist der Kurzname (Slug).
@@ -46,6 +48,7 @@ from django.db import transaction
 from django.db.models import F, QuerySet
 
 from lernen import models as m
+from lernen.aufgaben import pruefe_daten
 
 logger = logging.getLogger(__name__)
 
@@ -229,6 +232,16 @@ def _pruefe_fragen(roh: list[Any], ort: str, fehler: list[str]) -> list[_Frage]:
 
 
 @dataclass
+class _Aufgabe:
+    """Geprüfte Übungsaufgabe eines Kapitels."""
+
+    typ: str
+    anweisung: str
+    erklaerung: str
+    daten: dict[str, Any]
+
+
+@dataclass
 class _Abschnitt:
     """Geprüfter Abschnitt mit Quiz."""
 
@@ -236,6 +249,7 @@ class _Abschnitt:
     inhalt: str
     schwierigkeit: int
     quiz: list[_Frage]
+    aufgaben: list[_Aufgabe] = field(default_factory=list)
 
 
 @dataclass
@@ -277,6 +291,39 @@ class _Phase:
     projekte: list[_Projekt]
     lektionen: list[_Lektion]
     monate: str = ""
+
+
+def _pruefe_aufgaben(roh: Any, ort: str, fehler: list[str]) -> list[_Aufgabe]:
+    """Prüft die Übungsaufgaben eines Kapitels.
+
+    Args:
+        roh: Der Wert von „aufgaben“ (optional, Liste).
+        ort: Fundstelle für Fehlermeldungen.
+        fehler: Liste, an die Fehlermeldungen angehängt werden.
+
+    Returns:
+        Die geprüften Aufgaben (fehlerhafte fehlen).
+    """
+    if roh is None:
+        return []
+    if not isinstance(roh, list):
+        fehler.append(f"{ort}: „aufgaben“ muss eine Liste sein")
+        return []
+    ergebnis: list[_Aufgabe] = []
+    for nr, eintrag in enumerate(roh, start=1):
+        stelle = f"{ort}, Aufgabe {nr}"
+        if not isinstance(eintrag, dict):
+            fehler.append(f"{stelle}: erwartet ein Objekt")
+            continue
+        typ = str(eintrag.get("typ", ""))
+        anweisung = _text(eintrag, "anweisung", stelle, fehler)
+        erklaerung = _text(eintrag, "erklaerung", stelle, fehler, pflicht=False)
+        daten = {k: v for k, v in eintrag.items() if k not in ("typ", "anweisung", "erklaerung")}
+        meldungen = pruefe_daten(typ, daten)
+        fehler.extend(f"{stelle}: {meldung}" for meldung in meldungen)
+        if not meldungen:
+            ergebnis.append(_Aufgabe(typ, anweisung, erklaerung, daten))
+    return ergebnis
 
 
 def _pruefe_lektion(datei: Path, nummer: int, slug: str, fehler: list[str]) -> _Lektion | None:
@@ -336,7 +383,8 @@ def _pruefe_lektion(datei: Path, nummer: int, slug: str, fehler: list[str]) -> _
         if abschnitte and schwierigkeit < abschnitte[-1].schwierigkeit:
             fehler.append(f"{stelle}: „schwierigkeit“ darf innerhalb der Woche nicht sinken")
         quiz = _pruefe_fragen(_liste(abschnitt, "quiz", stelle, fehler), f"{stelle}, Quiz", fehler)
-        abschnitte.append(_Abschnitt(a_titel, inhalt, schwierigkeit, quiz))
+        aufgaben = _pruefe_aufgaben(abschnitt.get("aufgaben", []), stelle, fehler)
+        abschnitte.append(_Abschnitt(a_titel, inhalt, schwierigkeit, quiz, aufgaben))
 
     test_roh = daten.get("test")
     zeitlimit = m.TEST_MAX_MINUTEN
@@ -631,6 +679,16 @@ def _speichere_lektion(phase: m.Phase, daten: _Lektion, bericht: ImportBericht) 
         )
         quiz, _ = m.Quiz.objects.get_or_create(abschnitt=gespeichert)
         _speichere_fragen({"quiz": quiz}, abschnitt.quiz)
+        gespeichert.aufgaben.all().delete()
+        for anr, aufgabe in enumerate(abschnitt.aufgaben, start=1):
+            m.Aufgabe.objects.create(
+                abschnitt=gespeichert,
+                typ=aufgabe.typ,
+                anweisung=aufgabe.anweisung,
+                erklaerung=aufgabe.erklaerung,
+                daten=aufgabe.daten,
+                reihenfolge=anr,
+            )
         bericht.abschnitte += 1
         bericht.fragen += len(abschnitt.quiz)
     ueberzaehlig = lektion.abschnitte.filter(reihenfolge__gt=len(daten.abschnitte)).count()

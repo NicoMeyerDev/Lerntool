@@ -14,9 +14,11 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from core.anmeldung import angemeldeter_nutzer
+from lernen.aufgaben import UngueltigeAntwort, werte_aufgabe_aus
 from lernen.dashboard import erstelle_dashboard
 from lernen.models import (
     Abschnitt,
+    Aufgabe,
     Fortschritt,
     Frage,
     Lektion,
@@ -28,6 +30,7 @@ from lernen.models import (
     Thema,
 )
 from lernen.serializers import (
+    AufgabeSerializer,
     FortschrittSerializer,
     LektionDetailSerializer,
     ProjektPunktSerializer,
@@ -145,6 +148,47 @@ class AbschnittGelesenView(APIView):
         abschnitt = get_object_or_404(Abschnitt, pk=pk)
         fortschritt = markiere_abschnitt_gelesen(abschnitt, angemeldeter_nutzer(request))
         return Response(FortschrittSerializer(fortschritt).data)
+
+
+class AbschnittAufgabenView(generics.ListAPIView[Aufgabe]):
+    """`GET /api/abschnitte/<id>/aufgaben/`: Übungsaufgaben des Kapitels **ohne** Lösung."""
+
+    serializer_class = AufgabeSerializer
+    pagination_class = None
+
+    def get_queryset(self) -> QuerySet[Aufgabe]:
+        """Liefert die Aufgaben des Kapitels, sofern sein Thema nicht pausiert ist."""
+        return Aufgabe.objects.filter(
+            abschnitt_id=self.kwargs["pk"], abschnitt__lektion__phase__thema__aktiv=True
+        )
+
+
+class AufgabePruefenView(APIView):
+    """`POST /api/aufgaben/<id>/pruefen/`: Antwort auswerten, Lösung und Erklärung erhalten."""
+
+    def post(self, request: Request, pk: int) -> Response:
+        """Wertet die Antwort auf eine Aufgabe aus (ohne etwas zu speichern).
+
+        Args:
+            request: Anfrage mit `{"antwort": ...}`. Die Form der Antwort hängt vom Typ ab.
+            pk: ID der Aufgabe.
+
+        Returns:
+            200 mit `ist_richtig`, `loesung` und `erklaerung`; 400, wenn die Antwort fehlt oder
+            nicht zum Typ passt; 404, wenn es die Aufgabe nicht gibt.
+        """
+        aufgabe = get_object_or_404(Aufgabe, pk=pk, abschnitt__lektion__phase__thema__aktiv=True)
+        if not isinstance(request.data, dict) or "antwort" not in request.data:
+            return Response(
+                {"detail": "Das Feld „antwort“ fehlt."}, status=status.HTTP_400_BAD_REQUEST
+            )
+        try:
+            ergebnis = werte_aufgabe_aus(
+                aufgabe.typ, aufgabe.daten, request.data["antwort"], aufgabe.erklaerung
+            )
+        except UngueltigeAntwort as fehler:
+            return Response({"detail": str(fehler)}, status=status.HTTP_400_BAD_REQUEST)
+        return Response(asdict(ergebnis))
 
 
 class FortschrittListeView(generics.ListAPIView[Fortschritt]):

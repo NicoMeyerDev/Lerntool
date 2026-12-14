@@ -195,6 +195,7 @@ Alle Endpunkte außer `health` und `login` brauchen den Header `Authorization: T
 | `GET /api/tests/<id>/`, `POST …/start/`, `POST …/abgabe/` | Test mit serverseitiger Uhr, Auswertung (`409` bei abgelaufener Zeit) |
 | `GET /api/projekte/<id>/`, `PUT …/punkte/<punkt_id>/` | Projektaufgabe, Checklistenpunkt abhaken |
 | `POST /api/abschnitte/<id>/gelesen/` | Abschnitt als gelesen markieren |
+| `GET /api/abschnitte/<id>/aufgaben/`, `POST /api/aufgaben/<id>/pruefen/` | Übungsaufgaben ohne Lösung, Antwort prüfen |
 | `GET /api/fortschritt/`, `GET /api/dashboard/` | Fortschritt, Abzeichen, Meilensteine |
 | `GET /api/wochenplan/?datum=JJJJ-MM-TT` | Wochen- und Tagesplan (Mo–So) mit zugeteilten Abschnitten und Nachholen-Liste |
 
