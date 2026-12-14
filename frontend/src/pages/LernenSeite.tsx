@@ -18,6 +18,14 @@ export function LernenSeite() {
     <div className="space-y-8">
       <h1 className="font-display text-3xl font-extrabold">Lernen</h1>
 
+      <Link
+        to="/heimweg"
+        className="flex min-h-14 items-center justify-between rounded-card border border-accent-violet/50 bg-accent-violet/10 px-5 font-semibold hover:border-accent-violet"
+      >
+        <span>Heimweg-Quiz</span>
+        <span aria-hidden="true">→</span>
+      </Link>
+
       <section aria-labelledby="nachholen">
         <h2 id="nachholen" className="text-xl font-bold text-accent-violet">
           Nachholen

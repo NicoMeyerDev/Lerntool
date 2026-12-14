@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-14
+- feat: Oberfläche für Rückblick (aufklappbar am Kapitelanfang), vier Aufgabentypen (unter dem Kapitel) und Heimweg-Quiz (`/heimweg`, Link in „Lernen“). Alles prüft das Backend.
 - feat: neue Oberfläche (G8): fünf Reiter (Start, Lernen, Lernpfad, Projekt, Auswertung) mit Reiterleiste unten, Start-Hub mit „Weiter“-Knopf, Nachholen, Jahresprojekt-Karten mit Abschluss. Alter Wochenplan (Seite und Tests) entfernt. Farben und Schriften zentral in `index.css`.
 - feat: Jahresprojekt-Ansicht (G7): Gesamtsteckbrief und acht Bauteile mit Steckbrief (`inhalte/jahresprojekt.yaml`), Freischaltung nach vorherigem Bauteil, Fortschritt über Projekttage. Neue Modelle `Jahresprojekt`, `Projektbauteil`, `BauteilAbschluss`, `ProjekttagErledigt`, Feld `Projekttag.bauteil` (Migration 0007), Service `lernen/jahresprojekt.py`, drei Endpunkte.
 - feat: Heimweg-Quiz mit Leitner-Karteikasten (G6): Runden mit 15 bis 20 Fragen, fünf Fächer (1, 3, 7, 14, 30 Tage), Trefferserie nur innerhalb der Runde, Statistik je Thema. Neue Modelle `Karteikarte`, `HeimwegRunde`, `HeimwegFrage` (Migration 0006), Service `lernen/heimweg.py`, vier Endpunkte unter `/api/heimweg/`.

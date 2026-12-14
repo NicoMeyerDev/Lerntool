@@ -5,9 +5,11 @@ import { Link, useParams, useSearchParams } from 'react-router'
 
 import { useAbschnittGelesen, useFortschritt, useLektion } from '../api/lernen'
 import type { Lektion } from '../api/schemas'
+import { AufgabenAnsicht } from '../components/AufgabenAnsicht'
 import { Fortschrittsbalken } from '../components/Fortschrittsbalken'
 import { Markdown } from '../components/Markdown'
 import { QuizAnsicht } from '../components/QuizAnsicht'
+import { RueckblickAnsicht } from '../components/RueckblickAnsicht'
 import { Fehler, Laden } from '../components/Zustand'
 import { abschnittNummer } from '../lib/abschnitt'
 import { ladeFehlertext } from '../lib/fehler'
@@ -67,6 +69,8 @@ function LektionInhalt({ lektion }: { lektion: Lektion }) {
         beschriftung={`${String(anzahlGelesen)} von ${String(anzahl)} Abschnitten gelesen`}
       />
 
+      <RueckblickAnsicht key={`rueckblick-${String(abschnitt.id)}`} abschnittId={abschnitt.id} />
+
       <article className="rounded-card border border-border bg-surface p-5">
         <p className="text-sm text-text-muted">
           Abschnitt {nummer} von {anzahl}
@@ -79,6 +83,8 @@ function LektionInhalt({ lektion }: { lektion: Lektion }) {
       {abschnitt.quiz_id !== null && (
         <QuizAnsicht key={abschnitt.quiz_id} quizId={abschnitt.quiz_id} />
       )}
+
+      <AufgabenAnsicht key={`aufgaben-${String(abschnitt.id)}`} abschnittId={abschnitt.id} />
 
       {gelesen.isError && <Fehler text="Der Fortschritt konnte nicht gespeichert werden." />}
 

@@ -14,7 +14,14 @@ import { apiAnfrage } from './client'
 import {
   dashboardSchema,
   fortschrittListeSchema,
+  aufgabenErgebnisSchema,
+  aufgabenSchema,
   fortschrittSchema,
+  heimwegAntwortSchema,
+  heimwegRundeSchema,
+  heimwegStatistikSchema,
+  rueckblickErgebnisSchema,
+  rueckblickSchema,
   jahresprojektSchema,
   nachholenSchema,
   lektionSchema,
@@ -26,7 +33,13 @@ import {
   themaDetailSchema,
   themenSchema,
   type Dashboard,
+  type Aufgabe,
+  type AufgabenErgebnis,
   type Fortschritt,
+  type HeimwegAntwort,
+  type HeimwegRunde,
+  type HeimwegStatistik,
+  type Rueckblick,
   type Jahresprojekt,
   type Nachholen,
   type Lektion,
@@ -299,5 +312,118 @@ export function useBauteilAbschluss(): UseMutationResult<
     onSuccess: (daten) => {
       client.setQueryData(['jahresprojekt'], daten)
     },
+  })
+}
+
+/**
+ * Lädt die Übungsaufgaben eines Kapitels (ohne Lösung).
+ *
+ * @param abschnittId - ID des Kapitels.
+ * @returns Abfrage-Zustand mit den Aufgaben.
+ */
+export function useAufgaben(abschnittId: number): UseQueryResult<Aufgabe[]> {
+  return useQuery({
+    queryKey: ['aufgaben', abschnittId],
+    queryFn: () => apiAnfrage(`/api/abschnitte/${String(abschnittId)}/aufgaben/`, aufgabenSchema),
+    retry: false,
+  })
+}
+
+/**
+ * Prüft die Antwort auf eine Aufgabe im Backend.
+ *
+ * @param aufgabeId - ID der Aufgabe.
+ * @returns Mutation; Eingabe ist die Antwort (Form hängt vom Aufgabentyp ab).
+ */
+export function useAufgabePruefen(aufgabeId: number): UseMutationResult<AufgabenErgebnis> {
+  return useMutation({
+    mutationFn: (antwort: unknown) =>
+      apiAnfrage(`/api/aufgaben/${String(aufgabeId)}/pruefen/`, aufgabenErgebnisSchema, {
+        method: 'POST',
+        body: { antwort },
+      }),
+  })
+}
+
+/**
+ * Lädt die Rückblick-Fragen zum vorigen Kapitel.
+ *
+ * @param abschnittId - ID des Kapitels, das begonnen wird.
+ * @returns Abfrage-Zustand mit Kapitel und Fragen.
+ */
+export function useRueckblick(abschnittId: number): UseQueryResult<Rueckblick> {
+  return useQuery({
+    queryKey: ['rueckblick', abschnittId],
+    queryFn: () =>
+      apiAnfrage(`/api/abschnitte/${String(abschnittId)}/rueckblick/`, rueckblickSchema),
+    retry: false,
+    staleTime: Infinity,
+  })
+}
+
+/**
+ * Gibt die Rückblick-Antworten ab (wird nicht gespeichert).
+ *
+ * @param abschnittId - ID des Kapitels, das begonnen wird.
+ * @returns Mutation mit der Auswertung im Format der Quiz-Auswertung.
+ */
+export function useRueckblickAbgabe(
+  abschnittId: number,
+): UseMutationResult<QuizErgebnis, Error, Auswahl[]> {
+  return useMutation({
+    mutationFn: async (antworten: Auswahl[]) => {
+      const ergebnis = await apiAnfrage(
+        `/api/abschnitte/${String(abschnittId)}/rueckblick/`,
+        rueckblickErgebnisSchema,
+        { method: 'POST', body: { antworten } },
+      )
+      return { ...ergebnis, bestwert: ergebnis.punkte }
+    },
+  })
+}
+
+/**
+ * Startet eine neue Runde des Heimweg-Quiz.
+ *
+ * @returns Mutation; bei 409 gibt es gerade nichts zu üben.
+ */
+export function useHeimwegStart(): UseMutationResult<HeimwegRunde, Error, void> {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: () =>
+      apiAnfrage('/api/heimweg/runden/', heimwegRundeSchema, { method: 'POST', body: {} }),
+    onSuccess: () => client.invalidateQueries({ queryKey: ['heimweg-statistik'] }),
+  })
+}
+
+/**
+ * Beantwortet eine Frage der Heimweg-Runde.
+ *
+ * @param rundeId - ID der Runde.
+ * @returns Mutation mit Frage und gewählter Antwort.
+ */
+export function useHeimwegAntwort(
+  rundeId: number,
+): UseMutationResult<HeimwegAntwort, Error, Auswahl> {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (auswahl: Auswahl) =>
+      apiAnfrage(`/api/heimweg/runden/${String(rundeId)}/antwort/`, heimwegAntwortSchema, {
+        method: 'POST',
+        body: auswahl,
+      }),
+    onSuccess: () => client.invalidateQueries({ queryKey: ['heimweg-statistik'] }),
+  })
+}
+
+/**
+ * Lädt die Statistik des Heimweg-Quiz.
+ *
+ * @returns Abfrage-Zustand mit fälligen Karten und Themenstatistik.
+ */
+export function useHeimwegStatistik(): UseQueryResult<HeimwegStatistik> {
+  return useQuery({
+    queryKey: ['heimweg-statistik'],
+    queryFn: () => apiAnfrage('/api/heimweg/statistik/', heimwegStatistikSchema),
   })
 }
