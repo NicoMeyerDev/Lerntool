@@ -403,7 +403,7 @@ Grundlage: `docs/NEUPLANUNG_2027.md`. Sie ergänzt die `CLAUDE.md`. Wo beide sic
 
 ## 2026-12-14 – G10 Woche 6
 
-- **Voraussetzungen:** Woche 6 nutzt Klassen, Constructor Promotion, Interfaces und Namensräume (Woche 3), Controller und Routen (Woche 4) sowie Middleware und `.env` (Woche 5). Neu erklärt: Abhängigkeit, Dependency Injection, Service, Service Container, `bind`, `singleton`, `instance` im Test.
+- **Voraussetzungen:** Woche 6 nutzt Klassen, Constructor Promotion, Interfaces und Namensräume (Woche 3), Controller und Routen (Woche 4) sowie Middleware und `.env` (Woche 5). Neu erklärt: Abhängigkeit, Dependency Injection, Service, Service Container, `bind`, `singleton`, `instance` im Test und `intdiv` (mit Quelle). Der Service rechnet mit `foreach`, damit nur Gelerntes aus Woche 1 und 2 vorkommt. Vollständige Laravel-Tests (Anfrage senden, Antwort prüfen) folgen laut Wochenplan in Woche 23. Woche 6 zeigt nur das Prinzip mit `instance`.
 - **Ordner:** `app/Services` und `app/Contracts` sind Konventionen, keine Vorgabe von Laravel. Das steht so im Text.
 - **Projekttag „Wiederholung“:** Laut Wochenplan kein neuer Angriff. Der Projekttag wiederholt die Prüfliste aus Woche 4 und 5 am umgebauten Endpunkt.
 - **Test-Ersatz:** Der Test trägt den Ersatz mit `$this->app->instance(...)` ein. Der Text warnt, dass ein Ersatz nie in die echte Anwendung gelangen darf.

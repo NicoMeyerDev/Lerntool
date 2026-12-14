@@ -6,23 +6,30 @@ sinn: Ein schlanker Controller ist leichter zu prüfen und zu sichern. Wer Abhä
 zeit: "5 Kapitel à 20 bis 30 Minuten, dazu der Projekttag am Freitag"
 quellen:
   - titel: Laravel – Service Container
-    url: https://laravel.com/docs/container
+    url: https://laravel.com/docs/13.x/container
   - titel: Laravel – Controller
-    url: https://laravel.com/docs/controllers
+    url: https://laravel.com/docs/13.x/controllers
   - titel: Laravel – Service Provider
-    url: https://laravel.com/docs/providers
+    url: https://laravel.com/docs/13.x/providers
   - titel: Laravel – Testing
-    url: https://laravel.com/docs/testing
+    url: https://laravel.com/docs/13.x/testing
+  - titel: Laravel – Mocking
+    url: https://laravel.com/docs/13.x/mocking
+  - titel: Python – abc (abstrakte Basisklassen)
+    url: https://docs.python.org/3/library/abc.html
   - titel: PHP-Handbuch – Constructor Promotion
     url: https://www.php.net/manual/de/language.oop5.decon.php
+  - titel: PHP-Handbuch – intdiv
+    url: https://www.php.net/manual/de/function.intdiv.php
   - titel: PHP-Handbuch – Objektschnittstellen
     url: https://www.php.net/manual/de/language.oop5.interfaces.php
 projekttag:
-  titel: Wiederholung der Schutzmaßnahmen
+  titel: Service auslagern und Schutzmaßnahmen wiederholen
   bauteil: erste-json-endpunkte
   beschreibung: |
-    Diese Woche gibt es keinen neuen Angriff. Du prüfst, ob die Schutzmaßnahmen aus Woche 4
-    und 5 nach dem Umbau noch gelten. Es gibt nur erfundene Beispieldaten.
+    Heute baust du den Endpunkt um (Aufgabe 1 und 2). Danach wiederholst du die
+    Schutzmaßnahmen aus Woche 4 und 5 (Aufgabe 3). Es gibt keinen neuen Angriff und nur
+    erfundene Beispieldaten.
 
     **Aufgabe 1 – Service auslagern:** Schreibe die Klasse `KennzahlenService` mit einer Methode
     `berechne(array $einheiten): array`. Sie liefert `durchschnittspuls` und `gesamtMinuten` aus
@@ -30,7 +37,7 @@ projekttag:
     Service im Konstruktor und enthält keine Rechnung mehr.
 
     **Aufgabe 2 – Interface binden:** Lege ein Interface `KennzahlenBerechnung` an, lass den
-    Service es umsetzen und binde beides im `AppServiceProvider`. Der Controller verlangt nun das
+    Service es umsetzen und binde im `AppServiceProvider` das Interface an den Service. Der Controller verlangt nun das
     Interface.
 
     **Aufgabe 3 – Prüfliste wiederholen:** Hake für deinen umgebauten Endpunkt ab und schreibe
@@ -54,6 +61,8 @@ abschnitte:
       Der einfachste Weg: Der Controller baut sich die Klasse selbst.
 
       ```php
+      use Illuminate\Http\JsonResponse;
+
       class KennzahlenController extends Controller
       {
           public function index(): JsonResponse
@@ -80,20 +89,20 @@ abschnitte:
       - frage: "Was ist eine Abhängigkeit?"
         erklaerung: "Eine Abhängigkeit ist eine Klasse, die eine andere Klasse braucht, um ihre Arbeit zu tun."
         antworten:
-          - { text: "Eine Datei, die Composer beim Start herunterlädt", richtig: false }
+          - { text: "Ein Paket, das Composer für das Projekt herunterlädt", richtig: false }
           - { text: "Eine Klasse, die eine andere Klasse braucht, um zu arbeiten", richtig: true }
-          - { text: "Ein Fehler, der beim Aufruf einer Route auftritt", richtig: false }
+          - { text: "Eine Route, die nur mit einem Schlüssel erreichbar ist", richtig: false }
       - frage: "Was bedeutet Dependency Injection?"
         erklaerung: "Die Klasse baut ihre Abhängigkeiten nicht selbst mit `new`, sie bekommt sie von außen geliefert."
         antworten:
           - { text: "Eine Klasse bekommt ihre Abhängigkeiten von außen geliefert.", richtig: true }
           - { text: "Eine Klasse erzeugt alle ihre Abhängigkeiten selbst mit `new`.", richtig: false }
-          - { text: "Eine Klasse löscht ihre Abhängigkeiten nach dem Aufruf.", richtig: false }
+          - { text: "Eine Klasse bekommt ihre Abhängigkeiten aus der Datenbank.", richtig: false }
       - frage: "Warum ist ein Controller mit `new KennzahlenRechner()` schwerer zu testen?"
         erklaerung: "Er kennt die genaue Klasse und lässt sich nicht einfach durch eine Ersatzklasse austauschen."
         antworten:
-          - { text: "Er läuft grundsätzlich langsamer als jede andere Klasse.", richtig: false }
-          - { text: "Er darf von PHP keine Methoden aufrufen.", richtig: false }
+          - { text: "Er darf laut PHP keine Objekte mit `new` erzeugen.", richtig: false }
+          - { text: "Er muss für jede Anfrage neu installiert werden.", richtig: false }
           - { text: "Er lässt sich nicht einfach durch eine Ersatzklasse austauschen.", richtig: true }
     aufgaben:
       - typ: begriff_finden
@@ -154,8 +163,12 @@ abschnitte:
                   return ['durchschnittspuls' => 0, 'gesamtMinuten' => 0];
               }
 
-              $minuten = array_sum(array_column($einheiten, 'minuten'));
-              $puls = array_sum(array_column($einheiten, 'puls'));
+              $minuten = 0;
+              $puls = 0;
+              foreach ($einheiten as $einheit) {
+                  $minuten += $einheit['minuten'];
+                  $puls += $einheit['puls'];
+              }
 
               return [
                   'durchschnittspuls' => intdiv($puls, count($einheiten)),
@@ -165,7 +178,8 @@ abschnitte:
       }
       ```
 
-      Drei Dinge fallen auf:
+      `intdiv` ist neu: Es teilt zwei ganze Zahlen und liefert eine ganze Zahl, der Rest wird
+      abgeschnitten (PHP-Handbuch). Drei Dinge fallen auf:
 
       * Die leere Liste wird eigens behandelt. Sonst würdest du durch null teilen.
       * Der Service kennt weder die Anfrage noch die Antwort. Er rechnet nur. Deshalb lässt er
@@ -184,7 +198,7 @@ abschnitte:
       - frage: "Warum wird die leere Liste im Service eigens behandelt?"
         erklaerung: "Bei einer leeren Liste würde durch null geteilt. Der Fall wird deshalb vorher abgefangen."
         antworten:
-          - { text: "Sonst würde die Route nicht gefunden.", richtig: false }
+          - { text: "Sonst würde PHP die Methode nicht finden.", richtig: false }
           - { text: "Sonst würde durch null geteilt.", richtig: true }
           - { text: "Sonst würde die Middleware den Aufruf stoppen.", richtig: false }
       - frage: "Welche Ordner schreibt Laravel für Services vor?"
@@ -192,7 +206,7 @@ abschnitte:
         antworten:
           - { text: "Keinen, `app/Services` ist nur eine übliche Konvention.", richtig: true }
           - { text: "Zwingend `app/Services`, sonst startet Laravel nicht.", richtig: false }
-          - { text: "Zwingend `public/services` im Webordner.", richtig: false }
+          - { text: "Nur `app/Models`, dort gehören Services nach der Doku hin.", richtig: false }
     aufgaben:
       - typ: ausgabe_vorhersagen
         anweisung: Was liefert `berechne` für diese zwei erfundenen Einheiten?
@@ -236,6 +250,7 @@ abschnitte:
 
       ```php
       use App\Services\KennzahlenService;
+      use Illuminate\Http\JsonResponse;
 
       class KennzahlenController extends Controller
       {
@@ -257,8 +272,8 @@ abschnitte:
 
       Du rufst `new KennzahlenController` **nicht** selbst auf. Das macht Laravel. Laut Doku
       erkennt der **Service Container** am Typ im Konstruktor, was gebraucht wird, und liefert
-      die Klasse automatisch. Hat die Klasse selbst keine Abhängigkeiten, die er nicht kennt,
-      brauchst du dafür keine Einstellungen.
+      die Klasse automatisch. Hat die Klasse keine Abhängigkeiten oder nur andere konkrete
+      Klassen (keine Interfaces), braucht der Container keine Einstellungen.
 
       Der Container liefert auch in **Methoden** von Controllern. Schreibst du den Typ als
       Parameter einer Methode, bekommst du das Objekt dort:
@@ -267,7 +282,7 @@ abschnitte:
       public function index(KennzahlenService $kennzahlen): JsonResponse
       ```
 
-      Der Konstruktor passt, wenn mehrere Methoden den Service brauchen. Der Parameter in der
+      Als Faustregel (keine Vorgabe der Doku): Der Konstruktor passt, wenn mehrere Methoden den Service brauchen. Der Parameter in der
       Methode passt, wenn nur eine ihn braucht.
 
       **Wichtig:** Der Service steht jetzt für **jede** Anfrage bereit. Die Middleware aus Woche 5
@@ -278,19 +293,19 @@ abschnitte:
         antworten:
           - { text: "Du musst `new KennzahlenController` im Routenfile aufrufen.", richtig: false }
           - { text: "Der Service Container liefert ihn anhand des Typs automatisch.", richtig: true }
-          - { text: "Du holst ihn über eine globale Variable `$service`.", richtig: false }
+          - { text: "Du liest ihn aus einer Konfigurationsdatei in `config/` ein.", richtig: false }
       - frage: "Was macht `private KennzahlenService $kennzahlen` im Konstruktor?"
         erklaerung: "Constructor Promotion legt aus dem Parameter gleich eine private Eigenschaft an."
         antworten:
-          - { text: "Es löscht die Klasse `KennzahlenService` nach dem Aufruf.", richtig: false }
-          - { text: "Es verbindet den Controller mit der Datenbank.", richtig: false }
+          - { text: "Es macht den Service für alle anderen Klassen öffentlich.", richtig: false }
+          - { text: "Es erzeugt bei jedem Aufruf einen zweiten Service.", richtig: false }
           - { text: "Es legt aus dem Parameter gleich eine private Eigenschaft an.", richtig: true }
-      - frage: "Wann nutzt du statt des Konstruktors einen Parameter in der Methode?"
+      - frage: "Welche Faustregel gilt für einen Parameter in der Methode statt im Konstruktor?"
         erklaerung: "Wenn nur eine einzelne Methode den Service braucht, reicht der Parameter dort."
         antworten:
           - { text: "Wenn nur eine einzelne Methode den Service braucht", richtig: true }
-          - { text: "Wenn der Service in keiner Methode gebraucht wird", richtig: false }
-          - { text: "Wenn der Controller keine Methoden hat", richtig: false }
+          - { text: "Wenn der Service in jeder Methode des Controllers gebraucht wird", richtig: false }
+          - { text: "Wenn der Service nur im Konstruktor gebraucht wird", richtig: false }
     aufgaben:
       - typ: fehler_finden
         anweisung: Tippe die Zeile an, die gegen das Prinzip der Dependency Injection verstößt.
@@ -339,6 +354,8 @@ abschnitte:
       Der Service setzt das Interface um:
 
       ```php
+      use App\Contracts\KennzahlenBerechnung;
+
       class KennzahlenService implements KennzahlenBerechnung
       ```
 
@@ -376,8 +393,8 @@ abschnitte:
         erklaerung: "Ein Interface lässt sich nicht mit `new` anlegen. Laravel muss wissen, welche Klasse es liefern soll."
         antworten:
           - { text: "Laravel muss wissen, welche Klasse es liefern soll.", richtig: true }
-          - { text: "Weil Interfaces sonst von Composer gelöscht werden.", richtig: false }
-          - { text: "Weil Interfaces immer verschlüsselt gespeichert werden.", richtig: false }
+          - { text: "Weil Interfaces nur im Konstruktor erlaubt sind.", richtig: false }
+          - { text: "Weil Interfaces sonst nicht in `routes/api.php` stehen dürfen.", richtig: false }
       - frage: "Wo legst du das Binding in der Regel an?"
         erklaerung: "In der Methode `register` eines Service Providers, zum Beispiel im `AppServiceProvider`."
         antworten:
@@ -389,7 +406,7 @@ abschnitte:
         antworten:
           - { text: "Die Klasse wird bei jedem Aufruf neu und mehrfach erzeugt.", richtig: false }
           - { text: "Die Klasse wird nur einmal erzeugt und wiederverwendet.", richtig: true }
-          - { text: "Die Klasse wird gar nicht mehr in den Container gelegt.", richtig: false }
+          - { text: "Die Klasse wird bei jeder Anfrage von der Datenbank geladen.", richtig: false }
     aufgaben:
       - typ: begriff_finden
         anweisung: Welches Wort ist gemeint?
@@ -400,7 +417,7 @@ abschnitte:
         optionen:
           - Binding
           - Routing
-          - Caching
+          - Middleware
       - typ: code_puzzle
         anweisung: Ordne das Binding im Service Provider.
         erklaerung: "Erst die Methode `register`, dann das Binding von Interface auf Klasse."
@@ -410,7 +427,7 @@ abschnitte:
           - '    $this->app->bind(KennzahlenBerechnung::class, KennzahlenService::class);'
           - '}'
         ablenker:
-          - '    $this->app->delete(KennzahlenBerechnung::class);'
+          - '    $this->app->forget(KennzahlenBerechnung::class);'
       - typ: ausgabe_vorhersagen
         anweisung: Der Controller verlangt `KennzahlenBerechnung`, es gibt aber kein Binding. Was passiert?
         erklaerung: "Laravel kann ein Interface nicht mit `new` anlegen. Ohne Binding weiß der Container nicht, was er liefern soll, und meldet einen Fehler."
@@ -447,10 +464,12 @@ abschnitte:
       $this->app->instance(KennzahlenBerechnung::class, new FesteKennzahlen());
       ```
 
-      Danach ruft der Test den Endpunkt auf und prüft die Antwort. Der Controller bekommt den
-      Ersatz, ohne dass du ihn änderst. Den Test schreibst du mit den Werkzeugen aus Woche 3.
-      Weil die Middleware aus Woche 5 den Endpunkt schützt, sendet der Test den Header
-      `X-API-Key` mit einem erfundenen Schlüssel aus der Testumgebung mit.
+      Die Testing-Doku zeigt dafür auch die Kurzform `$this->instance(...)`. Sie tut dasselbe.
+
+      Ruft der Test danach den Endpunkt auf, bekommt der Controller den Ersatz, ohne dass du ihn
+      änderst. Wie du einen Endpunkt in Laravel vollständig testest (Anfrage senden, Antwort
+      prüfen), lernst du in Woche 23. Heute geht es nur um das Prinzip: Der Container liefert, was
+      du ihm einträgst.
 
       Das hilft auch in der Praxis: Ein Service, der später Daten aus der Datenbank holt, lässt
       sich im Test durch einen Ersatz mit festen Daten ersetzen. Der Test läuft dann schnell und
@@ -463,21 +482,21 @@ abschnitte:
       - frage: "Was ist der große Vorteil von Dependency Injection beim Testen?"
         erklaerung: "Du kannst im Test die echte Klasse durch einen einfachen Ersatz austauschen, ohne den Controller zu ändern."
         antworten:
-          - { text: "Tests laufen dadurch ohne Container und ohne Laravel.", richtig: false }
-          - { text: "Tests brauchen dadurch keine Prüfungen der Antwort mehr.", richtig: false }
+          - { text: "Tests laufen dadurch ohne Datenbank und ohne PHP.", richtig: false }
+          - { text: "Tests müssen dadurch nie mehr angepasst werden.", richtig: false }
           - { text: "Du kannst die echte Klasse durch einen Ersatz austauschen.", richtig: true }
       - frage: "Womit trägst du im Test ein fertiges Objekt in den Container ein?"
         erklaerung: "`$this->app->instance(Schnittstelle::class, $objekt)` trägt ein fertiges Objekt ein."
         antworten:
           - { text: "`$this->app->instance(...)`", richtig: true }
-          - { text: "`$this->app->delete(...)` für den Ersatz", richtig: false }
-          - { text: "`$this->app->route(...)` im Test", richtig: false }
+          - { text: "`$this->app->forget(...)` für den Ersatz", richtig: false }
+          - { text: "`$this->app->boot(...)` im Test", richtig: false }
       - frage: "Worauf achtest du bei einem Ersatz für Tests?"
         erklaerung: "Der Ersatz darf nur im Test eingetragen sein. Die echte Anwendung bindet weiter den echten Service."
         antworten:
           - { text: "Er muss in der echten Anwendung fest eingetragen werden.", richtig: false }
           - { text: "Er darf nur im Test eingetragen sein, nicht in der echten Anwendung.", richtig: true }
-          - { text: "Er muss denselben Namen wie die `.env` tragen.", richtig: false }
+          - { text: "Er muss in der Datei `.env` eingetragen werden.", richtig: false }
     aufgaben:
       - typ: ausgabe_vorhersagen
         anweisung: Der Test trägt den Ersatz `FesteKennzahlen` ein. Welche `gesamtMinuten` liefert der Endpunkt?
@@ -504,12 +523,12 @@ abschnitte:
       - typ: begriff_finden
         anweisung: Welches Wort ist gemeint?
         erklaerung: "Der Container (genauer: der Service Container) verwaltet die Klassen und liefert ihre Abhängigkeiten."
-        beschreibung: Der Teil von Laravel, der Klassen verwaltet und ihre Abhängigkeiten automatisch liefert Er ist wie ein Behälter, aus dem Klassen geholt werden.
+        beschreibung: Der Teil von Laravel, der Klassen verwaltet und ihre Abhängigkeiten automatisch liefert.
         begriff: Container
         modus: auswahl
         optionen:
           - Container
-          - Query Builder
+          - Middleware
           - Artisan
 test:
   zeitlimit_minuten: 30
@@ -517,7 +536,7 @@ test:
     - frage: "Was ist eine Abhängigkeit in der Programmierung?"
       erklaerung: "Eine Klasse, die eine andere Klasse braucht, um ihre Aufgabe zu erledigen."
       antworten:
-        - { text: "Eine Datei, die beim Start gelöscht wird", richtig: false }
+        - { text: "Ein Paket, das Composer für das Projekt herunterlädt", richtig: false }
         - { text: "Eine Klasse, die eine andere Klasse braucht", richtig: true }
         - { text: "Eine Route, die nur mit Schlüssel erreichbar ist", richtig: false }
     - frage: "Was beschreibt Dependency Injection?"
@@ -530,44 +549,44 @@ test:
       erklaerung: "Der Controller ist fest an die Klasse gebunden und kaum mit einem Ersatz testbar."
       antworten:
         - { text: "Er ist fest an die Klasse gebunden und schwer testbar.", richtig: true }
-        - { text: "Er kann dadurch keine JSON-Antworten mehr senden.", richtig: false }
-        - { text: "Er wird dadurch von der Middleware abgelehnt.", richtig: false }
+        - { text: "Er kann dadurch keine Routen mehr aufrufen.", richtig: false }
+        - { text: "Er wird dadurch nur noch beim ersten Aufruf geladen.", richtig: false }
     - frage: "Was gehört laut dieser Woche in einen Service?"
       erklaerung: "Die fachliche Logik, zum Beispiel die Berechnung der Kennzahlen."
       antworten:
         - { text: "Die fachliche Logik, zum Beispiel eine Berechnung", richtig: true }
-        - { text: "Die Antwort-Header des gesamten Servers", richtig: false }
-        - { text: "Die Konfiguration der Datenbankverbindung", richtig: false }
+        - { text: "Die Registrierung aller Routen der Anwendung", richtig: false }
+        - { text: "Die Werte aus der Datei `.env` des Servers", richtig: false }
     - frage: "Welchen Ordner schreibt Laravel für Services vor?"
       erklaerung: "Keinen. `app/Services` ist nur eine Konvention."
       antworten:
         - { text: "Zwingend `app/Services`, sonst startet Laravel nicht.", richtig: false }
-        - { text: "Zwingend `config/services`, sonst fehlt der Service.", richtig: false }
+        - { text: "Nur `app/Models`, dort gehören Services nach der Doku hin.", richtig: false }
         - { text: "Keinen, `app/Services` ist nur eine Konvention.", richtig: true }
     - frage: "Wie bekommt ein Controller seinen Service per Konstruktor?"
       erklaerung: "Du nennst den Typ im Konstruktor. Der Service Container erkennt ihn und liefert das Objekt."
       antworten:
-        - { text: "Du erzeugst den Controller selbst in der Routendatei.", richtig: false }
+        - { text: "Du erzeugst den Controller selbst mit `new` in der Routendatei.", richtig: false }
         - { text: "Der Container liefert ihn anhand des Typs im Konstruktor.", richtig: true }
-        - { text: "Du liest den Service aus der Datei `.env` ein.", richtig: false }
+        - { text: "Du liest den Service aus der Konfiguration in `config/` ein.", richtig: false }
     - frage: "Was bewirkt `private KennzahlenService $kennzahlen` im Konstruktor?"
       erklaerung: "Constructor Promotion legt gleich eine private Eigenschaft an."
       antworten:
-        - { text: "Es macht den Service für alle Nutzer öffentlich.", richtig: false }
-        - { text: "Es löscht den Parameter nach dem Konstruktor.", richtig: false }
+        - { text: "Es macht den Service für alle anderen Klassen sichtbar.", richtig: false }
+        - { text: "Es kopiert den Service bei jedem Aufruf der Methode.", richtig: false }
         - { text: "Es legt gleich eine private Eigenschaft an.", richtig: true }
     - frage: "Warum schützt die Middleware den Endpunkt auch nach dem Umbau auf einen Service?"
       erklaerung: "Die Middleware läuft vor dem Controller. Wie der Controller seine Abhängigkeiten bekommt, ändert daran nichts."
       antworten:
-        - { text: "Der Service prüft den API-Schlüssel automatisch mit.", richtig: false }
+        - { text: "Der Service wiederholt die Prüfung des Schlüssels selbst.", richtig: false }
         - { text: "Sie läuft vor dem Controller, unabhängig vom Service.", richtig: true }
-        - { text: "Der Container ersetzt die Middleware beim Umbau.", richtig: false }
+        - { text: "Der Container übernimmt die Prüfung statt der Middleware.", richtig: false }
     - frage: "Warum braucht ein Interface ein Binding?"
       erklaerung: "Ein Interface lässt sich nicht mit `new` anlegen. Laravel muss wissen, welche Klasse es liefern soll."
       antworten:
         - { text: "Laravel muss wissen, welche Klasse es liefern soll.", richtig: true }
-        - { text: "Interfaces werden sonst automatisch gelöscht.", richtig: false }
-        - { text: "Interfaces dürfen sonst nur Tests aufrufen.", richtig: false }
+        - { text: "Interfaces lassen sich sonst nur in Tests verwenden.", richtig: false }
+        - { text: "Interfaces dürfen sonst keine Methoden enthalten.", richtig: false }
     - frage: "In welcher Methode legst du ein Binding üblicherweise an?"
       erklaerung: "In `register` eines Service Providers, zum Beispiel `AppServiceProvider`."
       antworten:
@@ -579,28 +598,28 @@ test:
       antworten:
         - { text: "`singleton` erzeugt die Klasse nur einmal und nutzt sie weiter.", richtig: true }
         - { text: "`singleton` erzeugt die Klasse bei jedem Aufruf neu.", richtig: false }
-        - { text: "`singleton` löscht das Interface aus dem Projekt.", richtig: false }
+        - { text: "`singleton` verbietet es, die Klasse zu verändern.", richtig: false }
     - frage: "Was passiert, wenn ein Controller ein Interface verlangt, aber kein Binding existiert?"
       erklaerung: "Der Container kann das Interface nicht auflösen und meldet einen Fehler."
       antworten:
-        - { text: "Der Container legt selbst eine passende Klasse an.", richtig: false }
-        - { text: "Der Controller läuft normal mit dem Wert null weiter.", richtig: false }
+        - { text: "Der Container wählt selbst eine passende Klasse im Projekt.", richtig: false }
+        - { text: "Der Controller bekommt den Wert null und läuft weiter.", richtig: false }
         - { text: "Der Container meldet einen Fehler.", richtig: true }
     - frage: "Womit trägst du im Test ein fertiges Ersatzobjekt in den Container ein?"
       erklaerung: "Mit `$this->app->instance(Interface::class, $objekt)`."
       antworten:
-        - { text: "Mit `$this->app->remove(...)`", richtig: false }
-        - { text: "Mit `$this->app->migrate(...)`", richtig: false }
+        - { text: "Mit `$this->app->forget(...)`", richtig: false }
+        - { text: "Mit `$this->app->boot(...)`", richtig: false }
         - { text: "Mit `$this->app->instance(...)`", richtig: true }
     - frage: "Wo darf ein Ersatz-Service für Tests eingetragen sein?"
       erklaerung: "Nur im Test. Die echte Anwendung bindet weiter den echten Service."
       antworten:
         - { text: "Nur im Test, nicht in der echten Anwendung", richtig: true }
         - { text: "Zusätzlich dauerhaft im `AppServiceProvider`", richtig: false }
-        - { text: "In der Datei `.env` auf dem Produktionsserver", richtig: false }
+        - { text: "In der Datei `.env.example` des Projekts", richtig: false }
     - frage: "Welche Prüfung gehört nach dem Umbau zur Wiederholung der Schutzmaßnahmen?"
       erklaerung: "Die Middleware muss noch am Endpunkt hängen. Das prüfst du mit `route:list -v` und einem Aufruf ohne Header."
       antworten:
-        - { text: "Ist der Service jetzt größer als der Controller?", richtig: false }
-        - { text: "Hängt die Middleware noch an der Route, und gibt es 401 ohne Header?", richtig: true }
-        - { text: "Wurde der Container einmal neu gestartet?", richtig: false }
+        - { text: "Liegt der Service im Ordner `app/Services` statt im Controller?", richtig: false }
+        - { text: "Hängt die Middleware noch an der Route, und kommt ohne Header 401?", richtig: true }
+        - { text: "Steht das Binding im `AppServiceProvider` und nicht in der `.env`?", richtig: false }

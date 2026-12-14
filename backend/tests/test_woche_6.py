@@ -18,6 +18,7 @@ QUELLEN_PRAEFIXE = (
     "https://www.php.net/manual/",
     "https://developer.mozilla.org/",
     "https://docs.djangoproject.com/",
+    "https://docs.python.org/",
 )
 
 
