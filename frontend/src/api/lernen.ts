@@ -238,7 +238,7 @@ export function useProjektPunkt(
 }
 
 /**
- * Lädt das Dashboard (XP, Level, Statistik, Abzeichen, Meilensteine).
+ * Lädt das Dashboard (Statistik, Abzeichen, Meilensteine).
  *
  * Wird nach jeder Änderung des Fortschritts neu geladen, weil es denselben
  * Abfrage-Schlüssel-Anfang nutzt.

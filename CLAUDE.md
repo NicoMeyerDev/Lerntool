@@ -3,9 +3,9 @@
 Diese Datei steuert Claude Code in diesem Projekt. Jede Sitzung hält sich strikt an diese Vorgaben. Der Nutzer ist Lernender und trifft keine technischen Entscheidungen: Die Regeln in dieser Datei ersetzen Rückfragen.
 
 ## 1. Projekt & Architektur
-*   **Ziel:** Persönliche Lern-App (PC und Handy als PWA): Lektionen, Quizze, Tests, Projekte, Auswertung, Fortschritt, Abzeichen. Erste Themen: PHP/Laravel und Englisch.
+*   **Ziel:** Persönliche Lern-App (PC und Handy, installierbar per Web-Manifest): Lektionen, Quizze, Tests, Projekte, Auswertung, Fortschritt, Abzeichen. Erste Themen: PHP/Laravel und Englisch.
 *   **Backend:** Python, Django, Django REST Framework, PostgreSQL. Hosting auf Render.
-*   **Frontend:** React, Vite, TypeScript (strict), Tailwind CSS, React Router, TanStack Query, vite-plugin-pwa. Tests mit Vitest und Testing Library.
+*   **Frontend:** React, Vite, TypeScript (strict), Tailwind CSS, React Router, TanStack Query (kein Service Worker, kein Offline-Modus). Tests mit Vitest und Testing Library.
 *   **Architektur:** Frontend und Backend strikt getrennt, Kommunikation nur über die REST-API. Geschäftslogik im Backend in Services, nicht in Views. Das Frontend enthält keine Geschäftslogik, nur Darstellung und Bedienung.
 *   **Verzeichnisse:** `/backend` (inkl. `/backend/tests`), `/frontend`, `/docs`, `/.claude/agents`
 
@@ -24,7 +24,7 @@ Diese Datei steuert Claude Code in diesem Projekt. Jede Sitzung hält sich strik
 
 ## 4. Frontend-Design
 *   Dunkler, moderner Gaming-Look: dunkler Hintergrund, kräftige Akzentfarben (z. B. Cyan und Violett), klare Typografie.
-*   Motivation sichtbar machen: Fortschrittsbalken, Statistiken, XP und Level, Abzeichen, Meilensteine, Wochen- und Tagesplan mit festen Blöcken (Vormittag Theorie, Nachmittag Praxis).
+*   Motivation sichtbar machen: Fortschrittsbalken, Statistiken, Abzeichen nur für echte Meilensteine. Keine XP, Level oder Serien (Neuplanung 2027, `docs/NEUPLANUNG_2027.md`).
 *   Mobile-first, große Touch-Flächen, gut lesbare Kontraste, Animationen dezent und abschaltbar (`prefers-reduced-motion`).
 *   Wiederverwendbare Komponenten, Farben und Abstände zentral als Design-Tokens.
 

@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-14
+- refactor: Aufräumen (G2): XP, Level und Level-3-Abzeichen entfernt, pausierte Themen (Feld `aktiv`, Migration 0003) ausgeblendet, Service Worker und `vite-plugin-pwa` entfernt, Web-Manifest als eigene Datei behalten.
 - docs: Neuplanung 2027 (G1): `docs/NEUPLANUNG_2027.md` ergänzt, `docs/LERNPLAN.md` umgeschrieben, Entscheidungen und offene Punkte übernommen, Backlog um Abschnitt G erweitert (F1 und F2 ersetzt). Keine Code-Änderung.
 
 ## 2026-11-09

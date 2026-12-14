@@ -9,10 +9,6 @@ import { mockeApi, renderMitProvidern, type Antwort } from './test/hilfen'
 
 /** Dashboard eines Nutzers mit etwas Fortschritt. */
 const DASHBOARD = {
-  xp: 130,
-  level: 2,
-  xp_im_level: 30,
-  xp_pro_level: 100,
   statistik: {
     abschnitte_gelesen: 3,
     abschnitte_gesamt: 12,
@@ -59,15 +55,14 @@ const startRouten = (dashboard: Antwort): Record<string, Antwort> => ({
 })
 
 describe('Dashboard', () => {
-  it('zeigt Level, XP-Balken, Kennzahlen und Trefferquote', async () => {
+  it('zeigt Kennzahlen und Trefferquote, aber keine XP und kein Level', async () => {
     mockeApi(startRouten({ json: DASHBOARD }))
     renderMitProvidern(<App />)
 
     const bereich = await screen.findByRole('region', { name: 'Dein Fortschritt' })
-    expect(await within(bereich).findByText('Insgesamt 130 XP')).toBeInTheDocument()
-    expect(
-      within(bereich).getByRole('progressbar', { name: '30 von 100 XP bis Level 3' }),
-    ).toHaveAttribute('aria-valuenow', '30')
+    expect(await within(bereich).findByText('3/12')).toBeInTheDocument()
+    expect(within(bereich).queryByText(/XP/)).not.toBeInTheDocument()
+    expect(within(bereich).queryByText('Level')).not.toBeInTheDocument()
     expect(within(bereich).getByText('3/12')).toBeInTheDocument()
     expect(within(bereich).getByText('Abschnitte gelesen', { selector: 'p' })).toBeInTheDocument()
     expect(within(bereich).getByText('75 %')).toBeInTheDocument()

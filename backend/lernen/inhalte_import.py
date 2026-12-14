@@ -430,6 +430,8 @@ def _lese_thema(ordner: Path, fehler: list[str]) -> tuple[dict[str, Any], list[_
         fehler.append(f"{ordner}: Ordnername muss ein Kurzname sein (Kleinbuchstaben, Ziffern, -)")
     if not isinstance(thema.get("beschreibung") or "", str):
         fehler.append(f"{datei}: „beschreibung“ muss Text sein")
+    if not isinstance(thema.get("aktiv", True), bool):
+        fehler.append(f"{datei}: „aktiv“ muss true oder false sein")
     thema["slug"] = ordner.name
     phasen: list[_Phase] = []
     for phasen_ordner in sorted(p for p in ordner.iterdir() if _ist_inhalt(p)):
@@ -626,6 +628,7 @@ def importiere_inhalte(wurzel: Path) -> ImportBericht:
                     "titel": str(daten["titel"]).strip(),
                     "beschreibung": str(daten.get("beschreibung") or "").strip(),
                     "reihenfolge": daten["reihenfolge"],
+                    "aktiv": daten.get("aktiv", True),
                 },
             )
             _raeume_reihenfolge_frei(thema.phasen.all())

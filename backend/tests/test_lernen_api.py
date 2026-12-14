@@ -46,6 +46,20 @@ def test_themenliste(client_angemeldet: APIClient, inhalte: Inhalte) -> None:
     assert [thema["slug"] for thema in antwort.json()] == ["php-laravel"]
 
 
+def test_pausiertes_thema_ist_nicht_erreichbar(
+    client_angemeldet: APIClient, inhalte: Inhalte
+) -> None:
+    """Pausierte Themen fehlen in der Liste und liefern 404, bleiben aber in der Datenbank."""
+    m.Thema.objects.create(titel="Englisch", slug="englisch", reihenfolge=2, aktiv=False)
+
+    liste = client_angemeldet.get(reverse("themen")).json()
+    detail = client_angemeldet.get(reverse("thema", kwargs={"slug": "englisch"}))
+
+    assert [thema["slug"] for thema in liste] == ["php-laravel"]
+    assert detail.status_code == 404
+    assert m.Thema.objects.filter(slug="englisch").exists()
+
+
 def test_thema_mit_gliederung(client_angemeldet: APIClient, inhalte: Inhalte) -> None:
     """Das Thema enthält Phasen mit Lektionen und Projektaufgaben."""
     antwort = client_angemeldet.get(reverse("thema", kwargs={"slug": "php-laravel"}))

@@ -1,9 +1,9 @@
 # Lerntool
 
-Persönliche Lern-App für PC und Handy (PWA) mit Lektionen, Quizzen, Tests, Projekten, Fortschritt, XP und Abzeichen. Erste Themen: PHP/Laravel, Englisch, AI Engineering sowie Wiederholungen zu Backend und DevSecOps.
+Persönliche Lern-App für PC und Handy (PWA) mit Lektionen, Quizzen, Tests, Projekten, Fortschritt und Abzeichen für echte Meilensteine. Erste Themen: PHP/Laravel, Englisch, AI Engineering sowie Wiederholungen zu Backend und DevSecOps.
 
 - **Backend:** Python, Django, Django REST Framework, PostgreSQL (`/backend`)
-- **Frontend:** React, Vite, TypeScript, Tailwind CSS, PWA (`/frontend`)
+- **Frontend:** React, Vite, TypeScript, Tailwind CSS, installierbar per Web-Manifest, ohne Service Worker (`/frontend`)
 - Beide sprechen nur über die REST-API miteinander. Die Lerninhalte liegen als YAML-Dateien in `backend/inhalte`.
 
 ## Inhaltsverzeichnis
@@ -161,7 +161,7 @@ npm run dev
 Dann **http://localhost:5173** öffnen und mit dem Nutzer aus `createsuperuser` anmelden. Beenden mit `Strg + C`.
 
 **Bedienung:**
-- Die Startseite zeigt Themen, Fortschritt, XP, Abzeichen und den Wochenplan. Der Wochenplan teilt Montag bis Donnerstag je vier Abschnitte und täglich einen Englisch-Abschnitt zu; jeder Eintrag ist anklickbar, Offenes früherer Tage steht unter „Nachholen“. Der Plan beginnt am Lernstart (`LERNTOOL_LERNSTART`, Standard 16.11.2026). Ein Klick auf ein Thema öffnet die Lektionen.
+- Die Startseite zeigt Themen, Fortschritt, Abzeichen und den Wochenplan. Der Wochenplan teilt Montag bis Donnerstag je vier Abschnitte und täglich einen Englisch-Abschnitt zu; jeder Eintrag ist anklickbar, Offenes früherer Tage steht unter „Nachholen“. Der Plan beginnt am Lernstart (`LERNTOOL_LERNSTART`, Standard 16.11.2026). Ein Klick auf ein Thema öffnet die Lektionen.
 - Eine Lektion zeigt einen Abschnitt pro Bildschirm. „Gelesen – weiter“ markiert ihn. Das Quiz wertet aus, sobald alle Fragen beantwortet sind.
 - Pro Themenfeld gibt es einen Test mit Zeitlimit und pro Themenblock ein Projekt mit Checkliste.
 - Der „Systemstatus“ unten auf der Startseite zeigt, ob Backend und Datenbank erreichbar sind.
@@ -195,7 +195,7 @@ Alle Endpunkte außer `health` und `login` brauchen den Header `Authorization: T
 | `GET /api/tests/<id>/`, `POST …/start/`, `POST …/abgabe/` | Test mit serverseitiger Uhr, Auswertung (`409` bei abgelaufener Zeit) |
 | `GET /api/projekte/<id>/`, `PUT …/punkte/<punkt_id>/` | Projektaufgabe, Checklistenpunkt abhaken |
 | `POST /api/abschnitte/<id>/gelesen/` | Abschnitt als gelesen markieren |
-| `GET /api/fortschritt/`, `GET /api/dashboard/` | Fortschritt, XP, Level, Abzeichen, Meilensteine |
+| `GET /api/fortschritt/`, `GET /api/dashboard/` | Fortschritt, Abzeichen, Meilensteine |
 | `GET /api/wochenplan/?datum=JJJJ-MM-TT` | Wochen- und Tagesplan (Mo–So) mit zugeteilten Abschnitten und Nachholen-Liste |
 
 ## Projektstruktur

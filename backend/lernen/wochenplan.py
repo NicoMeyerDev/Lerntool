@@ -287,7 +287,8 @@ def _lernreihenfolge(englisch: bool) -> list[_Eintrag]:
         Die Abschnitte der gewählten Gruppe in fester Reihenfolge.
     """
     abfrage = (
-        Abschnitt.objects.select_related("lektion__phase__thema")
+        Abschnitt.objects.filter(lektion__phase__thema__aktiv=True)
+        .select_related("lektion__phase__thema")
         .defer("inhalt")
         .order_by(
             "lektion__phase__thema__reihenfolge",

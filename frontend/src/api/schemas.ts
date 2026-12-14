@@ -152,12 +152,8 @@ export const projektSchema = z.object({
 })
 export type Projekt = z.infer<typeof projektSchema>
 
-/** Dashboard: Statistiken, XP, Level, Abzeichen und Meilensteine (Berechnung im Backend). */
+/** Dashboard: Statistiken, Abzeichen und Meilensteine (Berechnung im Backend). */
 export const dashboardSchema = z.object({
-  xp: z.number(),
-  level: z.number(),
-  xp_im_level: z.number(),
-  xp_pro_level: z.number(),
   statistik: z.object({
     abschnitte_gelesen: z.number(),
     abschnitte_gesamt: z.number(),

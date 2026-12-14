@@ -289,3 +289,10 @@ Grundlage: `docs/NEUPLANUNG_2027.md`. Sie ergänzt die `CLAUDE.md`. Wo beide sic
 12. **Neueste Laravel-Version** als Annahme für alle Inhalte. Version vor jeder Lektion auf laravel.com/docs prüfen.
 13. **Backlog F1 und F2 sind ersetzt durch Abschnitt G.** Die Themen aus F2 gehen in die Stufen 1 bis 4 auf.
 14. **Rollen:** Die Lern-App baut Claude Code komplett. Im Jahresprojekt-Repo baut der Lernende das Backend selbst, Claude ist dort Mentor (Vorlage `CLAUDE_JAHRESPROJEKT.md`).
+
+## 2026-12-14 – G2 Aufräumen
+
+- **XP, Level und Level-3-Abzeichen entfernt**, ebenso der XP-Meilenstein. Die API `/api/dashboard/` liefert die Felder `xp`, `level`, `xp_im_level` und `xp_pro_level` nicht mehr. Eine Tages-Serie gab es im Code nie. Übrig bleiben Statistik, Themenfortschritt, vier Abzeichen für echte Meilensteine und zwei Meilenstein-Zähler. Alternative: Felder leer weiterliefern (toter Code).
+- **Pausierte Themen per Feld `aktiv` am Thema** (Migration `0003_thema_aktiv`, Standard `true`). Im `thema.yaml` steht `aktiv: false` bei Englisch, AI Engineering, Backend-Wiederholung, DevSecOps-Wiederholung und Django-Laravel-Vergleich. Der Import liest das Feld. Themenliste, Themen-Detail, Dashboard und Wochenplan zeigen nur aktive Themen. Die Inhalte bleiben in Repo und Datenbank. Alternative: Konstante mit Slugs im Code (nicht pro Thema pflegbar). Direkte Adressen einzelner Lektionen sind noch erreichbar, G3 legt die Struktur neu an.
+- **Service Worker entfernt, Manifest behalten:** `vite-plugin-pwa` ist deinstalliert, das Manifest liegt als `frontend/public/manifest.webmanifest` und ist in `index.html` verlinkt. Die App bleibt installierbar (Manifest und HTTPS), es gibt keinen Offline-Modus. Der Build erzeugt kein `sw.js`. Noch nicht getestet: die Installation auf einem echten Gerät, weil es kein Hosting mit HTTPS gibt.
+- **`CLAUDE.md` angepasst** (Abschnitt 1 und 4): kein `vite-plugin-pwa`, keine XP und Level mehr.
