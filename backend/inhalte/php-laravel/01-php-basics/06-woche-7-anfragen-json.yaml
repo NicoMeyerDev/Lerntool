@@ -253,8 +253,8 @@ abschnitte:
 
       Das Prüfen von Hand ist mühsam und fehleranfällig. Laravel hat dafür eine eigene
       **Validierung**, die du in Woche 13 kennenlernst. Bis dahin prüfst du so von Hand. Laravel antwortet bei
-      einem Validierungsfehler in JSON-Anfragen meist mit **422** statt 400. Du kannst dann beides
-      unterscheiden. Das Prinzip bleibt dasselbe: **Erst prüfen, dann benutzen.**
+      einem Validierungsfehler in JSON-Anfragen meist mit **422** statt 400. Beide Codes sind gültig. Wichtig
+      ist, dass du sie in der API-Doku festhältst. Das Prinzip bleibt dasselbe: **Erst prüfen, dann benutzen.**
     quiz:
       - frage: "Warum ist `(int) \"abc\"` für Eingaben gefährlich?"
         erklaerung: "Die Umwandlung ergibt still `0`. Der Fehler bleibt unsichtbar, und du rechnest mit einem falschen Wert."
@@ -524,7 +524,7 @@ test:
       erklaerung: "Es prüft nur, ob es eine ganze Zahl ist. Die Grenzen, zum Beispiel 1 bis 30, prüfst du selbst."
       antworten:
         - { text: "Ob der Aufrufer den Header `X-API-Key` gesendet hat.", richtig: false }
-        - { text: "Ob der Query-String ein Fragezeichen enthält.", richtig: false }
+        - { text: "Ob die Zahl eine Dezimalstelle hat.", richtig: false }
         - { text: "Ob die Zahl in einem erlaubten Bereich liegt, etwa 1 bis 30.", richtig: true }
     - frage: "Welcher Statuscode passt zu einer ungültigen Eingabe?"
       erklaerung: "400 steht für eine fehlerhafte Anfrage."
