@@ -1,0 +1,545 @@
+titel: "Woche 10: Eloquent und Query Builder"
+zusammenfassung: Die zweite Woche der Stufe 2. Du speicherst Trainingseinheiten in der Datenbank, liest sie gefiltert und sortiert wieder aus und lernst, warum Eingaben nie direkt in eine SQL-Abfrage gehören.
+woche: 10
+ziel: Du kannst Datensätze mit Eloquent anlegen und lesen, Abfragen mit `where` und `orderBy` bauen und erklären, wie SQL-Injection entsteht und wie du sie verhinderst.
+sinn: Fast jede Anfrage an deine API liest oder schreibt Daten. Wer Abfragen sicher baut, schützt die Datenbank vor Eingaben von außen.
+zeit: "5 Kapitel à 20 bis 30 Minuten, dazu der Projekttag am Freitag"
+quellen:
+  - titel: Laravel – Eloquent, Einstieg und Modelle
+    url: https://laravel.com/docs/13.x/eloquent
+  - titel: Laravel – Query Builder
+    url: https://laravel.com/docs/13.x/queries
+  - titel: Laravel – Datenbank, Einstieg und Roh-Abfragen
+    url: https://laravel.com/docs/13.x/database
+  - titel: Laravel – Antworten (Responses)
+    url: https://laravel.com/docs/13.x/responses
+  - titel: Laravel – Eloquent Collections
+    url: https://laravel.com/docs/13.x/eloquent-collections
+  - titel: OWASP – SQL Injection
+    url: https://owasp.org/www-community/attacks/SQL_Injection
+  - titel: OWASP – SQL Injection Prevention Cheat Sheet
+    url: https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html
+  - titel: Django – Sicherheit, Schutz vor SQL-Injection
+    url: https://docs.djangoproject.com/en/stable/topics/security/
+projekttag:
+  titel: SQL-Injection
+  bauteil: datenbank-import-openapi-tests
+  beschreibung: |
+    Du speicherst Trainingseinheiten, fragst sie ab und prüfst, ob Eingaben die Abfrage verändern
+    können. Du arbeitest nur in deinem eigenen Projekt auf deinem Rechner, mit erfundenen
+    Beispieldaten.
+
+    **Aufgabe 1 – Speichern:** Lege für `TrainingSession` einen Endpunkt `POST /api/sessions`
+    an, der eine Einheit mit festen Beispielwerten speichert (`new TrainingSession()`,
+    Eigenschaften setzen, `save()`). Rufe ihn mit `curl -X POST` oder einem Werkzeug wie
+    Postman dreimal auf und ändere die Werte im Code zwischen den Aufrufen.
+
+    **Aufgabe 2 – Abfragen:** Baue `GET /api/sessions`. Der Endpunkt liest den Parameter
+    `min_minuten` aus dem Query-String (Woche 7: mit `filter_var` prüfen, bei Fehler 400),
+    filtert mit `where('minuten', '>=', ...)`, sortiert mit `orderBy('datum', 'desc')` und gibt
+    die Treffer als JSON zurück.
+
+    **Aufgabe 3 – Störversuche:** Rufe den Endpunkt mit `min_minuten=30`, `min_minuten=abc`,
+    `min_minuten=30 OR 1=1` und `min_minuten='` auf. Lege eine Tabelle mit den Spalten *Eingabe*,
+    *Antwort*, *abgelehnt durch die Prüfung* und *wäre durch die Bindung unschädlich* an.
+    Entferne danach zum Test kurz die Prüfung mit `filter_var` und reiche den Wert direkt an
+    `where` weiter. Was passiert jetzt mit den vier Eingaben? Bringe die Prüfung danach wieder an.
+
+    **Aufgabe 4 – Absichtlich unsicher:** Schreibe in einer Wegwerf-Route eine Abfrage, die den
+    Wert mit `.` in den SQL-Text einsetzt, und rufe sie mit einem Wert wie `x' OR '1'='1` auf.
+    Was passiert? Dabei gelten feste Regeln:
+
+    - Die Route läuft nur auf deinem Rechner mit deiner lokalen Übungs-Datenbank und
+      erfundenen Daten, nie gegen einen Server oder echte Daten.
+    - Du nutzt nur lesende Beispielwerte wie oben, keine Befehle, die Daten ändern oder löschen.
+    - Du schützt die Route mit `abort_unless(app()->environment('local'), 404);` als erster Zeile.
+    - Du löschst die Route danach wieder und prüfst mit `git status`, dass sie nicht
+      eingecheckt oder hochgeladen wird.
+
+    **Aufgabe 5 – Sortierung:** Erlaube dem Aufrufer, mit `?sortierung=datum` oder
+    `?sortierung=minuten` zu sortieren. Erlaube nur diese beiden Namen (Liste prüfen) und lehne
+    alles andere mit 400 ab.
+abschnitte:
+  - titel: Datensätze anlegen und speichern
+    schwierigkeit: 1
+    inhalt: |
+      In Woche 9 hast du Tabellen und Modelle angelegt. Jetzt füllst du sie. Ein Modell steht für
+      eine Zeile der Tabelle. Zum Speichern legst du ein neues Objekt an, setzt seine
+      Eigenschaften und rufst `save()` auf:
+
+      ```php
+      $session = new TrainingSession();
+      $session->datum = '2027-06-01';
+      $session->minuten = 45;
+      $session->save();
+      ```
+
+      Eine Zeile der Tabelle heißt auch **Datensatz**. Jede Eigenschaft gehört zu einer Spalte der Tabelle. Beim Speichern trägt Laravel auch die
+      Spalten `created_at` und `updated_at` selbst ein, wenn deine Migration `timestamps()`
+      enthält (Woche 9).
+
+      **Bild:** Das Modell ist ein leeres Formular. Du füllst die Felder aus, und `save()` legt
+      es in der Tabelle ab.
+
+      **Hinweis:** Es gibt auch eine Kurzform, die ein ganzes Array auf einmal übergibt. Sie hat
+      eine Sicherheitsfalle und kommt in Woche 11. Bis dahin setzt du die Eigenschaften einzeln.
+
+      **Python-Brücke:** Das entspricht in Django einem Modell-Objekt mit `session.save()`.
+    quiz:
+      - frage: "Was macht `$session->save()`, wenn `$session` ein neues Objekt ist?"
+        erklaerung: "`save()` legt die Zeile in der Tabelle an. Hat die Tabelle die Spalten `created_at` und `updated_at`, trägt Laravel sie selbst ein."
+        antworten:
+          - { text: "Es legt eine neue Zeile in der Tabelle an.", richtig: true }
+          - { text: "Es löscht alle Zeilen der Tabelle.", richtig: false }
+          - { text: "Es legt eine neue Migration für die Spalte an.", richtig: false }
+      - frage: "Wozu gehört die Eigenschaft `$session->minuten`?"
+        erklaerung: "Jede Eigenschaft des Modells gehört zu einer Spalte der Tabelle."
+        antworten:
+          - { text: "Zur Route `minuten` in der Routen-Datei", richtig: false }
+          - { text: "Zur Variable `minuten` in der `.env`", richtig: false }
+          - { text: "Zur Spalte `minuten` der Tabelle", richtig: true }
+      - frage: "Warum setzt du die Eigenschaften bis Woche 11 einzeln?"
+        erklaerung: "Die Kurzform mit einem Array hat eine Sicherheitsfalle, die Woche 11 erklärt."
+        antworten:
+          - { text: "Die Kurzform mit Array ist in Laravel entfernt worden.", richtig: false }
+          - { text: "Die Kurzform mit Array hat eine Sicherheitsfalle.", richtig: true }
+          - { text: "Die Kurzform mit Array speichert nur Zahlen.", richtig: false }
+    aufgaben:
+      - typ: begriff_finden
+        anweisung: Welches Wort ist gemeint?
+        erklaerung: "Ein Datensatz ist eine einzelne Zeile in einer Tabelle, zum Beispiel eine Trainingseinheit."
+        beschreibung: Eine einzelne Zeile einer Tabelle, zum Beispiel eine Trainingseinheit.
+        begriff: Datensatz
+        modus: auswahl
+        optionen:
+          - Datensatz
+          - Migration
+          - Middleware
+      - typ: code_puzzle
+        anweisung: Ordne die Zeilen, die eine Einheit anlegen und speichern.
+        erklaerung: "Erst das Objekt anlegen, dann die Eigenschaft setzen, am Ende speichern."
+        zeilen:
+          - "$session = new TrainingSession();"
+          - "$session->minuten = 45;"
+          - "$session->save();"
+        ablenker:
+          - "$session->store();"
+      - typ: fehler_finden
+        anweisung: Die Einheit landet nicht in der Datenbank. Tippe die Zeile an, nach der `$session->save();` fehlt.
+        erklaerung: "Nach dem Setzen der Eigenschaften muss `save()` folgen. Ohne `save()` bleibt die Einheit nur im Speicher."
+        code:
+          - "$session = new TrainingSession();"
+          - "$session->datum = '2027-06-01';"
+          - "$session->minuten = 45;"
+          - "return response()->json(['ok' => true], 201);"
+        fehlerzeile: 3
+  - titel: Datensätze lesen
+    schwierigkeit: 1
+    inhalt: |
+      Zum Lesen nutzt du Methoden des Modells:
+
+      * `TrainingSession::all()` liefert alle Zeilen.
+      * `TrainingSession::find(3)` liefert die Zeile mit der `id` 3 oder `null`, wenn es sie nicht
+        gibt.
+      * `TrainingSession::findOrFail(3)` wirft stattdessen eine Exception, die Laravel in eine
+        Antwort mit Status **404** umwandelt, wenn niemand sie abfängt.
+      * `TrainingSession::count()` zählt die Zeilen.
+
+      Mehrere Zeilen kommen als **Collection** zurück. Das ist eine Liste mit Zusatzfunktionen.
+      Du gehst sie mit `foreach` durch, so wie ein Array. Gibst du eine Collection oder ein
+      Modell aus einem Controller zurück, macht Laravel daraus JSON.
+
+      **Merke:** `find` kann `null` liefern. Prüfe das, bevor du auf eine Eigenschaft zugreifst,
+      sonst bekommst du einen Fehler.
+
+      **Python-Brücke:** `all()` entspricht `Model.objects.all()` in Django, `find` entspricht
+      `Model.objects.get(pk=...)`. Der Unterschied: Django wirft bei einem fehlenden Eintrag
+      eine Exception, `find` in Laravel liefert `null`.
+    quiz:
+      - frage: "Was liefert `TrainingSession::find(999)`, wenn es keine Zeile mit dieser `id` gibt?"
+        erklaerung: "`find` liefert `null`, wenn die Zeile fehlt. `findOrFail` wirft dagegen eine Exception."
+        antworten:
+          - { text: "Eine leere Collection", richtig: false }
+          - { text: "`null`", richtig: true }
+          - { text: "Eine Zeile mit der `id` 0", richtig: false }
+      - frage: "Was passiert, wenn `findOrFail(999)` keine Zeile findet und niemand die Exception abfängt?"
+        erklaerung: "Laravel wandelt die Exception in eine Antwort mit Status 404 um."
+        antworten:
+          - { text: "Laravel antwortet mit dem Status 404.", richtig: true }
+          - { text: "Laravel antwortet mit dem Status 200 und leerem Inhalt.", richtig: false }
+          - { text: "Laravel legt die Zeile mit der `id` 999 an.", richtig: false }
+      - frage: "Was bekommst du von `TrainingSession::all()` zurück?"
+        erklaerung: "Eine Collection mit allen Zeilen. Du kannst sie mit `foreach` durchgehen."
+        antworten:
+          - { text: "Eine einzelne Zeile, die erste der Tabelle", richtig: false }
+          - { text: "Die Zahl der Zeilen in der Tabelle", richtig: false }
+          - { text: "Eine Collection mit allen Zeilen", richtig: true }
+    aufgaben:
+      - typ: begriff_finden
+        anweisung: Welches Wort ist gemeint?
+        erklaerung: "Eine Collection ist eine Liste von Modellen mit Zusatzfunktionen, die du mit `foreach` durchgehst."
+        beschreibung: Eine Liste von Modellen mit Zusatzfunktionen, die du wie ein Array mit foreach durchgehen kannst.
+        begriff: Collection
+        modus: auswahl
+        optionen:
+          - Collection
+          - Container
+          - Controller
+      - typ: ausgabe_vorhersagen
+        anweisung: Die Tabelle hat nur die Zeilen mit den `id` 1, 2 und 3. Was gibt `var_dump` aus?
+        erklaerung: "Die `id` 999 gibt es nicht. `find` liefert dann `null`."
+        code: |
+          $session = TrainingSession::find(999);
+          var_dump($session);
+        optionen:
+          - "NULL"
+          - "bool(false)"
+          - "object(App\\Models\\TrainingSession)"
+        richtig: 0
+      - typ: fehler_finden
+        anweisung: Tippe die Zeile an, die abstürzt, wenn es die Einheit nicht gibt.
+        erklaerung: "`find` kann `null` liefern. Dann ist der Zugriff auf `->minuten` ein Fehler. Prüfe vorher auf `null` oder nutze `findOrFail`."
+        code:
+          - "public function show(int $id): JsonResponse"
+          - "{"
+          - "    $session = TrainingSession::find($id);"
+          - "    return response()->json(['minuten' => $session->minuten]);"
+          - "}"
+        fehlerzeile: 4
+  - titel: Abfragen mit where und orderBy
+    schwierigkeit: 2
+    inhalt: |
+      Meist willst du nicht alles, sondern eine Auswahl. Dafür baust du eine **Abfrage** aus
+      Bausteinen und holst das Ergebnis am Ende mit `get()`:
+
+      ```php
+      $sessions = TrainingSession::where('minuten', '>', 30)
+          ->orderBy('datum', 'desc')
+          ->get();
+      ```
+
+      Die Bausteine:
+
+      * `where('minuten', '>', 30)` behält nur Zeilen, in denen `minuten` größer als 30 ist.
+      * `orderBy('datum', 'desc')` sortiert absteigend (`desc`). Ohne `desc` sortiert Laravel
+        aufsteigend (`asc`).
+      * `first()` holt nur die erste passende Zeile (oder `null`).
+      * `count()` zählt die Treffer.
+
+      **Wichtig:** Ohne `get()` (oder `first()`, `count()`) wird nichts abgefragt. Du hast dann nur
+      die Beschreibung der Abfrage in der Hand, nicht das Ergebnis.
+
+      **Bild:** Du füllst einen Bestellzettel aus (`where`, `orderBy`). Erst `get()` schickt ihn ab.
+
+      **Python-Brücke:** Das entspricht `filter()` und `order_by()` in Django. Dort wird die
+      Abfrage ebenfalls erst beim Auslesen ausgeführt.
+    quiz:
+      - frage: "Was macht `->where('minuten', '>', 30)`?"
+        erklaerung: "Es behält nur Zeilen, in denen `minuten` größer als 30 ist."
+        antworten:
+          - { text: "Es setzt die Minuten aller Zeilen auf 30.", richtig: false }
+          - { text: "Es löscht alle Zeilen mit mehr als 30 Minuten.", richtig: false }
+          - { text: "Es behält nur Zeilen mit mehr als 30 Minuten.", richtig: true }
+      - frage: "Was bewirkt `->orderBy('datum', 'desc')`?"
+        erklaerung: "Es sortiert absteigend, also die neuesten Einträge zuerst."
+        antworten:
+          - { text: "Es sortiert nach Datum, die ältesten zuerst.", richtig: false }
+          - { text: "Es sortiert nach Datum, die neuesten zuerst.", richtig: true }
+          - { text: "Es löscht die Einträge mit dem ältesten Datum.", richtig: false }
+      - frage: "Wann wird die Abfrage tatsächlich an die Datenbank geschickt?"
+        erklaerung: "Erst mit `get()`, `first()` oder `count()`. Vorher ist es nur die Beschreibung der Abfrage."
+        antworten:
+          - { text: "Wenn du `get()`, `first()` oder `count()` aufrufst", richtig: true }
+          - { text: "Sobald du `where()` aufrufst", richtig: false }
+          - { text: "Sobald du das Modell anlegst", richtig: false }
+    aufgaben:
+      - typ: begriff_finden
+        anweisung: Welches Wort ist gemeint?
+        erklaerung: "Eine Abfrage beschreibt, welche Zeilen du aus der Datenbank haben willst."
+        beschreibung: Die Beschreibung, welche Zeilen du aus der Datenbank haben willst, aufgebaut mit Bausteinen wie where und orderBy.
+        begriff: Abfrage
+        modus: auswahl
+        optionen:
+          - Abfrage
+          - Migration
+          - Antwort
+      - typ: ausgabe_vorhersagen
+        anweisung: "Die Tabelle hat drei Einheiten mit 30, 45 und 60 Minuten. Was gibt `count()` aus?"
+        erklaerung: "Mehr als 40 Minuten haben die Einheiten mit 45 und 60 Minuten. Das sind zwei."
+        code: |
+          $anzahl = TrainingSession::where('minuten', '>', 40)->count();
+          echo $anzahl;
+        optionen:
+          - "3"
+          - "2"
+          - "1"
+        richtig: 1
+      - typ: code_puzzle
+        anweisung: Ordne die Abfrage, die lange Einheiten sortiert holt.
+        erklaerung: "Erst `where`, dann `orderBy`, am Ende `get()`, das die Abfrage ausführt."
+        zeilen:
+          - "$sessions = TrainingSession::where('minuten', '>', 30)"
+          - "    ->orderBy('datum', 'desc')"
+          - "    ->get();"
+        ablenker:
+          - "    ->fetch();"
+  - titel: Query Builder und rohes SQL
+    schwierigkeit: 2
+    inhalt: |
+      Hinter Eloquent arbeitet der **Query Builder**. Du kannst ihn auch ohne Modell nutzen,
+      direkt auf einer Tabelle. Dafür gibt es die Laravel-Klasse `DB`:
+
+      ```php
+      $rows = DB::table('training_sessions')
+          ->where('minuten', '>', 30)
+          ->get();
+      ```
+
+      Der Query Builder baut aus deinen Bausteinen den **SQL**-Text, die Sprache der Datenbank.
+      Der Befehl oben wird ungefähr zu `select * from training_sessions where minuten > 30`.
+
+      Den Wert `30` setzt der Query Builder dabei nicht einfach in den Text ein. Er übergibt ihn
+      getrennt als **Parameter** (**Parameterbindung**). Die Datenbank behandelt ihn damit immer
+      als Wert und nie als Teil des Befehls. Die Laravel-Doku sagt dazu, dass der Query Builder
+      Parameterbindung nutzt und man Strings, die als Wert übergeben werden, nicht extra
+      bereinigen muss.
+
+      Es gibt auch **rohes SQL**, bei dem du den Befehl selbst als Text schreibst:
+
+      ```php
+      $rows = DB::select('select * from players where kuerzel = ?', ['AB']);
+      ```
+
+      Das Fragezeichen ist ein Platzhalter. Der Wert steht im zweiten Argument und wird gebunden.
+
+      **Merke:** Rohes SQL ist erlaubt, aber nur mit Platzhaltern. Setzt du Eingaben mit `.` in den
+      Text ein, umgehst du den Schutz.
+    quiz:
+      - frage: "Wozu dient das Fragezeichen in `DB::select('... where kuerzel = ?', ['AB'])`?"
+        erklaerung: "Es ist ein Platzhalter. Der Wert steht im zweiten Argument und wird getrennt gebunden."
+        antworten:
+          - { text: "Es markiert, dass die Abfrage nicht ausgeführt wird.", richtig: false }
+          - { text: "Es ist ein Platzhalter, der Wert wird getrennt gebunden.", richtig: true }
+          - { text: "Es bedeutet, dass die Spalte leer sein darf.", richtig: false }
+      - frage: "Was bewirkt die Parameterbindung?"
+        erklaerung: "Die Datenbank behandelt den Wert immer als Wert und nie als Teil des SQL-Befehls."
+        antworten:
+          - { text: "Die Datenbank speichert den Wert verschlüsselt ab.", richtig: false }
+          - { text: "Die Datenbank prüft, ob der Wert eine Zahl ist.", richtig: false }
+          - { text: "Die Datenbank behandelt den Wert nicht als Teil des Befehls.", richtig: true }
+      - frage: "Was ist SQL?"
+        erklaerung: "SQL ist die Sprache, in der Datenbanken ihre Befehle bekommen, zum Beispiel `select`."
+        antworten:
+          - { text: "Die Sprache, in der Datenbanken Befehle bekommen", richtig: true }
+          - { text: "Ein Paketmanager für PHP-Bibliotheken", richtig: false }
+          - { text: "Eine Datei, in der Laravel die Routen speichert", richtig: false }
+    aufgaben:
+      - typ: begriff_finden
+        anweisung: Welches Wort ist gemeint?
+        erklaerung: "Bei der Parameterbindung wird der Wert getrennt vom SQL-Text an die Datenbank übergeben."
+        beschreibung: Das Verfahren, bei dem ein Wert getrennt vom SQL-Text an die Datenbank übergeben wird und so nie als Befehl gilt.
+        begriff: Parameterbindung
+        modus: auswahl
+        optionen:
+          - Parameterbindung
+          - Validierung
+          - Dokumentation
+      - typ: fehler_finden
+        anweisung: Tippe die Zeile an, die den Wert ohne Platzhalter in den SQL-Text einsetzt.
+        erklaerung: "Mit `.` wird der Wert Teil des SQL-Textes. Sicher ist ein Platzhalter `?` und der Wert im zweiten Argument."
+        code:
+          - "$kuerzel = $request->query('kuerzel', '');"
+          - "$sql = \"select * from players where kuerzel = '\" . $kuerzel . \"'\";"
+          - "$rows = DB::select($sql);"
+          - "return response()->json($rows);"
+        fehlerzeile: 2
+      - typ: code_puzzle
+        anweisung: Ordne die sichere rohe Abfrage mit Platzhalter.
+        erklaerung: "Der SQL-Text mit `?` steht zuerst, danach der Wert im Array als zweites Argument."
+        zeilen:
+          - "$rows = DB::select("
+          - "    'select * from players where kuerzel = ?',"
+          - "    [$kuerzel]"
+          - ");"
+        ablenker:
+          - "    'select * from players where kuerzel = ' . $kuerzel"
+  - titel: SQL-Injection erkennen und verhindern
+    schwierigkeit: 3
+    inhalt: |
+      Bei einer **SQL-Injection** schmuggelt ein Angreifer Befehle in eine Eingabe, und die
+      Anwendung führt sie als Teil der Abfrage aus. Das passiert, wenn du Eingaben mit `.` in den
+      SQL-Text einsetzt.
+
+      **Beispiel** (nur zur Veranschaulichung, so baust du es nie):
+
+      ```php
+      $sql = "select * from players where kuerzel = '" . $kuerzel . "'";
+      ```
+
+      Kommt als `kuerzel` der Wert `x' OR '1'='1`, lautet der Befehl:
+
+      ```sql
+      select * from players where kuerzel = 'x' OR '1'='1'
+      ```
+
+      `'1'='1'` ist immer wahr. Die Abfrage liefert jetzt **alle** Spieler. Mit anderen
+      Eingaben könnte jemand Daten ändern oder löschen.
+
+      **So verhinderst du es:**
+
+      * **Platzhalter und Parameterbindung:** Eloquent, der Query Builder und `DB::select` mit
+        `?` binden Werte getrennt. Für **Werte** entsteht die Lücke dort nicht. Das gilt nicht für
+        rohe Ausdrücke (zum Beispiel `whereRaw`, `DB::raw`) und nicht für Namen von Spalten.
+      * **Keine Eingaben im SQL-Text:** Setze Eingaben nie mit `.` in einen Befehl ein.
+      * **Spaltennamen sind eine Ausnahme:** Platzhalter gelten für Werte, nicht für Namen von
+        Spalten. Die Laravel-Doku warnt ausdrücklich davor, Spaltennamen (auch in `orderBy`) von
+        Eingaben bestimmen zu lassen. Erlaube nur Namen aus einer festen Liste.
+      * **Eingaben prüfen:** Prüfe Zahlen mit `filter_var` und Grenzen selbst (Woche 7). Das ist
+        eine zweite Schutzschicht.
+
+      **Python-Brücke:** Django schützt die Abfragen seiner QuerySets ebenfalls durch
+      Parameterbindung. Gefährlich wird es auch dort bei rohem SQL, in das man Text einsetzt.
+    quiz:
+      - frage: "Wodurch entsteht eine SQL-Injection?"
+        erklaerung: "Wenn Eingaben mit `.` in den SQL-Text eingesetzt werden, kann ein Angreifer den Befehl verändern."
+        antworten:
+          - { text: "Eine Eingabe wird in den SQL-Text eingesetzt.", richtig: true }
+          - { text: "Eine Eingabe ist länger als 255 Zeichen.", richtig: false }
+          - { text: "Eine Tabelle hat keine Spalte `id`.", richtig: false }
+      - frage: "Was liefert der Befehl `... where kuerzel = 'x' OR '1'='1'`?"
+        erklaerung: "`'1'='1'` ist immer wahr. Die Abfrage liefert deshalb alle Zeilen."
+        antworten:
+          - { text: "Nur die Zeile mit dem Kürzel `x`", richtig: false }
+          - { text: "Keine Zeile, weil der Befehl falsch ist", richtig: false }
+          - { text: "Alle Zeilen der Tabelle", richtig: true }
+      - frage: "Was gilt für Spaltennamen in `orderBy`, die aus einer Eingabe kommen?"
+        erklaerung: "Platzhalter schützen nur Werte, nicht Namen. Erlaube nur Namen aus einer festen Liste."
+        antworten:
+          - { text: "Setze sie einfach als Platzhalter `?` ein.", richtig: false }
+          - { text: "Erlaube nur Namen aus einer festen Liste.", richtig: true }
+          - { text: "Laravel prüft sie automatisch gegen die Tabelle.", richtig: false }
+    aufgaben:
+      - typ: begriff_finden
+        anweisung: Welches Wort ist gemeint?
+        erklaerung: "Bei einer SQL-Injection wird über eine Eingabe ein Befehl in die Abfrage eingeschleust."
+        beschreibung: Der Angriff, bei dem über eine Eingabe ein Befehl in eine Datenbankabfrage eingeschleust wird.
+        begriff: Injection
+        modus: auswahl
+        optionen:
+          - Injection
+          - Rollback
+          - Binding
+      - typ: ausgabe_vorhersagen
+        anweisung: "Die Tabelle hat zwei Spieler mit den Kürzeln AB und CD. Was gibt dieser Code aus?"
+        erklaerung: "Der Wert wird gebunden und bleibt ein Wert. Kein Spieler hat das Kürzel `x' OR '1'='1`, also gibt es null Treffer."
+        code: |
+          $kuerzel = "x' OR '1'='1";
+          $rows = DB::select('select * from players where kuerzel = ?', [$kuerzel]);
+          echo count($rows);
+        optionen:
+          - "2"
+          - "1"
+          - "0"
+        richtig: 2
+      - typ: fehler_finden
+        anweisung: Tippe die Zeile an, die dem Aufrufer erlaubt, den Spaltennamen frei zu wählen.
+        erklaerung: "Der Spaltenname kommt ungeprüft aus der Eingabe. Erlaube nur Namen aus einer festen Liste."
+        code:
+          - "$erlaubt = ['datum', 'minuten'];"
+          - "$spalte = $request->query('sortierung', 'datum');"
+          - "$sessions = TrainingSession::orderBy($spalte)->get();"
+          - "return response()->json($sessions);"
+        fehlerzeile: 3
+test:
+  zeitlimit_minuten: 30
+  fragen:
+    - frage: "Was macht `$session->save()` bei einem neuen Objekt?"
+      erklaerung: "Es legt eine neue Zeile in der Tabelle an."
+      antworten:
+        - { text: "Es legt eine neue Spalte in der Tabelle an.", richtig: false }
+        - { text: "Es legt eine neue Route für das Modell an.", richtig: false }
+        - { text: "Es legt eine neue Zeile in der Tabelle an.", richtig: true }
+    - frage: "Was ist ein Datensatz?"
+      erklaerung: "Eine einzelne Zeile einer Tabelle."
+      antworten:
+        - { text: "Eine einzelne Zeile einer Tabelle", richtig: true }
+        - { text: "Eine einzelne Spalte einer Tabelle", richtig: false }
+        - { text: "Eine einzelne Migration im Projekt", richtig: false }
+    - frage: "Wann trägt Laravel beim Speichern `created_at` und `updated_at` ein?"
+      erklaerung: "Wenn die Tabelle diese Spalten hat, also die Migration `timestamps()` enthält."
+      antworten:
+        - { text: "Wenn die Tabelle mehr als eine Spalte vom Typ `date` hat", richtig: false }
+        - { text: "Wenn die Migration `timestamps()` enthält", richtig: true }
+        - { text: "Wenn `save()` mit einem Array aufgerufen wird", richtig: false }
+    - frage: "Was liefert `find(999)`, wenn es die Zeile nicht gibt?"
+      erklaerung: "`null`."
+      antworten:
+        - { text: "`null`", richtig: true }
+        - { text: "Eine leere Collection", richtig: false }
+        - { text: "Eine Exception mit Status 500", richtig: false }
+    - frage: "Was passiert bei `findOrFail(999)` ohne Treffer, wenn niemand die Exception abfängt?"
+      erklaerung: "Laravel antwortet mit dem Status 404."
+      antworten:
+        - { text: "Laravel antwortet mit dem Status 400.", richtig: false }
+        - { text: "Laravel legt die Zeile an und antwortet mit 201.", richtig: false }
+        - { text: "Laravel antwortet mit dem Status 404.", richtig: true }
+    - frage: "Was ist eine Collection?"
+      erklaerung: "Eine Liste von Modellen mit Zusatzfunktionen, die du mit `foreach` durchgehen kannst."
+      antworten:
+        - { text: "Eine Gruppe von Routen mit gleichem Präfix", richtig: false }
+        - { text: "Eine Liste von Modellen mit Zusatzfunktionen", richtig: true }
+        - { text: "Eine Sammlung von Migrationen eines Schubs", richtig: false }
+    - frage: "Was macht `->orderBy('datum', 'desc')`?"
+      erklaerung: "Es sortiert absteigend, die neuesten zuerst."
+      antworten:
+        - { text: "Es sortiert nach Datum, die ältesten zuerst.", richtig: false }
+        - { text: "Es sortiert nach Datum, die neuesten zuerst.", richtig: true }
+        - { text: "Es filtert nur die Einträge von heute.", richtig: false }
+    - frage: "Wann geht die Abfrage an die Datenbank?"
+      erklaerung: "Erst mit `get()`, `first()` oder `count()`."
+      antworten:
+        - { text: "Bei `get()`, `first()` oder `count()`", richtig: true }
+        - { text: "Schon bei `where()`", richtig: false }
+        - { text: "Schon bei `orderBy()`", richtig: false }
+    - frage: "Was liefert `TrainingSession::where('minuten', '>', 40)->count()` bei Einheiten mit 30, 45 und 60 Minuten?"
+      erklaerung: "45 und 60 sind größer als 40. Das sind zwei Treffer."
+      antworten:
+        - { text: "3", richtig: false }
+        - { text: "1", richtig: false }
+        - { text: "2", richtig: true }
+    - frage: "Was ist ein Platzhalter `?` in `DB::select`?"
+      erklaerung: "Der Wert steht im zweiten Argument und wird getrennt gebunden."
+      antworten:
+        - { text: "Ein Platz für den Namen einer Spalte", richtig: false }
+        - { text: "Ein Hinweis, dass die Abfrage optional ist", richtig: false }
+        - { text: "Ein Platz für einen Wert, der getrennt gebunden wird", richtig: true }
+    - frage: "Was bewirkt die Parameterbindung?"
+      erklaerung: "Die Datenbank behandelt den Wert nie als Teil des Befehls."
+      antworten:
+        - { text: "Der Wert wird in der Datenbank verschlüsselt.", richtig: false }
+        - { text: "Der Wert wird nicht als Teil des Befehls gedeutet.", richtig: true }
+        - { text: "Der Wert wird vor dem Speichern gekürzt.", richtig: false }
+    - frage: "Wodurch entsteht eine SQL-Injection?"
+      erklaerung: "Durch das Einsetzen von Eingaben in den SQL-Text."
+      antworten:
+        - { text: "Durch Eingaben, die in den SQL-Text eingesetzt werden", richtig: true }
+        - { text: "Durch Tabellen ohne Zeitstempel-Spalten", richtig: false }
+        - { text: "Durch Migrationen, die zweimal laufen", richtig: false }
+    - frage: "Was liefert `... where kuerzel = 'x' OR '1'='1'`?"
+      erklaerung: "`'1'='1'` ist immer wahr, daher alle Zeilen."
+      antworten:
+        - { text: "Nur die Zeile mit dem Kürzel `x`", richtig: false }
+        - { text: "Alle Zeilen der Tabelle", richtig: true }
+        - { text: "Eine Fehlermeldung der Datenbank", richtig: false }
+    - frage: "Wie gehst du mit einer Spalte um, die der Aufrufer für `orderBy` wählen darf?"
+      erklaerung: "Platzhalter schützen nur Werte. Spaltennamen erlaubst du nur aus einer festen Liste."
+      antworten:
+        - { text: "Ich setze den Namen als Platzhalter ein.", richtig: false }
+        - { text: "Ich kürze den Namen auf zehn Zeichen.", richtig: false }
+        - { text: "Ich erlaube nur Namen aus einer festen Liste.", richtig: true }
+    - frage: "Was ist SQL?"
+      erklaerung: "Die Sprache, in der Datenbanken ihre Befehle bekommen."
+      antworten:
+        - { text: "Die Sprache, in der Datenbanken Befehle bekommen", richtig: true }
+        - { text: "Eine Sprache, in der Routen beschrieben werden", richtig: false }
+        - { text: "Ein Werkzeug, das Migrationen ausführt", richtig: false }
