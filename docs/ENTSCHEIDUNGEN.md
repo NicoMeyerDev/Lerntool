@@ -391,5 +391,5 @@ Grundlage: `docs/NEUPLANUNG_2027.md`. Sie ergänzt die `CLAUDE.md`. Wo beide sic
 - **Entscheidung:** Woche 4 (Laravel, Routing, Controller) wird ohne neue Funktion „Schwächste Themen“ gebaut. Der Projekttag verweist auf die vorhandene Auswertung „Trefferquote pro Thema“ (Neuplanung, Abschnitt 15). Die Frage an den Lernenden steht in `docs/OFFEN.md`.
 - **Antwortreihenfolge:** Die richtige Antwort steht in Quiz, Test und Vorhersage-Aufgaben nicht mehr immer an erster Stelle, sondern unregelmäßig verteilt, weil das Backend diese Antworten nicht mischt.
 - **Versionsfrage entfernt:** Eine Frage nach der aktuellen Laravel-Version veraltet. Stattdessen wird gefragt, wo man die Version prüft.
-- **Reihenfolge:** Woche 3 muss vor Woche 4 gemergt werden (siehe OFFEN).
+- **Reihenfolge:** Woche 4 setzt Klassen, Namensräume und Composer aus Woche 3 voraus. Woche 3 ist mit PR #55 in `main`, `main` wurde in diesen Branch übernommen.
 - **Alternativen:** Zentrales Mischen im Backend (würde auch Woche 1 und 2 betreffen) bleibt als Verbesserung offen.
