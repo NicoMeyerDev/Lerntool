@@ -145,7 +145,7 @@ Reine Notiz für die spätere Ausarbeitung (Backlog C6), keine Entscheidung des 
 
 ## Wochen 2 bis 8 der Stufe 1 (G10)
 
-Der Wochenplan liegt als `docs/WOCHENPLAN_2027.md` vor (Stand 2026-12-14). Woche 1 bis 4 sind gebaut, Wochen 5 bis 8 folgen. Laut Plan gleicht der Nutzer die Themen im Januar mit der Videoliste der Firma ab. Die alten Lektionen sind entfernt (siehe ENTSCHEIDUNGEN).
+Der Wochenplan liegt als `docs/WOCHENPLAN_2027.md` vor (Stand 2026-12-14). Woche 1 bis 5 sind gebaut, Wochen 6 bis 8 folgen. Laut Plan gleicht der Nutzer die Themen im Januar mit der Videoliste der Firma ab. Die alten Lektionen sind entfernt (siehe ENTSCHEIDUNGEN).
 
 ## Woche 4: schwächste Themen zur Wiederholung (G10)
 

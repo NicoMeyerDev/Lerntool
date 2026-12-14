@@ -1,0 +1,606 @@
+titel: "Woche 5: Middleware, Anfrage-Ablauf und Konfiguration"
+zusammenfassung: Die fünfte Woche der Stufe 1. Du verstehst den Weg einer Anfrage durch Laravel, schreibst eine Middleware und sicherst deinen Endpunkt mit einem API-Schlüssel aus der Konfiguration ab.
+woche: 5
+ziel: Du kannst den Weg einer Anfrage beschreiben, eine Middleware schreiben und anwenden, Werte aus der `.env` über die Konfiguration lesen und deinen Endpunkt mit einem API-Schlüssel schützen.
+sinn: Die Middleware ist die Tür vor deinem Endpunkt. Wer sie richtig baut und Geheimnisse sauber in der `.env` hält, verhindert, dass Unbefugte Daten abrufen oder Zugangsdaten nach außen gelangen.
+zeit: "5 Kapitel à 20 bis 30 Minuten, dazu der Projekttag am Freitag"
+quellen:
+  - titel: Laravel – Request Lifecycle
+    url: https://laravel.com/docs/lifecycle
+  - titel: Laravel – Middleware
+    url: https://laravel.com/docs/middleware
+  - titel: Laravel – Routing
+    url: https://laravel.com/docs/routing
+  - titel: Laravel – Konfiguration
+    url: https://laravel.com/docs/configuration
+  - titel: Laravel – Fehlerbehandlung
+    url: https://laravel.com/docs/errors
+  - titel: Laravel – Requests
+    url: https://laravel.com/docs/requests
+  - titel: Laravel – Deployment
+    url: https://laravel.com/docs/deployment
+  - titel: Laravel – Verschlüsselung
+    url: https://laravel.com/docs/encryption
+  - titel: MDN – HTTP-Status 401
+    url: https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/401
+  - titel: Django – Middleware
+    url: https://docs.djangoproject.com/en/5.2/topics/http/middleware/
+  - titel: PHP-Handbuch – hash_equals
+    url: https://www.php.net/manual/de/function.hash-equals.php
+projekttag:
+  titel: Debug-Modus und Secrets, die nach außen durchsickern
+  bauteil: erste-json-endpunkte
+  beschreibung: |
+    Du sicherst deinen Endpunkt ab und suchst dann Stellen, an denen Geheimnisse nach außen
+    gelangen könnten. Es gibt nur erfundene Werte. Nimm niemals echte Schlüssel.
+
+    **Aufgabe 1 – Schlüssel einrichten:** Trage in deiner `.env` einen erfundenen Schlüssel ein,
+    zum Beispiel `TRAINING_API_KEY=beispiel-schluessel-nur-zum-ueben`. Lege in
+    `config/services.php` einen Eintrag an, der ihn mit `env()` liest. Ergänze außerdem in der
+    vorhandenen `.env.example` den Eintrag `TRAINING_API_KEY=` ohne echten Wert.
+
+    **Aufgabe 2 – Middleware:** Schreibe die Middleware `EnsureApiKeyIsValid`. Sie liest den
+    Header `X-API-Key`, vergleicht ihn mit dem Wert aus der Konfiguration und antwortet sonst mit
+    Status 401. Hänge sie an `GET /api/kennzahlen`. Prüfe mit `curl`: ohne Header 401, mit
+    falschem Header 401, mit richtigem Header 200.
+
+    **Aufgabe 3 – Was sickert durch?** Prüfe und schreibe auf:
+
+    - Steht `APP_DEBUG` bei dir auf `true`? Löse absichtlich einen Fehler aus und schau, was die
+      Fehlerseite verrät. Stelle `APP_DEBUG` danach auf `false` und vergleiche.
+    - Liegt `.env` in der `.gitignore`? Zeigt `git status` sie als neue Datei?
+    - Steht dein Schlüssel irgendwo im Code, in einem Log oder in einer Antwort?
+    - Welche Endpunkte laufen noch ohne Middleware, und ist das gewollt?
+
+    In Woche 6 lagerst du die Berechnung in einen Service aus.
+abschnitte:
+  - titel: Der Weg einer Anfrage
+    schwierigkeit: 1
+    inhalt: |
+      Wenn jemand eine Adresse deiner App aufruft, läuft die Anfrage immer denselben Weg. Laut
+      der Laravel-Doku beginnt er in `public/index.php`. Dort wird die Anwendung gestartet, die
+      Anfrage geht durch die **Middleware**, dann zur passenden **Route** und zum **Controller**.
+      Die Antwort läuft den Weg zurück und geht an den Aufrufer.
+
+      Genauer: Erst läuft die globale Middleware, dann findet der Router die Route, dann läuft
+      deren Middleware, dann der Controller. Für dich zählt: Die Middleware steht **vor** dem
+      Controller.
+
+      **Bild:** Ein Konzert. Am Eingang kontrolliert die Security die Tickets (Middleware). Erst
+      danach führt dich jemand zu deinem Platz (Route) und du siehst die Show (Controller).
+
+      Das hilft dir bei Sicherheit: Alles, was **vor** dem Controller passiert, kann eine Anfrage
+      stoppen. Alles, was **nach** dem Controller passiert, kann die Antwort noch verändern.
+
+      *Python-Brücke:* In Django läuft die Anfrage ebenfalls durch Middleware aus der
+      `MIDDLEWARE`-Liste der `settings.py`, bevor die View sie bekommt.
+    quiz:
+      - frage: "Durch welche Datei läuft jede Anfrage zuerst?"
+        erklaerung: "Laut Doku ist `public/index.php` der Einstiegspunkt für alle Anfragen."
+        antworten:
+          - { text: "routes/web.php", richtig: false }
+          - { text: "config/app.php", richtig: false }
+          - { text: "public/index.php", richtig: true }
+      - frage: "Was kommt in Laravel zuerst: die Middleware oder der Controller?"
+        erklaerung: "Die Anfrage geht zuerst durch die Middleware und erst danach zum Controller."
+        antworten:
+          - { text: "Die Middleware", richtig: true }
+          - { text: "Der Controller", richtig: false }
+          - { text: "Beide gleichzeitig", richtig: false }
+      - frage: "Warum ist die Middleware ein guter Ort für Zugriffsschutz?"
+        erklaerung: "Sie sieht die Anfrage, bevor der Controller läuft, und kann sie stoppen."
+        antworten:
+          - { text: "Sie läuft erst nach dem Controller und verändert dessen Ergebnis nicht.", richtig: false }
+          - { text: "Sie kann eine Anfrage stoppen, bevor der Controller sie sieht.", richtig: true }
+          - { text: "Sie ersetzt die Route und entscheidet allein über die Adresse.", richtig: false }
+    aufgaben:
+      - typ: begriff_finden
+        anweisung: Welches Wort ist gemeint?
+        erklaerung: "Die Middleware sitzt zwischen Anfrage und Controller und kann Anfragen prüfen oder stoppen."
+        beschreibung: Der Teil, durch den eine Anfrage läuft, bevor sie den Controller erreicht, und der sie prüfen oder stoppen kann.
+        begriff: Middleware
+        modus: auswahl
+        optionen:
+          - Middleware
+          - Migration
+          - Factory
+      - typ: code_puzzle
+        anweisung: Ordne den Weg einer Anfrage von vorn nach hinten.
+        erklaerung: "Erst der Einstieg `public/index.php`, dann die Middleware, am Ende der Controller."
+        zeilen:
+          - 'public/index.php'
+          - 'Middleware'
+          - 'Controller'
+        ablenker:
+          - 'Migration'
+      - typ: fehler_finden
+        anweisung: Tippe die Aussage an, die nicht stimmt.
+        erklaerung: "Der Controller läuft nach der Middleware, nicht davor. Die Middleware kann die Anfrage also schon vorher stoppen."
+        code:
+          - "Jede Anfrage startet in public/index.php."
+          - "Die Anfrage läuft durch die Middleware."
+          - "Der Controller läuft vor der Middleware."
+          - "Die Antwort läuft zurück zum Aufrufer."
+        fehlerzeile: 3
+  - titel: Eine Middleware schreiben
+    schwierigkeit: 1
+    inhalt: |
+      Eine **Middleware** ist eine Klasse mit einer Methode `handle`. Sie bekommt die Anfrage und
+      entscheidet: weitergeben oder stoppen. Artisan legt sie dir an:
+
+      ```
+      php artisan make:middleware EnsureApiKeyIsValid
+      ```
+
+      Die Datei liegt danach in `app/Http/Middleware`. So sieht eine einfache Middleware aus, die
+      jede Anfrage durchlässt:
+
+      ```php
+      <?php
+
+      namespace App\Http\Middleware;
+
+      use Closure;
+      use Illuminate\Http\Request;
+      use Symfony\Component\HttpFoundation\Response;
+
+      class EnsureApiKeyIsValid
+      {
+          public function handle(Request $request, Closure $next): Response
+          {
+              return $next($request);
+          }
+      }
+      ```
+
+      `$next($request)` heißt: „Gib die Anfrage an den nächsten Schritt weiter.“ Rufst du es
+      **nicht** auf, kommt die Anfrage nie beim Controller an. So stoppst du sie. Statt
+      weiterzugeben, gibst du dann selbst eine Antwort zurück, zum Beispiel mit Status 401
+      („es fehlen gültige Zugangsdaten“):
+
+      ```php
+      return response()->json(['message' => 'Nicht erlaubt'], 401);
+      ```
+
+      Du kannst auch **nach** `$next` noch etwas tun. Dann speicherst du die Antwort in einer
+      Variablen und gibst sie danach zurück. So kann eine Middleware auch die Antwort
+      verändern.
+
+      *Python-Brücke:* Eine Django-Middleware hat ebenfalls einen Aufruf, der die Anfrage
+      weiterreicht (`get_response`). Die Idee ist dieselbe.
+    quiz:
+      - frage: "Mit welchem Befehl legst du eine Middleware an?"
+        erklaerung: "`make:middleware` legt die Klasse unter `app/Http/Middleware` an."
+        antworten:
+          - { text: "php artisan new:middleware EnsureApiKeyIsValid", richtig: false }
+          - { text: "php artisan make:middleware EnsureApiKeyIsValid", richtig: true }
+          - { text: "php artisan add middleware EnsureApiKeyIsValid", richtig: false }
+      - frage: "Was bewirkt `return $next($request);` in einer Middleware?"
+        erklaerung: "Die Anfrage wird an den nächsten Schritt weitergegeben, am Ende an den Controller."
+        antworten:
+          - { text: "Die Anfrage wird gestoppt.", richtig: false }
+          - { text: "Die Anfrage wird gelöscht.", richtig: false }
+          - { text: "Die Anfrage wird weitergegeben.", richtig: true }
+      - frage: "Wie stoppst du eine Anfrage in der Middleware?"
+        erklaerung: "Du rufst `$next` nicht auf und gibst stattdessen selbst eine Antwort zurück, zum Beispiel mit Status 401."
+        antworten:
+          - { text: "Du gibst selbst eine Antwort zurück, ohne `$next` aufzurufen.", richtig: true }
+          - { text: "Du rufst `$next` zweimal auf, damit die Anfrage doppelt geprüft wird.", richtig: false }
+          - { text: "Du änderst die Datei `index.php`, bevor jemand die Seite aufruft.", richtig: false }
+    aufgaben:
+      - typ: ausgabe_vorhersagen
+        anweisung: Was passiert mit der Anfrage, wenn die Middleware nur `return $next($request);` enthält?
+        erklaerung: "Die Middleware gibt die Anfrage unverändert weiter. Sie erreicht den Controller."
+        code: |
+          public function handle(Request $request, Closure $next): Response
+          {
+              return $next($request);
+          }
+        optionen:
+          - "Sie wird mit Status 401 abgelehnt."
+          - "Sie wird an den nächsten Schritt weitergegeben."
+          - "Sie wird in die Datenbank geschrieben."
+        richtig: 1
+      - typ: ausgabe_vorhersagen
+        anweisung: Welchen Status bekommt der Aufrufer?
+        erklaerung: "Die Middleware gibt selbst eine Antwort mit Status 401 zurück. `$next` wird nie erreicht."
+        code: |
+          public function handle(Request $request, Closure $next): Response
+          {
+              return response()->json(['message' => 'Nicht erlaubt'], 401);
+          }
+        optionen:
+          - "200"
+          - "404"
+          - "401"
+        richtig: 2
+      - typ: code_puzzle
+        anweisung: Ordne die Middleware-Methode.
+        erklaerung: "Erst die Methode, dann die Rückgabe, dann die schließende Klammer."
+        zeilen:
+          - 'public function handle(Request $request, Closure $next): Response'
+          - '{'
+          - '    return $next($request);'
+          - '}'
+        ablenker:
+          - '    return $request->next();'
+  - titel: Middleware anwenden
+    schwierigkeit: 2
+    inhalt: |
+      Eine Middleware wirkt erst, wenn du sie an eine Route hängst. In Laravel 13
+      registrierst du sie in `bootstrap/app.php`. Dort kannst du ihr einen kurzen Namen geben
+      (einen **Alias**):
+
+      ```php
+      use App\Http\Middleware\EnsureApiKeyIsValid;
+      use Illuminate\Foundation\Configuration\Middleware;
+
+      ->withMiddleware(function (Middleware $middleware): void {
+          $middleware->alias([
+              'api.key' => EnsureApiKeyIsValid::class,
+          ]);
+      })
+      ```
+
+      Danach hängst du sie in `routes/api.php` an eine Route:
+
+      ```php
+      Route::get('/kennzahlen', [KennzahlenController::class, 'index'])
+          ->middleware('api.key');
+      ```
+
+      Willst du mehrere Routen auf einmal schützen, nimmst du eine **Gruppe**:
+
+      ```php
+      Route::middleware('api.key')->group(function () {
+          Route::get('/kennzahlen', [KennzahlenController::class, 'index']);
+          Route::get('/spieler', [SpielerController::class, 'index']);
+      });
+      ```
+
+      Du kannst statt des Alias auch direkt den Klassennamen angeben, etwa
+      `->middleware(EnsureApiKeyIsValid::class)`.
+
+      **Wichtig:** Eine Route **ohne** Schutz-Middleware ist offen. Mit `php artisan route:list -v`
+      siehst du je Route die Middleware. So erkennst du Routen ohne Schutz-Middleware. Die
+      Datei `routes/api.php` und das Präfix `/api` gibt es, wenn du die API-Routen aktiviert hast
+      (`php artisan install:api`, siehe Woche 4).
+
+      *Python-Brücke:* In Django gilt `MIDDLEWARE` für alle Anfragen. In Laravel entscheidest du
+      pro Route oder Gruppe.
+    quiz:
+      - frage: "Wo gibst du einer Middleware einen Alias, wenn du die aktuelle Struktur nutzt?"
+        erklaerung: "Aliase legst du in `bootstrap/app.php` im Block `withMiddleware` an."
+        antworten:
+          - { text: "In `public/index.php`", richtig: false }
+          - { text: "In `.env`", richtig: false }
+          - { text: "In `bootstrap/app.php`", richtig: true }
+      - frage: "Wie schützt du mehrere Routen mit derselben Middleware?"
+        erklaerung: "Mit `Route::middleware('name')->group(...)` gilt die Middleware für alle Routen darin."
+        antworten:
+          - { text: "Indem du dieselbe Route mehrfach in `routes/api.php` einträgst", richtig: false }
+          - { text: "Mit einer Routengruppe: `Route::middleware('api.key')->group(...)`", richtig: true }
+          - { text: "Indem du den Namen der Middleware in die `.env` schreibst", richtig: false }
+      - frage: "Was gilt für eine Route, an der keine Schutz-Middleware hängt?"
+        erklaerung: "Sie hat keinen Schutz durch die Middleware. Jeder, der die Adresse kennt, kann sie aufrufen."
+        antworten:
+          - { text: "Sie ist offen, wenn nichts anderes sie schützt.", richtig: true }
+          - { text: "Sie ist automatisch durch eine Middleware geschützt, die Laravel mitliefert.", richtig: false }
+          - { text: "Sie wird von Laravel beim Start ignoriert und nie aufgerufen.", richtig: false }
+    aufgaben:
+      - typ: begriff_finden
+        anweisung: Welches Wort ist gemeint?
+        erklaerung: "Ein Alias ist ein kurzer Name für eine Middleware, den du an Routen schreibst."
+        beschreibung: Der kurze Name, den du einer Middleware gibst, damit du sie an Routen schreiben kannst.
+        begriff: Alias
+        modus: auswahl
+        optionen:
+          - Alias
+          - Seeder
+          - Cache
+      - typ: fehler_finden
+        anweisung: Tippe die Route an, die nicht durch die Middleware geschützt ist.
+        erklaerung: "Die Route `/spieler` steht außerhalb der Gruppe. Sie hat keine Middleware und ist offen."
+        code:
+          - "Route::middleware('api.key')->group(function () {"
+          - "    Route::get('/kennzahlen', [KennzahlenController::class, 'index']);"
+          - "});"
+          - "Route::get('/spieler', [SpielerController::class, 'index']);"
+        fehlerzeile: 4
+      - typ: code_puzzle
+        anweisung: Ordne die Route mit Middleware.
+        erklaerung: "Erst die Route, dann der Aufruf von `middleware` mit dem Alias."
+        zeilen:
+          - "Route::get('/kennzahlen', [KennzahlenController::class, 'index'])"
+          - "    ->middleware('api.key');"
+        ablenker:
+          - "    ->guard('api.key');"
+  - titel: Konfiguration und .env
+    schwierigkeit: 2
+    inhalt: |
+      Einstellungen, die sich je nach Umgebung ändern, gehören nicht in den Code. Laravel
+      trennt deshalb zwei Dinge:
+
+      * Die Datei **`.env`** enthält die Werte der jeweiligen Umgebung, etwa Zugangsdaten und
+        Schlüssel. Sie gehört **nicht** in die Versionskontrolle.
+      * Die Dateien in **`config/`** lesen diese Werte und geben sie der Anwendung.
+
+      In einer Konfigurationsdatei liest du einen Wert aus der `.env` mit `env()`. Das zweite
+      Argument ist ein Standardwert, der gilt, wenn die `.env` den Namen nicht enthält:
+
+      ```php
+      // config/services.php
+      'training' => [
+          'api_key' => env('TRAINING_API_KEY'),
+          'timeout' => env('TRAINING_TIMEOUT', 5),
+      ],
+      ```
+
+      Im restlichen Code holst du den Wert über `config()`:
+
+      ```php
+      $schluessel = config('services.training.api_key');
+      ```
+
+      Laut Laravel-Doku solltest du `env()` **nur in den Konfigurationsdateien** aufrufen. Der
+      Grund: Beim Ausliefern wird die Konfiguration oft mit `php artisan config:cache`
+      zwischengespeichert. Danach wird die `.env` nicht mehr geladen. `env()` liefert nur noch echte
+      Systemumgebungsvariablen, für Werte aus der `.env` kommt `null`.
+
+      Dazu gehört eine **`.env.example`**. Sie liegt im Repository und zeigt, welche Werte
+      gebraucht werden, ohne echte Geheimnisse:
+
+      ```
+      TRAINING_API_KEY=
+      ```
+
+      Zwei Werte sind besonders wichtig. `APP_KEY` ist der Schlüssel, mit dem Laravel Werte verschlüsselt,
+      zum Beispiel Cookies. `php artisan key:generate` setzt ihn. `APP_DEBUG` steuert, wie ausführlich Fehler angezeigt
+      werden. Laut Doku muss `APP_DEBUG` in Produktion **`false`** sein, sonst können vertrauliche
+      Werte offengelegt werden.
+
+      *Python-Brücke:* Die `.env` entspricht den Umgebungsvariablen, die du in Django mit
+      `os.environ` liest. `config/` ist wie die `settings.py`.
+    quiz:
+      - frage: "Wo rufst du `env()` laut Laravel-Doku auf?"
+        erklaerung: "`env()` gehört nur in die Dateien in `config/`. Im restlichen Code nutzt du `config()`."
+        antworten:
+          - { text: "Nur in den Konfigurationsdateien", richtig: true }
+          - { text: "Überall im Code", richtig: false }
+          - { text: "Nur in den Controllern", richtig: false }
+      - frage: "Was steht in der `.env.example`?"
+        erklaerung: "Sie zeigt, welche Werte nötig sind, mit Platzhaltern statt echten Geheimnissen. Sie darf im Repository liegen."
+        antworten:
+          - { text: "Die echten Zugangsdaten der Produktion, damit alle sie nutzen können", richtig: false }
+          - { text: "Eine Kopie des Quellcodes der Anwendung für den Server", richtig: false }
+          - { text: "Die benötigten Namen mit Platzhaltern, ohne echte Geheimnisse", richtig: true }
+      - frage: "Welchen Wert muss `APP_DEBUG` in Produktion haben?"
+        erklaerung: "Laut Doku `false`. Mit `true` drohen offengelegte Konfigurationswerte."
+        antworten:
+          - { text: "true", richtig: false }
+          - { text: "false", richtig: true }
+          - { text: "debug", richtig: false }
+    aufgaben:
+      - typ: begriff_finden
+        anweisung: Welches Wort ist gemeint?
+        erklaerung: "Die `.env` enthält umgebungsabhängige Werte und Geheimnisse. Sie wird nicht committet."
+        beschreibung: Die Datei im Projektordner mit den Werten der jeweiligen Umgebung, etwa Schlüsseln und Zugangsdaten.
+        begriff: .env
+        modus: auswahl
+        optionen:
+          - .env
+          - routes.php
+          - index.php
+      - typ: ausgabe_vorhersagen
+        anweisung: Wie liest du im Controller den Wert aus der Konfiguration?
+        erklaerung: "Im Code nutzt du `config()` mit dem Pfad aus der Konfigurationsdatei. `env()` gehört nur in `config/`."
+        code: |
+          // config/services.php
+          'training' => [
+              'api_key' => env('TRAINING_API_KEY'),
+          ],
+        optionen:
+          - "config('services.training.api_key')"
+          - "env('services.training.api_key')"
+          - "get('TRAINING_API_KEY')"
+        richtig: 0
+      - typ: fehler_finden
+        anweisung: Tippe die Zeile an, die nicht ins Repository gehört.
+        erklaerung: "Die `.env` mit echten Werten gehört nicht ins Repository. Die `.env.example` dagegen schon."
+        code:
+          - ".env.example"
+          - "config/services.php"
+          - ".env"
+          - "routes/api.php"
+        fehlerzeile: 3
+  - titel: Den Endpunkt mit einem API-Schlüssel schützen
+    schwierigkeit: 3
+    inhalt: |
+      Jetzt setzt du alles zusammen. Die Middleware liest den Schlüssel aus dem Header
+      `X-API-Key` und vergleicht ihn mit dem Wert aus der Konfiguration:
+
+      ```php
+      public function handle(Request $request, Closure $next): Response
+      {
+          $erwartet = (string) config('services.training.api_key');
+          $gesendet = (string) $request->header('X-API-Key');
+
+          if ($erwartet === '' || ! hash_equals($erwartet, $gesendet)) {
+              return response()->json(['message' => 'Nicht erlaubt'], 401);
+          }
+
+          return $next($request);
+      }
+      ```
+
+      Drei Dinge sind hier wichtig:
+
+      * **Leerer Schlüssel:** Ist in der Konfiguration kein Schlüssel eingetragen, lehnt die
+        Middleware **alles** ab. Sonst wäre ein leerer Header „richtig“ und der Endpunkt offen.
+      * **`hash_equals`:** Diese PHP-Funktion vergleicht zwei Texte so, dass die Dauer des
+        Vergleichs nicht verrät, wie viele Zeichen übereinstimmen. Laut PHP-Handbuch ist sie
+        dafür gedacht, geheime Werte zu vergleichen. Beide Werte müssen Texte sein, darum die
+        Umwandlung mit `(string)`. Bei Texten unterschiedlicher Länge kommt sofort `false`, die
+        Länge des geheimen Werts kann dabei erkennbar bleiben.
+      * **Status 401:** Er sagt dem Aufrufer, dass gültige Zugangsdaten fehlen. Streng nach
+        HTTP-Standard gehört dazu ein `WWW-Authenticate`-Header. Für diese Übung lassen wir ihn
+        weg.
+
+      Aufrufen kannst du den Endpunkt dann mit `curl` und dem Header:
+
+      ```
+      curl -H "X-API-Key: beispiel-schluessel-nur-zum-ueben" http://localhost:8000/api/kennzahlen
+      ```
+
+      Ein API-Schlüssel ist ein einfacher Schutz. Er ersetzt keine Anmeldung mit einzelnen
+      Konten. Die kommt später im Projekt. Gib ihn nie in Antworten, Logs oder im Quellcode
+      preis, und lege nie echte Schlüssel in dieses Übungsprojekt.
+    quiz:
+      - frage: "Warum lehnt die Middleware alles ab, wenn kein Schlüssel konfiguriert ist?"
+        erklaerung: "Sonst wäre ein leerer Header gleich dem leeren Schlüssel, und der Endpunkt wäre für jeden offen."
+        antworten:
+          - { text: "Weil Laravel sonst beim Start einen Fehler meldet und abstürzt.", richtig: false }
+          - { text: "Sonst wäre ein leerer Header „richtig“ und der Endpunkt offen.", richtig: true }
+          - { text: "Weil Header von Browsern grundsätzlich leer gesendet werden.", richtig: false }
+      - frage: "Wofür ist `hash_equals` gedacht?"
+        erklaerung: "Laut PHP-Handbuch vergleicht es zwei Texte so, dass die Dauer nicht verrät, wie viele Zeichen stimmen. Es eignet sich für geheime Werte."
+        antworten:
+          - { text: "Für den Vergleich geheimer Werte, ohne durch die Dauer etwas zu verraten", richtig: true }
+          - { text: "Um geheime Texte vor dem Speichern zu verschlüsseln", richtig: false }
+          - { text: "Um unerwünschte Header aus der Anfrage zu entfernen", richtig: false }
+      - frage: "Welchen Status gibt die Middleware bei falschem Schlüssel zurück?"
+        erklaerung: "401 bedeutet, dass sich der Aufrufer nicht (richtig) ausgewiesen hat."
+        antworten:
+          - { text: "200", richtig: false }
+          - { text: "301", richtig: false }
+          - { text: "401", richtig: true }
+    aufgaben:
+      - typ: ausgabe_vorhersagen
+        anweisung: "Der Aufruf kommt ohne Header `X-API-Key`. In der Konfiguration steht ein Schlüssel. Welchen Status bekommt der Aufrufer?"
+        erklaerung: "Der Header fehlt, also ist `$gesendet` leer. Er stimmt nicht mit dem Schlüssel überein, und die Middleware antwortet mit 401."
+        code: |
+          $erwartet = (string) config('services.training.api_key');
+          $gesendet = (string) $request->header('X-API-Key');
+
+          if ($erwartet === '' || ! hash_equals($erwartet, $gesendet)) {
+              return response()->json(['message' => 'Nicht erlaubt'], 401);
+          }
+
+          return $next($request);
+        optionen:
+          - "200"
+          - "500"
+          - "401"
+        richtig: 2
+      - typ: fehler_finden
+        anweisung: Tippe die Zeile an, die den Schutz aushebelt.
+        erklaerung: "Dieser Vergleich prüft nicht, ob ein Schlüssel eingetragen ist, und nutzt kein `hash_equals`. Ist der Schlüssel leer und der Header fehlt, sind beide leer und gleich. Der Endpunkt wäre offen."
+        code:
+          - "$erwartet = (string) config('services.training.api_key');"
+          - "$gesendet = (string) $request->header('X-API-Key');"
+          - "if ($erwartet === $gesendet) {"
+          - "    return $next($request);"
+        fehlerzeile: 3
+      - typ: begriff_finden
+        anweisung: Welches Wort ist gemeint?
+        erklaerung: "`hash_equals` vergleicht geheime Texte so, dass die Dauer nichts verrät."
+        beschreibung: Die PHP-Funktion zum Vergleich geheimer Werte, bei der die Dauer des Vergleichs nichts über die Übereinstimmung verrät.
+        begriff: hash_equals
+        modus: auswahl
+        optionen:
+          - hash_equals
+          - strlen
+          - array_map
+test:
+  zeitlimit_minuten: 30
+  fragen:
+    - frage: "Welche Datei nimmt jede Anfrage als Erstes entgegen?"
+      erklaerung: "Laut Doku ist `public/index.php` der Einstiegspunkt aller Anfragen."
+      antworten:
+        - { text: "public/index.php", richtig: true }
+        - { text: "app/Http/Controllers", richtig: false }
+        - { text: "routes/api.php", richtig: false }
+    - frage: "Was läuft in Laravel vor dem Controller, der die Anfrage bearbeitet?"
+      erklaerung: "Die Middleware läuft vor dem Controller und kann die Anfrage vorher stoppen."
+      antworten:
+        - { text: "Die Datenbank-Migration der Anwendung", richtig: false }
+        - { text: "Die Middleware der Route", richtig: true }
+        - { text: "Der Seeder für die Testdaten", richtig: false }
+    - frage: "Welchen Befehl nutzt du, um eine Middleware anzulegen?"
+      erklaerung: "`php artisan make:middleware Name` legt die Klasse an."
+      antworten:
+        - { text: "php artisan create:filter", richtig: false }
+        - { text: "composer make middleware", richtig: false }
+        - { text: "php artisan make:middleware", richtig: true }
+    - frage: "Was passiert, wenn eine Middleware `$next` nicht aufruft und eine Antwort zurückgibt?"
+      erklaerung: "Die Anfrage wird gestoppt. Der Controller läuft nicht."
+      antworten:
+        - { text: "Der Controller läuft trotzdem und liefert seine Antwort.", richtig: false }
+        - { text: "Laravel startet die Anwendung neu und wiederholt die Anfrage.", richtig: false }
+        - { text: "Die Anfrage wird gestoppt, der Controller läuft nicht.", richtig: true }
+    - frage: "Wie hängst du eine Middleware mit Alias `api.key` an eine Route?"
+      erklaerung: "Mit `->middleware('api.key')` an der Route."
+      antworten:
+        - { text: "->middleware('api.key')", richtig: true }
+        - { text: "->guard('api.key')", richtig: false }
+        - { text: "->filter('api.key')", richtig: false }
+    - frage: "Wo registrierst du den Alias einer Middleware in der aktuellen Struktur?"
+      erklaerung: "In `bootstrap/app.php` im Block `withMiddleware`."
+      antworten:
+        - { text: "In public/.htaccess", richtig: false }
+        - { text: "In bootstrap/app.php", richtig: true }
+        - { text: "In der .env.example", richtig: false }
+    - frage: "Wie findest du heraus, welche Routen noch ohne Middleware offen sind?"
+      erklaerung: "`php artisan route:list` zeigt die Routen. Mit `-v` siehst du auch die Middleware je Route."
+      antworten:
+        - { text: "Mit php artisan serve, das alle Routen im Browser anzeigt", richtig: false }
+        - { text: "Mit php artisan route:list, mit -v auch die Middleware", richtig: true }
+        - { text: "Mit composer install, das die Routen neu anlegt", richtig: false }
+    - frage: "Wo rufst du `env()` auf?"
+      erklaerung: "Nur in den Dateien in `config/`. Sonst liefert es nach `config:cache` für `.env`-Werte nur noch `null`."
+      antworten:
+        - { text: "In jeder Datei des Projekts", richtig: false }
+        - { text: "Nur in der Datei routes/web.php", richtig: false }
+        - { text: "Nur in config/", richtig: true }
+    - frage: "Wie liest du außerhalb von `config/` einen Wert aus der Konfiguration?"
+      erklaerung: "Mit `config('datei.schluessel')`."
+      antworten:
+        - { text: "config('services.training.api_key')", richtig: true }
+        - { text: "env('services.training.api_key')", richtig: false }
+        - { text: "read('.env')", richtig: false }
+    - frage: "Welche Datei gehört NICHT ins Repository?"
+      erklaerung: "Die `.env` enthält Geheimnisse. Die `.env.example` ohne echte Werte darf ins Repository."
+      antworten:
+        - { text: ".env.example", richtig: false }
+        - { text: "config/services.php", richtig: false }
+        - { text: ".env", richtig: true }
+    - frage: "Welchen Wert hat `APP_DEBUG` in Produktion?"
+      erklaerung: "`false`. Mit `true` können vertrauliche Konfigurationswerte offengelegt werden."
+      antworten:
+        - { text: "true", richtig: false }
+        - { text: "false", richtig: true }
+        - { text: "Das ist egal.", richtig: false }
+    - frage: "Warum lehnt die API-Schlüssel-Middleware bei leerem konfiguriertem Schlüssel alles ab?"
+      erklaerung: "Sonst würde ein fehlender Header mit dem leeren Schlüssel übereinstimmen."
+      antworten:
+        - { text: "Ein fehlender Header würde sonst als richtig gelten.", richtig: true }
+        - { text: "Weil Laravel leere Werte aus der Konfiguration nicht lesen kann.", richtig: false }
+        - { text: "Weil Header immer groß geschrieben werden und deshalb nie passen.", richtig: false }
+    - frage: "Wofür nutzt du `hash_equals`?"
+      erklaerung: "Für den Vergleich geheimer Werte, ohne dass die Dauer etwas verrät."
+      antworten:
+        - { text: "Für den Vergleich geheimer Texte", richtig: true }
+        - { text: "Zum Sortieren von Arrays", richtig: false }
+        - { text: "Zum Anlegen von Routen", richtig: false }
+    - frage: "Welcher Status passt, wenn der API-Schlüssel fehlt oder falsch ist?"
+      erklaerung: "401 steht dafür, dass sich der Aufrufer nicht (richtig) ausgewiesen hat."
+      antworten:
+        - { text: "204", richtig: false }
+        - { text: "302", richtig: false }
+        - { text: "401", richtig: true }
+    - frage: "Warum solltest du `env()` nicht außerhalb von `config/` aufrufen?"
+      erklaerung: "Nach `php artisan config:cache` wird die `.env` nicht mehr geladen. `env()` liefert für Werte aus der `.env` dann nur noch `null`."
+      antworten:
+        - { text: "Er ist zu langsam und wird deshalb in Controllern blockiert.", richtig: false }
+        - { text: "Nach config:cache liefert env() für .env-Werte nur noch null.", richtig: true }
+        - { text: "Er löscht beim Aufruf die .env-Datei aus dem Projekt.", richtig: false }
