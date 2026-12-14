@@ -25,6 +25,12 @@ urlpatterns = [
         name="abschnitt-gelesen",
     ),
     path(
+        "abschnitte/<int:pk>/aufgaben/",
+        views.AbschnittAufgabenView.as_view(),
+        name="abschnitt-aufgaben",
+    ),
+    path("aufgaben/<int:pk>/pruefen/", views.AufgabePruefenView.as_view(), name="aufgabe-pruefen"),
+    path(
         "abschnitte/<int:pk>/rueckblick/",
         views.AbschnittRueckblickView.as_view(),
         name="abschnitt-rueckblick",

@@ -9,9 +9,11 @@ from typing import Any
 from django.core.exceptions import ObjectDoesNotExist
 from rest_framework import serializers
 
+from lernen.aufgaben import oeffentliche_daten
 from lernen.models import (
     Abschnitt,
     Antwort,
+    Aufgabe,
     Fortschritt,
     Frage,
     Lektion,
@@ -144,6 +146,29 @@ class ProjekttagSerializer(serializers.ModelSerializer[Projekttag]):
 
         model = Projekttag
         fields = ["titel", "beschreibung"]
+
+
+class AufgabeSerializer(serializers.ModelSerializer[Aufgabe]):
+    """Übungsaufgabe **ohne** Lösung (Puzzle-Teile und Optionen sind gemischt)."""
+
+    daten = serializers.SerializerMethodField()
+
+    class Meta:
+        """Felder der Aufgabe."""
+
+        model = Aufgabe
+        fields = ["id", "typ", "anweisung", "daten", "reihenfolge"]
+
+    def get_daten(self, aufgabe: Aufgabe) -> dict[str, Any]:
+        """Liefert die Daten ohne Lösung.
+
+        Args:
+            aufgabe: Die Aufgabe.
+
+        Returns:
+            Die öffentlichen Daten der Aufgabe.
+        """
+        return oeffentliche_daten(aufgabe.pk, aufgabe.typ, aufgabe.daten)
 
 
 class LektionDetailSerializer(serializers.ModelSerializer[Lektion]):

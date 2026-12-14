@@ -306,6 +306,15 @@ Grundlage: `docs/NEUPLANUNG_2027.md`. Sie ergänzt die `CLAUDE.md`. Wo beide sic
 - **Migration der bestehenden PHP-Inhalte:** Die 16 PHP-Wochen bekommen `schwierigkeit` in den YAML-Dateien (Kapitel 1 = 1, Kapitel 2 = 2, … höchstens 5). Das ist eine Starthilfe nach Position, keine inhaltliche Bewertung. Startmasken und Wochennummern bleiben leer, sie entstehen in G10 mit den Wochen aus dem Plan. Die vorhandenen Phasen sind noch nicht die sechs Stufen des Plans.
 - **Stand der Prüfung:** Import der kompletten Inhalte gegen eine frische Datenbank getestet (24 Phasen, 71 Lektionen, 211 Abschnitte). Das Frontend zeigt die neuen Felder noch nicht an (G8).
 
+## 2026-12-14 – G4 Aufgabentypen
+
+- **Ein Modell `Aufgabe` je Kapitel mit `typ` und JSON-Feld `daten`** statt vier Tabellen. Der Aufbau je Typ steht in `lernen/aufgaben.py` und wird beim Import und in den Tests geprüft. Grund: vier sehr ähnliche Typen, neue Typen ohne Migration. Alternative: je Typ ein Modell (mehr Code, nur für einen Lernenden kein Gewinn). Die Datenbank prüft den Inhalt von `daten` nicht, deshalb läuft jeder Inhalt über den Import.
+- **Lösung nie in der Liste:** `GET /api/abschnitte/<id>/aufgaben/` liefert nur, was zum Lösen nötig ist. Puzzle-Teile und Auswahl-Optionen sind mit der Aufgaben-ID als Startwert gemischt (bei jedem Abruf gleich, nicht in Lösungsreihenfolge). Die Lösung kommt erst mit der Antwort auf `POST /api/aufgaben/<id>/pruefen/`.
+- **Ohne Fortschrittsspeicherung:** Die Prüfung speichert nichts. Rückblick, Nachholen und das Heimweg-Quiz (G5 und G6) entscheiden, was gespeichert wird. Alternative: jetzt schon Versuche speichern (ohne Verwendung unnötige Daten).
+- **Begriff finden:** Der Hauptbegriff ist **genau ein Wort**, Varianten (mit Artikel, Deutsch oder Englisch) dürfen mehrere Wörter haben. Verglichen wird nach Kleinschreibung, ohne Leerraum und ohne Satzzeichen (Unicode-Kategorien Z, P, C); Symbole wie `$` bleiben, damit `$this` und `this` verschieden sind. Umlaute werden vereinheitlicht (NFKC), `ß` gilt als `ss`. Im Modus „auswahl“ prüft der Import, dass genau eine Option passt. Kein „ungefähr richtig“ bei Tippfehlern: Das wäre eine unscharfe Bewertung ohne Beleg.
+- **Code-Puzzle:** Die Antwort ist die Liste der gewählten Zeilen als Text in Reihenfolge. Ablenker dürfen keiner richtigen Zeile gleichen. Gleiche Zeilen wie `}` sind erlaubt.
+- **Pausierte Themen:** Aufgaben pausierter Themen sind nicht abrufbar und nicht prüfbar (404).
+- **Nicht in G4:** Die Oberfläche der Aufgaben (G8) und echte Aufgaben für die Wochen (G10, mit `quellenpruefer`). Die Aufgabentypen sind bisher nur mit erfundenen Testdaten geprüft.
 ## 2026-12-14 – G5 Rückblick und Nachholen
 
 - **Rückblick = fünf zufällige Fragen aus dem Quiz des vorigen Kapitels** in der Lernreihenfolge aktiver Themen (über Wochengrenzen hinweg, pausierte Themen übersprungen). Beim ersten Kapitel und bei einem Vorgänger ohne Quiz ist die Liste leer. Die Auswertung speichert **nichts** und ändert keinen Fortschritt; die Wiederholung über Zeit übernimmt das Heimweg-Quiz (G6). Alternative: Rückblick-Ergebnisse speichern (würde mit G6 doppelt gezählt).
