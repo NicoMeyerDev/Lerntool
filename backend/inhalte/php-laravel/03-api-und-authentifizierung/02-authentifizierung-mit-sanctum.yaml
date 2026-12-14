@@ -17,6 +17,7 @@ quellen:
     url: https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html
 abschnitte:
   - titel: Authentifizierung gegen Autorisierung
+    schwierigkeit: 1
     inhalt: |
       Zwei Wörter, die oft verwechselt werden, aber verschiedene Fragen beantworten:
 
@@ -95,6 +96,7 @@ abschnitte:
           - { text: "Welche Spalten eine Tabelle hat.", richtig: false }
           - { text: "In welcher Sprache Fehler erscheinen.", richtig: false }
   - titel: API-Tokens mit Sanctum
+    schwierigkeit: 2
     inhalt: |
       **Sanctum** ist das offizielle, leichte Anmeldesystem von Laravel für APIs. Es kann zwei Dinge:
       Tokens für Apps und Skripte ausgeben, und Cookie-Anmeldung für ein eigenes Frontend. Wir nutzen hier die
@@ -205,6 +207,7 @@ abschnitte:
           - { text: "Eine Spalte api_key.", richtig: false }
           - { text: "Eine eigene Middleware.", richtig: false }
   - titel: Registrieren, anmelden, abmelden über die API
+    schwierigkeit: 3
     inhalt: |
       Jetzt baust du die drei Wege, über die ein Nutzer ein Token bekommt oder loswird. Jeder ist ein eigener
       Endpunkt, ganz im REST-Stil von Lektion 3.1:
@@ -331,6 +334,7 @@ abschnitte:
           - { text: "Ein Feld password_confirmation muss denselben Wert haben.", richtig: true }
           - { text: "Das Passwort wird gehasht.", richtig: false }
   - titel: Passwörter sicher speichern
+    schwierigkeit: 4
     inhalt: |
       Ein Passwort darf **nie im Klartext** in der Datenbank stehen. Wird die Datenbank gestohlen, wären sonst
       alle Konten offen, und viele Menschen nutzen dasselbe Passwort bei mehreren Diensten.

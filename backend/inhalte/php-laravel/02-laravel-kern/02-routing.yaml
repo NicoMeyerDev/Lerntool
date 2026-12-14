@@ -7,6 +7,7 @@ quellen:
     url: https://laravel.com/docs/13.x/middleware
 abschnitte:
   - titel: Routen definieren
+    schwierigkeit: 1
     inhalt: |
       Eine **Route** verbindet eine Adresse (URL) und eine HTTP-Methode mit Code. Sie sagt:
       „Wenn jemand diese Adresse aufruft, dann führe das aus.“
@@ -43,6 +44,7 @@ abschnitte:
           - { text: "Es gibt eine leere Seite zurück.", richtig: false }
           - { text: "Es wandelt das Array in JSON um.", richtig: true }
   - titel: Parameter und benannte Routen
+    schwierigkeit: 2
     inhalt: |
       Teile der Adresse können **Parameter** sein. Sie stehen in geschweiften Klammern:
 
@@ -81,6 +83,7 @@ abschnitte:
           - { text: "Damit man die URL über route() erzeugen kann.", richtig: true }
           - { text: "Damit die Route schneller läuft.", richtig: false }
   - titel: Gruppen und Middleware
+    schwierigkeit: 3
     inhalt: |
       Mit einer **Gruppe** fasst du Routen mit gemeinsamen Eigenschaften zusammen:
 

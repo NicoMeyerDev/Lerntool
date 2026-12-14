@@ -6,6 +6,15 @@ Aufbau des Inhaltsordners (Entscheidung in docs/ENTSCHEIDUNGEN.md, C2)::
     inhalte/<thema>/<NN>-<phase>/phase.yaml        # inkl. Projektaufgabe mit Checkliste
     inhalte/<thema>/<NN>-<phase>/<NN>-<lektion>.yaml  # Quellen, Abschnitte, Quiz, Test
 
+Seit der Neuplanung 2027 (Backlog G3) heißen die Ebenen Stufe (Phase), Woche (Lektion) und
+Kapitel (Abschnitt). Neue, optionale Felder:
+
+* `phase.yaml`: `monate` (Text, z. B. „1–2“).
+* Wochendatei: `woche` (1 bis 48), `ziel`, `sinn`, `zeit` (Startmaske), `projekttag` mit
+  `titel` und `beschreibung`.
+* je Kapitel: `schwierigkeit` (1 bis 5, steigt innerhalb der Woche nicht ab; Standard 1).
+* `thema.yaml`: `aktiv` (false = pausiert).
+
 `NN` ist die Reihenfolge (zweistellig), der Rest ist der Kurzname (Slug).
 
 Ablauf: Zuerst wird **alles geprüft**, ohne die Datenbank anzufassen. Erst wenn
@@ -44,6 +53,8 @@ _NAME = re.compile(r"^(\d{2})-([a-z0-9]+(?:-[a-z0-9]+)*)$")
 _URL_PRUEFER = URLValidator(schemes=["http", "https"])
 #: Verschiebung, mit der Positionen vorübergehend aus dem Weg geräumt werden.
 _VERSCHIEBUNG = 1_000_000
+#: Höchste Wochennummer im Qualifizierungsplan (48 Wochen).
+MAX_WOCHE = 48
 
 
 class InhaltsFehler(Exception):
@@ -223,12 +234,13 @@ class _Abschnitt:
 
     titel: str
     inhalt: str
+    schwierigkeit: int
     quiz: list[_Frage]
 
 
 @dataclass
 class _Lektion:
-    """Geprüfte Lektion mit Quellen, Abschnitten und Test."""
+    """Geprüfte Lektion (Woche) mit Startmaske, Quellen, Abschnitten, Test und Projekttag."""
 
     reihenfolge: int
     slug: str
@@ -238,6 +250,11 @@ class _Lektion:
     abschnitte: list[_Abschnitt]
     zeitlimit: int
     test: list[_Frage]
+    woche: int | None = None
+    ziel: str = ""
+    sinn: str = ""
+    zeit: str = ""
+    projekttag: tuple[str, str] | None = None
 
 
 @dataclass
@@ -259,6 +276,7 @@ class _Phase:
     beschreibung: str
     projekte: list[_Projekt]
     lektionen: list[_Lektion]
+    monate: str = ""
 
 
 def _pruefe_lektion(datei: Path, nummer: int, slug: str, fehler: list[str]) -> _Lektion | None:
@@ -304,8 +322,21 @@ def _pruefe_lektion(datei: Path, nummer: int, slug: str, fehler: list[str]) -> _
             continue
         a_titel = _text(abschnitt, "titel", stelle, fehler, maximal=200)
         inhalt = _text(abschnitt, "inhalt", stelle, fehler)
+        schwierigkeit = abschnitt.get("schwierigkeit", m.SCHWIERIGKEIT_MIN)
+        if (
+            not isinstance(schwierigkeit, int)
+            or isinstance(schwierigkeit, bool)
+            or not m.SCHWIERIGKEIT_MIN <= schwierigkeit <= m.SCHWIERIGKEIT_MAX
+        ):
+            fehler.append(
+                f"{stelle}: „schwierigkeit“ muss eine Zahl von "
+                f"{m.SCHWIERIGKEIT_MIN} bis {m.SCHWIERIGKEIT_MAX} sein"
+            )
+            schwierigkeit = m.SCHWIERIGKEIT_MIN
+        if abschnitte and schwierigkeit < abschnitte[-1].schwierigkeit:
+            fehler.append(f"{stelle}: „schwierigkeit“ darf innerhalb der Woche nicht sinken")
         quiz = _pruefe_fragen(_liste(abschnitt, "quiz", stelle, fehler), f"{stelle}, Quiz", fehler)
-        abschnitte.append(_Abschnitt(a_titel, inhalt, quiz))
+        abschnitte.append(_Abschnitt(a_titel, inhalt, schwierigkeit, quiz))
 
     test_roh = daten.get("test")
     zeitlimit = m.TEST_MAX_MINUTEN
@@ -324,7 +355,38 @@ def _pruefe_lektion(datei: Path, nummer: int, slug: str, fehler: list[str]) -> _
         test = _pruefe_fragen(
             _liste(test_roh, "fragen", f"{ort}, Test", fehler), f"{ort}, Test", fehler
         )
-    return _Lektion(nummer, slug, titel, zusammenfassung, quellen, abschnitte, zeitlimit, test)
+    woche = daten.get("woche")
+    if woche is not None and (
+        not isinstance(woche, int) or isinstance(woche, bool) or not 1 <= woche <= MAX_WOCHE
+    ):
+        fehler.append(f"{ort}: „woche“ muss eine Zahl von 1 bis {MAX_WOCHE} sein")
+        woche = None
+    projekttag: tuple[str, str] | None = None
+    if "projekttag" in daten:
+        roh = daten["projekttag"]
+        if not isinstance(roh, dict):
+            fehler.append(f"{ort}: „projekttag“ muss ein Objekt sein")
+        else:
+            stelle = f"{ort}, Projekttag"
+            projekttag = (
+                _text(roh, "titel", stelle, fehler, maximal=200),
+                _text(roh, "beschreibung", stelle, fehler),
+            )
+    return _Lektion(
+        nummer,
+        slug,
+        titel,
+        zusammenfassung,
+        quellen,
+        abschnitte,
+        zeitlimit,
+        test,
+        woche=woche,
+        ziel=_text(daten, "ziel", ort, fehler, pflicht=False),
+        sinn=_text(daten, "sinn", ort, fehler, pflicht=False),
+        zeit=_text(daten, "zeit", ort, fehler, pflicht=False, maximal=100),
+        projekttag=projekttag,
+    )
 
 
 def _pruefe_projekt(roh: Any, ort: str, fehler: list[str]) -> _Projekt | None:
@@ -478,11 +540,15 @@ def _lese_thema(ordner: Path, fehler: list[str]) -> tuple[dict[str, Any], list[_
                 _text(daten, "beschreibung", str(phase_datei), fehler, pflicht=False),
                 projekte,
                 lektionen,
+                monate=_text(daten, "monate", str(phase_datei), fehler, pflicht=False, maximal=20),
             )
         )
     _pruefe_eindeutig(
         [(phase.reihenfolge, phase.slug) for phase in phasen], str(ordner), "Phase", fehler
     )
+    wochen = [lektion.woche for phase in phasen for lektion in phase.lektionen if lektion.woche]
+    for nummer in sorted({w for w in wochen if wochen.count(w) > 1}):
+        fehler.append(f"{ordner}: Woche {nummer} kommt mehrfach vor")
     return thema, phasen
 
 
@@ -537,8 +603,19 @@ def _speichere_lektion(phase: m.Phase, daten: _Lektion, bericht: ImportBericht) 
             "titel": daten.titel,
             "zusammenfassung": daten.zusammenfassung,
             "reihenfolge": daten.reihenfolge,
+            "woche": daten.woche,
+            "ziel": daten.ziel,
+            "sinn": daten.sinn,
+            "zeit": daten.zeit,
         },
     )
+    if daten.projekttag is not None:
+        m.Projekttag.objects.update_or_create(
+            lektion=lektion,
+            defaults={"titel": daten.projekttag[0], "beschreibung": daten.projekttag[1]},
+        )
+    else:
+        m.Projekttag.objects.filter(lektion=lektion).delete()
     lektion.quellen.all().delete()
     for titel, url in daten.quellen:
         m.Quelle.objects.create(lektion=lektion, titel=titel, url=url)
@@ -546,7 +623,11 @@ def _speichere_lektion(phase: m.Phase, daten: _Lektion, bericht: ImportBericht) 
         gespeichert, _ = m.Abschnitt.objects.update_or_create(
             lektion=lektion,
             reihenfolge=nr,
-            defaults={"titel": abschnitt.titel, "inhalt": abschnitt.inhalt},
+            defaults={
+                "titel": abschnitt.titel,
+                "inhalt": abschnitt.inhalt,
+                "schwierigkeit": abschnitt.schwierigkeit,
+            },
         )
         quiz, _ = m.Quiz.objects.get_or_create(abschnitt=gespeichert)
         _speichere_fragen({"quiz": quiz}, abschnitt.quiz)
@@ -639,6 +720,7 @@ def importiere_inhalte(wurzel: Path) -> ImportBericht:
                     defaults={
                         "titel": phase_daten.titel,
                         "beschreibung": phase_daten.beschreibung,
+                        "monate": phase_daten.monate,
                         "reihenfolge": phase_daten.reihenfolge,
                     },
                 )

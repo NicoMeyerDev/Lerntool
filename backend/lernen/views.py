@@ -76,7 +76,7 @@ class LektionDetailView(generics.RetrieveAPIView[Lektion]):
     """`GET /api/lektionen/<id>/`: Lektion mit Abschnitten, Quellen, Quiz- und Test-ID."""
 
     serializer_class = LektionDetailSerializer
-    queryset = Lektion.objects.select_related("test").prefetch_related(
+    queryset = Lektion.objects.select_related("test", "projekttag").prefetch_related(
         Prefetch("abschnitte", queryset=Abschnitt.objects.select_related("quiz")), "quellen"
     )
 

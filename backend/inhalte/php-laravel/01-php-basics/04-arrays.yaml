@@ -9,6 +9,7 @@ quellen:
     url: https://www.php.net/manual/en/control-structures.foreach.php
 abschnitte:
   - titel: Arrays anlegen und lesen
+    schwierigkeit: 1
     inhalt: |
       Ein **Array** ist eine Sammlung mehrerer Werte unter einem Namen. In PHP gibt es zwei Arten.
 
@@ -57,6 +58,7 @@ abschnitte:
           - { text: "Es vergleicht zwei Werte auf Größe.", richtig: false }
           - { text: "Es verbindet Schlüssel und Wert.", richtig: true }
   - titel: Elemente ändern, hinzufügen und entfernen
+    schwierigkeit: 2
     inhalt: |
       **Ändern und hinzufügen:**
 
@@ -105,6 +107,7 @@ abschnitte:
           - { text: "$person['name'] == null", richtig: false }
           - { text: "isset($person['name'])", richtig: true }
   - titel: Über Arrays laufen mit foreach
+    schwierigkeit: 3
     inhalt: |
       `foreach` geht jedes Element eines Arrays der Reihe nach durch.
 
@@ -155,6 +158,7 @@ abschnitte:
           - { text: "0 und 1", richtig: false }
           - { text: "name und alter", richtig: true }
   - titel: Nützliche Array-Funktionen
+    schwierigkeit: 4
     inhalt: |
       PHP bringt viele fertige Funktionen für Arrays mit. Diese Funktionen brauchst du ständig:
 
@@ -203,6 +207,7 @@ abschnitte:
           - { text: "4", richtig: false }
           - { text: "17", richtig: true }
   - titel: Verschachtelte Arrays
+    schwierigkeit: 5
     inhalt: |
       Ein Array kann selbst Arrays enthalten. So bildest du eine **Liste von Datensätzen** ab,
       zum Beispiel mehrere Läufe:

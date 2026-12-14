@@ -25,6 +25,7 @@ quellen:
     url: https://www.php.net/manual/en/language.operators.increment.php
 abschnitte:
   - titel: Operatoren – rechnen, vergleichen, verknüpfen
+    schwierigkeit: 1
     inhalt: |
       **Operatoren** sind kleine Zeichen, die etwas mit Werten tun.
 
@@ -157,6 +158,7 @@ abschnitte:
           - { text: "5", richtig: true }
           - { text: "4", richtig: false }
   - titel: Verzweigen mit if, else und match
+    schwierigkeit: 2
     inhalt: |
       Mit `if` entscheidet dein Programm, welchen Weg es nimmt.
 
@@ -285,6 +287,7 @@ abschnitte:
           - { text: "Es wird ein Fehler geworfen.", richtig: false }
           - { text: "a", richtig: true }
   - titel: Schleifen – etwas wiederholen
+    schwierigkeit: 3
     inhalt: |
       Eine **Schleife** wiederholt Code. Du schreibst ihn einmal, PHP führt ihn mehrfach aus.
 
@@ -401,6 +404,7 @@ abschnitte:
           - { text: "01", richtig: true }
           - { text: "12", richtig: false }
   - titel: break und continue
+    schwierigkeit: 4
     inhalt: |
       Manchmal soll eine Schleife früher enden oder einen Durchlauf überspringen.
 

@@ -15,6 +15,7 @@ quellen:
     url: https://www.php.net/manual/en/language.operators.comparison.php
 abschnitte:
   - titel: Das erste PHP-Skript
+    schwierigkeit: 1
     inhalt: |
       PHP-Code steht in einer Datei, die mit `.php` endet. Der Code beginnt mit dem
       Öffnungs-Tag `<?php`. Du startest das Skript im Terminal mit `php datei.php`.
@@ -62,6 +63,7 @@ abschnitte:
           - { text: "hallo.php start", richtig: false }
           - { text: "php hallo.php", richtig: true }
   - titel: Variablen und Konstanten
+    schwierigkeit: 2
     inhalt: |
       Eine **Variable** ist eine beschriftete Schublade, in die du einen Wert legst.
       In PHP beginnt der Name immer mit einem Dollarzeichen `$`.
@@ -109,6 +111,7 @@ abschnitte:
           - { text: "Eine Konstante beginnt mit $.", richtig: false }
           - { text: "Eine Konstante kann nachträglich nicht mehr geändert werden.", richtig: true }
   - titel: Die Grundtypen
+    schwierigkeit: 3
     inhalt: |
       Jeder Wert hat einen **Typ**. Er sagt, was für eine Art Wert es ist.
       Die wichtigsten Grundtypen:
@@ -151,6 +154,7 @@ abschnitte:
           - { text: "für einen leeren Text", richtig: false }
           - { text: "für „kein Wert“", richtig: true }
   - titel: Strings – Texte
+    schwierigkeit: 4
     inhalt: |
       Ein **String** ist ein Text. Du setzt ihn in einfache oder doppelte Anführungszeichen.
       Der Unterschied ist wichtig:
@@ -199,6 +203,7 @@ abschnitte:
           - { text: "Hallo", richtig: false }
           - { text: "5", richtig: true }
   - titel: Typumwandlung und Vergleiche
+    schwierigkeit: 5
     inhalt: |
       PHP wandelt Typen oft **automatisch** um (Type Juggling). Das kann überraschen.
       Beim Vergleichen gibt es deshalb zwei Varianten:

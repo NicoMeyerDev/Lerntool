@@ -15,6 +15,7 @@ quellen:
     url: https://www.php.net/manual/en/functions.arrow.php
 abschnitte:
   - titel: Eine Funktion definieren und aufrufen
+    schwierigkeit: 1
     inhalt: |
       Eine **Funktion** ist ein benannter Baustein mit Code. Du schreibst sie einmal und
       rufst sie beliebig oft auf.
@@ -60,6 +61,7 @@ abschnitte:
           - { text: "einen leeren Text", richtig: false }
           - { text: "0", richtig: false }
   - titel: Typdeklarationen
+    schwierigkeit: 2
     inhalt: |
       Du kannst festlegen, welchen **Typ** Parameter und Rückgabewert haben müssen.
       Das macht Fehler früh sichtbar.
@@ -109,6 +111,7 @@ abschnitte:
           - { text: "Alle Variablen der Datei werden zu Konstanten.", richtig: false }
           - { text: "PHP führt den Code dadurch merklich schneller aus.", richtig: false }
   - titel: Standardwerte und benannte Argumente
+    schwierigkeit: 3
     inhalt: |
       Ein Parameter kann einen **Standardwert** bekommen. Lässt du das Argument weg,
       gilt der Standard.
@@ -157,6 +160,7 @@ abschnitte:
           - { text: "am Anfang der Parameterliste", richtig: false }
           - { text: "in einer eigenen Datei", richtig: false }
   - titel: Gültigkeitsbereich von Variablen
+    schwierigkeit: 4
     inhalt: |
       Eine Variable, die **in** einer Funktion entsteht, existiert nur dort. Das nennt man
       den **Gültigkeitsbereich** (Scope).
@@ -212,6 +216,7 @@ abschnitte:
           - { text: "mit extern", richtig: false }
           - { text: "mit public", richtig: false }
   - titel: Anonyme Funktionen und Pfeilfunktionen
+    schwierigkeit: 5
     inhalt: |
       Eine Funktion kann auch **ohne Namen** in einer Variablen stehen
       (anonyme Funktion oder Closure):
