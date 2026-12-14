@@ -342,3 +342,11 @@ Grundlage: `docs/NEUPLANUNG_2027.md`. Sie ergänzt die `CLAUDE.md`. Wo beide sic
 - **Abschluss macht der Lernende selbst** (`PUT …/abschluss/`), ohne automatische oder KI-Bewertung und ohne Checkliste (Entscheidung 8 der Neuplanung). Zurücknehmen geht, solange das nächste Bauteil nicht abgeschlossen ist (sonst 409), damit keine Lücke entsteht. Alternative: Abschluss automatisch aus erledigten Projekttagen (würde Bauteile ohne Projekttag nie abschließen).
 - **Fortschritt pro Bauteil = erledigte von allen Projekttagen des Bauteils.** `Projekttag.bauteil` ist optional (YAML: `bauteil: <kennung>` im Projekttag der Wochendatei, der Import prüft die Kennung). Projekttage eines gesperrten Bauteils sind lesbar, aber nicht erledigbar (409); Projekttage ohne Bauteil sind nie gesperrt.
 - **Nicht in G7:** Oberfläche (G8) und die Zuordnung echter Projekttage zu Bauteilen (G10). Aktuell hat noch keine Woche einen Projekttag, deshalb zeigen alle Bauteile 0 von 0. Nur mit erfundenen Testdaten geprüft.
+
+## 2026-12-14 – G8 Neue Oberfläche
+
+- **Reiterleiste unten, fünf Reiter** (Start, Lernen, Lernpfad, Projekt, Auswertung), mobil-first, mindestens 56 px hoch. Kopfzeile behält nur Logo und Abmelden.
+- **Design-Tokens zentral in `frontend/src/index.css`:** Hintergrund `#070B16`, Karten `#111830`, Cyan und Violett, Schriftfamilien Space Grotesk, Inter, JetBrains Mono als Schrift-Stapel mit Systemschrift als Rückfall. **Die Schriften werden nicht geladen**, weil ein Google-Fonts-Aufruf die IP an Dritte sendet (Datenschutz). Eigenes Einbinden der Schriftdateien ist offen (docs/OFFEN.md).
+- **Wochenplan-Seite entfernt** (F3 war durch die Neuplanung ersetzt). Der Backend-Endpunkt `/api/wochenplan/` bleibt vorerst bestehen, hat aber keine Oberfläche mehr; Entfernen ist eine eigene kleine Aufgabe.
+- **Start:** Der große Knopf führt zum ältesten liegengebliebenen Kapitel (aus `/api/nachholen/`), sonst zu „Lernen“. Der Spruch ist ein fester Satz, keine Zufallsauswahl.
+- **Nicht in G8:** Oberflächen für Rückblick, Aufgabentypen und Heimweg-Quiz sowie „zuletzt abgeschlossenes Kapitel“ im Hub, Wochenzusammenfassung und PDF (G9). Die Backend-Endpunkte dafür stehen (G4 bis G6). Auch der klickbare Entwurf war nicht lesbar, die Gestaltung folgt dem Text von Abschnitt 10; ein Abgleich mit dem Entwurf steht aus.

@@ -1,0 +1,188 @@
+/**
+ * Tests für G8: Reiterleiste, Start, Lernen, Lernpfad, Projekt und Auswertung.
+ */
+import { screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, it } from 'vitest'
+
+import App from './App'
+import { mockeApi, renderMitProvidern } from './test/hilfen'
+
+const HEALTH = { 'GET /api/health/': { json: { status: 'ok', datenbank: 'ok' } } }
+const LEER = { json: { anzahl: 0, eintraege: [] } }
+const EINTRAG = {
+  abschnitt_id: 5,
+  lektion_id: 7,
+  nummer: 2,
+  titel: 'Arrays',
+  woche_titel: 'Woche 2',
+  thema_titel: 'PHP',
+  faellig_am: '2027-04-06',
+}
+
+/**
+ * Baut ein Bauteil für das Jahresprojekt.
+ *
+ * @param nummer - Position.
+ * @param status - Status des Bauteils.
+ * @returns Ein Bauteil im API-Format.
+ */
+function bauteil(nummer: number, status: 'abgeschlossen' | 'offen' | 'gesperrt') {
+  return {
+    id: nummer,
+    nummer,
+    slug: `teil-${String(nummer)}`,
+    titel: `Teil ${String(nummer)}`,
+    ziel: 'Ziel des Teils',
+    sinn: 'Sinn des Teils',
+    abdeckung: 'Abdeckung des Teils',
+    zeit: 'Woche 1',
+    stufe: 1,
+    status,
+    bearbeitbar: status !== 'gesperrt',
+    abgeschlossen_am: null,
+    projekttage_erledigt: 0,
+    projekttage_gesamt: 0,
+  }
+}
+
+describe('Reiterleiste', () => {
+  it('zeigt die fünf Reiter und wechselt den Bereich', async () => {
+    mockeApi({ ...HEALTH, 'GET /api/nachholen/': LEER, 'GET /api/themen/': { json: [] } })
+    renderMitProvidern(<App />)
+
+    const leiste = await screen.findByRole('navigation', { name: 'Hauptnavigation' })
+    const namen = within(leiste)
+      .getAllByRole('link')
+      .map((link) => link.textContent)
+    expect(namen).toEqual(['Start', 'Lernen', 'Lernpfad', 'Projekt', 'Auswertung'])
+
+    await userEvent.click(within(leiste).getByRole('link', { name: 'Lernen' }))
+    expect(await screen.findByRole('heading', { name: 'Lernen', level: 1 })).toBeInTheDocument()
+  })
+})
+
+describe('Start', () => {
+  it('führt mit dem großen Knopf zum ältesten liegengebliebenen Kapitel', async () => {
+    mockeApi({ ...HEALTH, 'GET /api/nachholen/': { json: { anzahl: 3, eintraege: [EINTRAG] } } })
+    renderMitProvidern(<App />)
+
+    const knopf = await screen.findByRole('link', { name: 'Weiter mit Kapitel 2: Arrays' })
+    expect(knopf).toHaveAttribute('href', '/lektionen/7')
+    expect(screen.getByText('3 Kapitel warten auf dich.')).toBeInTheDocument()
+  })
+
+  it('meldet Fehler beim Laden', async () => {
+    mockeApi({ ...HEALTH, 'GET /api/nachholen/': { status: 500, json: {} } })
+    renderMitProvidern(<App />)
+
+    expect(await screen.findByText('Der Stand konnte nicht geladen werden.')).toBeInTheDocument()
+  })
+})
+
+describe('Lernen', () => {
+  it('zeigt Nachholen und die Themen', async () => {
+    mockeApi({
+      'GET /api/nachholen/': { json: { anzahl: 1, eintraege: [EINTRAG] } },
+      'GET /api/themen/': {
+        json: [{ id: 1, titel: 'PHP', slug: 'php', beschreibung: 'Grundlagen', reihenfolge: 1 }],
+      },
+    })
+    renderMitProvidern(<App />, { pfad: '/lernen' })
+
+    expect(await screen.findByText(/1 Kapitel ist liegen geblieben/)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Kapitel 2: Arrays/ })).toHaveAttribute(
+      'href',
+      '/lektionen/7',
+    )
+    expect(await screen.findByRole('link', { name: /PHP/ })).toHaveAttribute('href', '/themen/php')
+  })
+})
+
+describe('Lernpfad', () => {
+  it('zeigt Stufen mit Wochen und Meilensteinen', async () => {
+    mockeApi({
+      'GET /api/themen/': {
+        json: [{ id: 1, titel: 'PHP', slug: 'php', beschreibung: '', reihenfolge: 1 }],
+      },
+      'GET /api/themen/php/': {
+        json: {
+          id: 1,
+          titel: 'PHP',
+          slug: 'php',
+          beschreibung: '',
+          reihenfolge: 1,
+          phasen: [
+            {
+              id: 1,
+              titel: 'Grundlagen',
+              slug: 'g',
+              beschreibung: '',
+              reihenfolge: 1,
+              lektionen: [
+                { id: 7, titel: 'Woche 1', slug: 'w1', zusammenfassung: '', reihenfolge: 1 },
+              ],
+              projektaufgaben: [{ id: 3, titel: 'Einkaufsliste', reihenfolge: 1 }],
+            },
+          ],
+        },
+      },
+    })
+    renderMitProvidern(<App />, { pfad: '/lernpfad' })
+
+    expect(await screen.findByText('Stufe 1: Grundlagen')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Woche 1' })).toHaveAttribute('href', '/lektionen/7')
+    expect(screen.getByRole('link', { name: 'Meilenstein: Einkaufsliste' })).toBeInTheDocument()
+  })
+})
+
+describe('Projekt', () => {
+  const PROJEKT = {
+    titel: 'Team-Analyse',
+    ziel: 'Gesamtziel',
+    sinn: 'Gesamtsinn',
+    umfang: 'Gesamtumfang',
+    abgeschlossen: 0,
+    gesamt: 2,
+    bauteile: [bauteil(1, 'offen'), bauteil(2, 'gesperrt')],
+  }
+
+  it('zeigt Gesamtsteckbrief, alle Karten lesbar und Sperre am zweiten Bauteil', async () => {
+    mockeApi({ 'GET /api/jahresprojekt/': { json: PROJEKT } })
+    renderMitProvidern(<App />, { pfad: '/projekt' })
+
+    expect(await screen.findByRole('heading', { name: 'Team-Analyse' })).toBeInTheDocument()
+    expect(screen.getByText('0 von 2 Bauteilen abgeschlossen')).toBeInTheDocument()
+    expect(screen.getAllByText('Ziel des Teils')).toHaveLength(2)
+    expect(screen.getByText(/Gesperrt bis das vorherige/)).toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: 'Als abgeschlossen markieren' })).toHaveLength(1)
+  })
+
+  it('schließt das offene Bauteil ab und gibt das nächste frei', async () => {
+    const danach = {
+      ...PROJEKT,
+      abgeschlossen: 1,
+      bauteile: [bauteil(1, 'abgeschlossen'), bauteil(2, 'offen')],
+    }
+    mockeApi({
+      'GET /api/jahresprojekt/': { json: PROJEKT },
+      'PUT /api/jahresprojekt/bauteile/1/abschluss/': { json: danach },
+    })
+    renderMitProvidern(<App />, { pfad: '/projekt' })
+
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Als abgeschlossen markieren' }),
+    )
+
+    expect(await screen.findByText('1 von 2 Bauteilen abgeschlossen')).toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: 'Als abgeschlossen markieren' })).toHaveLength(1)
+    expect(screen.getByRole('button', { name: 'Wieder öffnen' })).toBeInTheDocument()
+  })
+
+  it('meldet, wenn es noch kein Jahresprojekt gibt', async () => {
+    mockeApi({ 'GET /api/jahresprojekt/': { status: 404, json: { detail: 'weg' } } })
+    renderMitProvidern(<App />, { pfad: '/projekt' })
+
+    expect(await screen.findByText('Es ist noch kein Jahresprojekt vorhanden.')).toBeInTheDocument()
+  })
+})

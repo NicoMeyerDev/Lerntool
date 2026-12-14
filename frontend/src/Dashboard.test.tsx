@@ -57,7 +57,7 @@ const startRouten = (dashboard: Antwort): Record<string, Antwort> => ({
 describe('Dashboard', () => {
   it('zeigt Kennzahlen und Trefferquote, aber keine XP und kein Level', async () => {
     mockeApi(startRouten({ json: DASHBOARD }))
-    renderMitProvidern(<App />)
+    renderMitProvidern(<App />, { pfad: '/auswertung' })
 
     const bereich = await screen.findByRole('region', { name: 'Dein Fortschritt' })
     expect(await within(bereich).findByText('3/12')).toBeInTheDocument()
@@ -70,7 +70,7 @@ describe('Dashboard', () => {
 
   it('zeigt den Fortschritt je Thema', async () => {
     mockeApi(startRouten({ json: DASHBOARD }))
-    renderMitProvidern(<App />)
+    renderMitProvidern(<App />, { pfad: '/auswertung' })
 
     expect(
       await screen.findByRole('progressbar', { name: 'PHP/Laravel: 5 von 29' }),
@@ -79,7 +79,7 @@ describe('Dashboard', () => {
 
   it('zeigt erreichte und noch nicht erreichte Abzeichen', async () => {
     mockeApi(startRouten({ json: DASHBOARD }))
-    renderMitProvidern(<App />)
+    renderMitProvidern(<App />, { pfad: '/auswertung' })
 
     const erreicht = (await screen.findByText('Erster Schritt')).closest('li')
     const offen = screen.getByText('Testlauf').closest('li')
@@ -89,7 +89,7 @@ describe('Dashboard', () => {
 
   it('zeigt Meilensteine mit Ziel und markiert erreichte', async () => {
     mockeApi(startRouten({ json: DASHBOARD }))
-    renderMitProvidern(<App />)
+    renderMitProvidern(<App />, { pfad: '/auswertung' })
 
     expect(
       await screen.findByRole('progressbar', { name: 'Abschnitte gelesen: 3 von 10' }),
@@ -105,7 +105,7 @@ describe('Dashboard', () => {
       statistik: { ...DASHBOARD.statistik, trefferquote_prozent: null },
     }
     mockeApi(startRouten({ json: leer }))
-    renderMitProvidern(<App />)
+    renderMitProvidern(<App />, { pfad: '/auswertung' })
 
     expect(await screen.findByText('noch kein Ergebnis')).toBeInTheDocument()
   })
@@ -113,7 +113,7 @@ describe('Dashboard', () => {
   it('meldet, wenn das Dashboard nicht geladen werden konnte', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined)
     mockeApi(startRouten({ status: 500, json: {} }))
-    renderMitProvidern(<App />)
+    renderMitProvidern(<App />, { pfad: '/auswertung' })
 
     expect(
       await screen.findByText('Der Fortschritt konnte nicht geladen werden.'),

@@ -138,3 +138,7 @@ Reine Notiz für die spätere Ausarbeitung (Backlog C6), keine Entscheidung des 
 - **Hinweis:** Die Positionsrotation ist zyklisch und daher vorhersagbar. Besser wäre Mischen im Frontend (siehe Backlog, Später).
 
 - **Vergleich vor Phase 3 bis 7 (2026-11-09):** Der Django-Laravel-Vergleich steht an Position 3, setzt aber Inhalte aus Phase 3 (API, Anmeldung) und Phase 5 (Docker) voraus, die noch nicht ausgearbeitet sind. Bis dahin besser überspringen oder zurückstellen.
+
+## Schriften einbinden (G8)
+
+Space Grotesk, Inter und JetBrains Mono sind im Schrift-Stapel genannt, aber nicht geladen (kein Aufruf bei Google). Vorschlag: Schriftdateien (offene Lizenz) selbst in `frontend/public/fonts` ablegen. Bitte bestätigen.
