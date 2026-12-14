@@ -380,3 +380,8 @@ Grundlage: `docs/NEUPLANUNG_2027.md`. Sie ergänzt die `CLAUDE.md`. Wo beide sic
 - **Entwurf jetzt gelesen** (Dateien `Hub.dc.html` und `Main.dc.html` des Artefakts). Übernommen: Farbwerte, Kopfzeile mit Logo, die Karte „Wo du stehst“, der Spruch, „Liegen geblieben“. **Noch nicht übernommen:** der Hub mit großem Titel und Fortschrittsring am PC, die Kacheln „Deine Bereiche“, die Wochenübersicht „Diese Woche“ (Montag bis Freitag), die Symbole in den Listen und die Handy-Ansichten von Kapitel, Aufgaben und Auswertung. Zu klären: Wochenübersicht Montag bis Freitag setzt einen festen Tagesplan voraus, den die Neuplanung nicht vorsieht.
 - **Neuer Endpunkt `/api/start/`:** Die Auswahl der aktuellen Woche und des nächsten Kapitels gehört ins Backend. Die aktuelle Woche ist die erste Woche aktiver Themen mit einem offenen Kapitel.
 - **Name:** Der Entwurf grüßt mit „Hallo Nico“. Die App kennt keinen Vornamen, deshalb „Willkommen zurück“.
+## 2026-12-14 – Alte Lektionen entfernt
+
+- **Entscheidung des Lernenden:** Neustart zum 01.04.2027. Aus `backend/inhalte/php-laravel` sind alle alten Lektionen, die Phasen `02-laravel-kern` und `03-api-und-authentifizierung` sowie das alte Projekt „Trainingslog“ (es setzte Klassen und Composer voraus, die Woche 1 nicht kennt) gelöscht. Übrig ist Stufe 1 mit Woche 1. Die Dateien bleiben in der Git-Historie.
+- **Datenbank:** Der Import löscht nie. In einer Datenbank, in der die alten Lektionen schon stehen, bleiben sie samt Fortschritt, bis sie von Hand entfernt werden. Betrifft nur eine lokale Entwicklungsdatenbank, ein Server ist noch nicht in Betrieb.
+- **Vite-Proxy:** `BACKEND_URL` stellt die Backend-Adresse ein (Standard `http://localhost:8000`), weil der Port 8000 lokal von einem anderen Projekt belegt sein kann.
