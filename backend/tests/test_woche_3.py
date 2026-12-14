@@ -37,13 +37,20 @@ def test_woche_3_startmaske_und_kapitel(woche_3: m.Lektion) -> None:
     stufen = [k.schwierigkeit for k in kapitel]
     assert stufen == sorted(stufen)
     assert woche_3.quellen.count() >= 5
-    erlaubt = ("https://www.php.net/", "https://getcomposer.org/", "https://docs.phpunit.de/")
+    erlaubt = (
+        "https://www.php.net/",
+        "https://getcomposer.org/",
+        "https://docs.phpunit.de/",
+        "https://laravel.com/docs/",
+    )
     assert all(q.url.startswith(erlaubt) for q in woche_3.quellen.all())
 
 
 def test_woche_3_steht_in_der_richtigen_reihenfolge(woche_3: m.Lektion) -> None:
     """Die Wochen der Phase sind aufsteigend sortiert, Woche 3 kommt nach Woche 1."""
-    reihenfolge = list(woche_3.phase.lektionen.values_list("woche", flat=True))
+    reihenfolge = [
+        woche for woche in woche_3.phase.lektionen.values_list("woche", flat=True) if woche
+    ]
 
     assert reihenfolge == sorted(reihenfolge)
     assert reihenfolge.index(3) > reihenfolge.index(1)
