@@ -21,6 +21,8 @@ quellen:
     url: https://www.php.net/manual/de/language.operators.comparison.php
   - titel: PHP-Handbuch – filter_var
     url: https://www.php.net/manual/de/function.filter-var.php
+  - titel: Laravel – Validierung
+    url: https://laravel.com/docs/13.x/validation
   - titel: Laravel – Request Lifecycle
     url: https://laravel.com/docs/13.x/lifecycle
   - titel: Laravel – Artisan-Konsole
@@ -246,7 +248,7 @@ abschnitte:
 
       * Ein Schlüssel im Quellcode oder in einer Beispielantwort.
       * Eine `.env`, die im Repository liegt.
-      * Eine Fehlerseite mit Pfaden und Codeausschnitten, weil `APP_DEBUG` noch `true` ist.
+      * Eine Fehlerseite mit ausführlichen Fehlerdetails, weil `APP_DEBUG` noch `true` ist.
       * Eine vergessene Testroute, die interne Daten ausgibt.
 
       Ein Fund hier hat fast immer Schwere **hoch**, weil er Angreifern direkt hilft.
