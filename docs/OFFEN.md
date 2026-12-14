@@ -2,6 +2,14 @@
 
 Punkte, die eine Entscheidung oder Aktion des Nutzers brauchen.
 
+## 2026-12-12 – Neuplanung 2027: offene Entscheidungen des Lernenden
+
+- **Hosting:** Render ist zu teuer. Der Lernende sucht eine Alternative (Serverstandort EU). Bis dahin nicht deployen (G12).
+- **Stimme für die Security-Videos:** Werkzeug und Kosten offen. Kostet es Geld, vorher Freigabe einholen. Bis dahin Untertitel statt Audio.
+- **Betreuergespräch im Januar:** Firmenlaptop und ob die App dort laufen darf, Laravel-Version, Testwerkzeug, Linter, lokale Umgebung. Außerdem die Reihenfolge der Firmenvideos gegen den Plan abgleichen.
+- **Jahresprojekt-Details:** Datenquelle, Datenschutz für Gesundheitsdaten, Gesundheitsinhalte nach dem Gespräch mit einem Physiotherapeuten. Teamdaten vorerst ausgeschlossen.
+- **Alter Render-Stand:** Die Punkte zu Render, Login-Bremse und Token-Speicherort weiter unten bleiben gültig, sobald ein Hosting gewählt ist.
+
 ## 2026-11-05 – Quizqualität: Überarbeitung Backend, PHP/Laravel, AI Engineering, Englisch
 
 - **Stand:** Alle Themen sind überarbeitet bis auf die Quizzes der D3-CI-Lektion (nach Merge von PR #27).
