@@ -1,0 +1,629 @@
+titel: "Woche 4: Laravel, Routing und Controller"
+zusammenfassung: Die vierte Woche der Stufe 1. Du legst dein erstes Laravel-Projekt an, lernst Ordner und Artisan kennen und baust einen ersten JSON-Endpunkt.
+woche: 4
+ziel: Du kannst ein Laravel-Projekt anlegen, dich in den Ordnern zurechtfinden, Artisan-Befehle nutzen, Routen und Controller schreiben und einen Endpunkt bauen, der JSON liefert.
+sinn: Ab jetzt wächst dein Jahresprojekt in Laravel. Routing und Controller sind der Eingang jeder Anfrage. Wer sie versteht, weiß auch, welche Endpunkte offen sind und wer sie aufrufen kann.
+zeit: "5 Kapitel à 20 bis 30 Minuten, dazu der Projekttag am Freitag"
+quellen:
+  - titel: Laravel – Installation
+    url: https://laravel.com/docs/installation
+  - titel: Laravel – Verzeichnisstruktur
+    url: https://laravel.com/docs/structure
+  - titel: Laravel – Artisan
+    url: https://laravel.com/docs/artisan
+  - titel: Laravel – Routing
+    url: https://laravel.com/docs/routing
+  - titel: Laravel – Controller
+    url: https://laravel.com/docs/controllers
+  - titel: Laravel – Responses
+    url: https://laravel.com/docs/responses
+  - titel: Laravel – Middleware
+    url: https://laravel.com/docs/middleware
+  - titel: Laravel – Konfiguration
+    url: https://laravel.com/docs/configuration
+  - titel: Laravel – Deployment
+    url: https://laravel.com/docs/deployment
+  - titel: Laravel – Release Notes
+    url: https://laravel.com/docs/releases
+  - titel: Laravel – CSRF-Schutz
+    url: https://laravel.com/docs/csrf
+  - titel: Laravel – Sanctum
+    url: https://laravel.com/docs/sanctum
+projekttag:
+  titel: Offene Endpunkte
+  bauteil: erste-json-endpunkte
+  beschreibung: |
+    Du legst dein Laravel-Projekt an und baust den ersten Endpunkt. Dann fragst du: Wer darf
+    das aufrufen? Es gibt nur erfundene Beispieldaten.
+
+    **Aufgabe 1 – Projekt:** Lege ein neues Laravel-Projekt an (siehe Installation in der
+    Laravel-Doku) und starte es lokal. Rufe die Startseite im Browser auf.
+
+    **Aufgabe 2 – Endpunkt:** Aktiviere die API-Routen mit `php artisan install:api`. Baue einen
+    Endpunkt `GET /api/kennzahlen`, der in einem Controller feste, erfundene Kennzahlen als JSON
+    liefert, zum Beispiel `{"durchschnittspuls": 148, "gesamtMinuten": 210}`.
+
+    **Aufgabe 3 – Wer kommt rein?** Lies mit `php artisan route:list` alle Routen. Ruf den
+    Endpunkt ohne jede Anmeldung auf, zum Beispiel mit `curl`. Schreibe auf:
+
+    - Welche Endpunkte sind offen, und ist das gewollt?
+    - Welche Testrouten hast du zwischendurch gebaut? Lösche sie wieder. Eine vergessene
+      Testroute ist ein offener Endpunkt.
+    - Wo steht `APP_DEBUG` bei dir und was muss es in Produktion sein?
+    - Liegt `.env` in deinem Repository? Sie gehört nicht hinein.
+
+    In Woche 5 sicherst du den Endpunkt mit einer Middleware ab.
+
+    **Nach der Woche:** Die Firma bewertet deinen Lernstand. Schau in der Auswertung auf die
+    Trefferquote pro Thema und wiederhole die schwächsten Themen.
+abschnitte:
+  - titel: Projekt anlegen und Ordner
+    schwierigkeit: 1
+    inhalt: |
+      **Laravel** ist ein Framework für PHP. Es bringt Struktur, Werkzeuge und viele fertige
+      Bausteine mit. Laut der Release-Seite der Laravel-Doku (abgerufen im Dezember
+      2026) ist **Laravel 13** die aktuelle Hauptversion (erschienen im März 2026). Sie läuft mit
+      PHP 8.3 bis 8.6. Prüfe die Version vor jedem neuen Projekt auf laravel.com/docs/releases.
+
+      Ein neues Projekt legst du mit dem Laravel-Installer an:
+
+      ```
+      laravel new example-app
+      ```
+
+      Vorab brauchst du PHP, Composer, die Laravel CLI und Node mit NPM. Im Projektordner
+      baust du einmal die Assets und startest dann alles:
+
+      ```
+      cd example-app
+      npm install && npm run build
+      composer run dev
+      ```
+
+      Laut Installationsseite startet das den lokalen Server, einen Queue-Worker und Vite.
+      Die App läuft dann unter `http://localhost:8000`.
+
+      Die wichtigsten Ordner:
+
+      * `app/` enthält den Kern deiner Anwendung, zum Beispiel Controller und Modelle.
+      * `bootstrap/` startet das Framework.
+      * `config/` enthält alle Konfigurationsdateien.
+      * `database/` enthält Migrationen, Factories und Seeds.
+      * `public/` enthält `index.php`, den Einstieg für **jede** Anfrage.
+      * `resources/` enthält Views und Assets.
+      * `routes/` enthält die Routen.
+      * `storage/` enthält Logs und Zwischenspeicher.
+      * `tests/` enthält die Tests.
+      * `vendor/` enthält die Pakete von Composer.
+
+      Dazu kommt die Datei `.env` im Hauptordner. Sie enthält Werte, die je nach Umgebung
+      anders sind, zum Beispiel Zugangsdaten. Die Laravel-Doku sagt: Die `.env` gehört (unverschlüsselt) nicht in
+      die Versionskontrolle.
+
+      **Bild:** `public/index.php` ist die Haustür. Alles, was ins Haus will, geht dort durch.
+      Der Rest liegt in Zimmern dahinter.
+
+      *Python-Brücke:* `laravel new` ist wie `django-admin startproject`. `config/` und `.env`
+      entsprechen etwa der `settings.py`. Die Routen liegen in `routes/` und nicht in `urls.py`.
+    quiz:
+      - frage: "In welchem Ordner liegt die Datei `index.php`, die jede Anfrage entgegennimmt?"
+        erklaerung: "`public/index.php` ist der Einstiegspunkt für alle Anfragen."
+        antworten:
+          - { text: "app", richtig: false }
+          - { text: "public", richtig: true }
+          - { text: "storage", richtig: false }
+      - frage: "Wohin gehören die Routen?"
+        erklaerung: "Routen werden im Ordner `routes/` definiert."
+        antworten:
+          - { text: "in den Ordner `vendor/`", richtig: false }
+          - { text: "in den Ordner `public/`", richtig: false }
+          - { text: "in den Ordner `routes/`", richtig: true }
+      - frage: "Gehört die Datei `.env` in die Versionskontrolle?"
+        erklaerung: "Die Laravel-Doku sagt: Nein. Jede Umgebung braucht eigene Werte, und Zugangsdaten würden sonst offen liegen."
+        antworten:
+          - { text: "Nein, sie enthält umgebungsabhängige Werte und Zugangsdaten.", richtig: true }
+          - { text: "Ja, damit alle dieselben Zugangsdaten haben.", richtig: false }
+          - { text: "Ja, aber nur in Produktion.", richtig: false }
+    aufgaben:
+      - typ: begriff_finden
+        anweisung: Welches Wort ist gemeint?
+        erklaerung: "Laravel ist ein PHP-Framework."
+        beschreibung: Das PHP-Framework, mit dem du dein Jahresprojekt baust.
+        begriff: Laravel
+        modus: auswahl
+        optionen:
+          - Laravel
+          - Django
+          - Spring
+      - typ: ausgabe_vorhersagen
+        anweisung: In welchem Ordner liegt die Konfiguration einer Laravel-Anwendung?
+        erklaerung: "Alle Konfigurationsdateien liegen in `config/`."
+        code: |
+          laravel-projekt/
+              app/
+              config/
+              public/
+              routes/
+              storage/
+        optionen:
+          - "storage/"
+          - "public/"
+          - "config/"
+        richtig: 2
+      - typ: fehler_finden
+        anweisung: Tippe die Zeile an, die nicht ins Repository gehört.
+        erklaerung: "Die `.env` enthält Zugangsdaten und Werte der jeweiligen Umgebung. Sie wird nicht committet."
+        code:
+          - 'routes/web.php'
+          - 'config/app.php'
+          - '.env'
+          - 'app/Http/Controllers/Controller.php'
+        fehlerzeile: 3
+  - titel: Artisan
+    schwierigkeit: 1
+    inhalt: |
+      **Artisan** ist die Kommandozeile von Laravel. Du startest sie mit `php artisan` im
+      Projektordner. Sie ist dein Werkzeugkasten: Sie erzeugt Dateien, zeigt Informationen und
+      führt Aufgaben aus.
+
+      Die wichtigsten Befehle für den Anfang:
+
+      * `php artisan list` zeigt alle Befehle.
+      * `php artisan help <befehl>` erklärt einen Befehl mit allen Optionen.
+      * `php artisan make:controller NameController` erzeugt einen Controller in
+        `app/Http/Controllers`.
+      * `php artisan route:list` zeigt alle Routen deiner Anwendung.
+      * `php artisan tinker` öffnet eine Konsole, in der du PHP-Code ausprobierst. Die
+        Laravel-Doku sagt, dass Tinker in jeder Laravel-Anwendung standardmäßig dabei ist.
+      * `php artisan serve` startet den lokalen Server. Er ist ein Teil dessen, was
+        `composer run dev` auf einmal startet.
+
+      Mit `php artisan list make` siehst du alle `make:`-Befehle, die dir Dateien anlegen. So
+      musst du die Grundgerüste nicht von Hand schreiben.
+
+      **Bild:** Artisan ist der Werkzeugwagen. Du sagst, was du brauchst, und es liegt bereit.
+
+      *Python-Brücke:* `php artisan` ist wie `python manage.py`. `make:controller` legt eine
+      neue Controller-Datei an, ähnlich wie du in Django eine neue Datei für Views anlegst. `tinker` ist wie `manage.py shell`.
+    quiz:
+      - frage: "Welcher Befehl zeigt alle Routen der Anwendung?"
+        erklaerung: "`php artisan route:list` listet alle Routen auf."
+        antworten:
+          - { text: "php artisan show:routes", richtig: false }
+          - { text: "php artisan urls", richtig: false }
+          - { text: "php artisan route:list", richtig: true }
+      - frage: "Welcher Befehl erzeugt einen neuen Controller?"
+        erklaerung: "`make:controller` legt die Klasse in `app/Http/Controllers` an."
+        antworten:
+          - { text: "php artisan new:controller", richtig: false }
+          - { text: "php artisan make:controller", richtig: true }
+          - { text: "php artisan add controller", richtig: false }
+      - frage: "Wofür ist `php artisan tinker` da?"
+        erklaerung: "Tinker ist eine Konsole, in der du PHP-Code der Anwendung ausprobierst."
+        antworten:
+          - { text: "um PHP-Code der Anwendung in einer Konsole auszuprobieren", richtig: true }
+          - { text: "um das Projekt zu sichern", richtig: false }
+          - { text: "um Pakete zu holen", richtig: false }
+    aufgaben:
+      - typ: begriff_finden
+        anweisung: Welches Wort ist gemeint?
+        erklaerung: "Artisan ist die Kommandozeile von Laravel, vergleichbar mit `manage.py` in Django."
+        beschreibung: Die Kommandozeile von Laravel, vergleichbar mit manage.py in Django.
+        begriff: Artisan
+        modus: auswahl
+        optionen:
+          - Artisan
+          - Composer
+          - Tinker
+      - typ: ausgabe_vorhersagen
+        anweisung: Du willst wissen, welche Routen es gibt. Welchen Befehl tippst du?
+        erklaerung: "`route:list` zeigt alle Routen. `list` zeigt dagegen die Befehle."
+        code: |
+          $ php artisan ______
+        optionen:
+          - "list"
+          - "route:list"
+          - "serve"
+        richtig: 1
+      - typ: code_puzzle
+        anweisung: "Ordne die Befehle: Controller anlegen, dann die Routen ansehen."
+        erklaerung: "Erst `make:controller`, dann `route:list`. `php artisan make controller` mit Leerzeichen gibt es nicht, der Befehl heißt `make:controller`."
+        zeilen:
+          - 'php artisan make:controller KennzahlenController'
+          - 'php artisan route:list'
+        ablenker:
+          - 'php artisan make controller KennzahlenController'
+  - titel: Routing
+    schwierigkeit: 2
+    inhalt: |
+      Eine **Route** verbindet eine Adresse mit Code. Sie sagt: „Kommt eine Anfrage für diese
+      Adresse, dann führe das hier aus.“ Die Routen für Webseiten liegen in `routes/web.php`.
+
+      ```php
+      use Illuminate\Support\Facades\Route;
+
+      Route::get('/hallo', function () {
+          return 'Hallo Welt';
+      });
+
+      Route::post('/einheiten', function () {
+          return 'Einheit speichern';
+      });
+      ```
+
+      `Route::get` antwortet auf GET, `Route::post` auf POST, und so weiter für die anderen
+      Verben. Hinweis: POST-Routen in `routes/web.php` sind durch die CSRF-Middleware
+      geschützt. Fehlt das Token (zum Beispiel bei einem Aufruf mit `curl`) und kommt die Anfrage
+      nicht nachweislich von derselben Herkunft, lehnt Laravel sie mit Fehler 419 ab. In
+      Formularen setzt du dafür `@csrf`. API-Routen (`routes/api.php`) sind zustandslos und
+      liegen in der Gruppe `api`, nicht in `web`.
+
+      Teile der Adresse können Parameter sein. Du schreibst sie in geschweifte Klammern:
+
+      ```php
+      Route::get('/spieler/{id}', function (string $id) {
+          return "Spieler $id";
+      })->where('id', '[0-9]+');
+      ```
+
+      Mit `->where('id', '[0-9]+')` erlaubst du nur Ziffern. Passt der Parameter nicht, antwortet
+      Laravel mit **404**. So hält schon die Route falsche Eingaben fern.
+
+      Mit `->name('spieler.zeigen')` gibst du einer Route einen Namen, den du später im Code
+      statt der Adresse benutzt. Gibt es zu einer Adresse keine Route, zeigt Laravel eine
+      404-Seite.
+
+      **Wichtig:** Eine Route, die du anlegst, ist **für jeden erreichbar**, solange du sie nicht
+      schützt. Vergessene Testrouten sind eine typische Sicherheitslücke.
+
+      *Python-Brücke:* `Route::get('/spieler/{id}', ...)` ist wie `path('spieler/<int:id>/', ...)`
+      in Django. Der Parameter wird mit `where` eingeschränkt, statt mit einem Typ im Pfad.
+    quiz:
+      - frage: "Was bewirkt `->where('id', '[0-9]+')` an einer Route?"
+        erklaerung: "Der Parameter `id` darf nur aus Ziffern bestehen. Sonst antwortet Laravel mit 404."
+        antworten:
+          - { text: "Der Parameter `id` darf nur Ziffern enthalten.", richtig: true }
+          - { text: "Die Route ist nur für Administratoren.", richtig: false }
+          - { text: "Die Route wird gelöscht.", richtig: false }
+      - frage: "Was passiert bei einer Adresse, für die es keine Route gibt?"
+        erklaerung: "Laravel antwortet mit einer 404-Seite."
+        antworten:
+          - { text: "Die Startseite wird gezeigt.", richtig: false }
+          - { text: "Die Anwendung stürzt ab.", richtig: false }
+          - { text: "Eine 404-Antwort wird ausgegeben.", richtig: true }
+      - frage: "Wer kann eine Route aufrufen, die du ohne Schutz anlegst?"
+        erklaerung: "Ohne Middleware oder andere Prüfung ist die Route für jeden erreichbar."
+        antworten:
+          - { text: "nur du als Entwickler", richtig: false }
+          - { text: "jeder, der die Adresse kennt", richtig: true }
+          - { text: "nur Nutzer mit Konto", richtig: false }
+    aufgaben:
+      - typ: ausgabe_vorhersagen
+        anweisung: "Welchen Status liefert `GET /spieler/abc`?"
+        erklaerung: "`abc` passt nicht zu `[0-9]+`. Die Route greift nicht, Laravel antwortet mit 404."
+        code: |
+          Route::get('/spieler/{id}', function (string $id) {
+              return "Spieler $id";
+          })->where('id', '[0-9]+');
+        optionen:
+          - "404"
+          - "200"
+          - "500"
+        richtig: 0
+      - typ: ausgabe_vorhersagen
+        anweisung: "Was liefert `GET /spieler/42`?"
+        erklaerung: "`42` besteht nur aus Ziffern. Die Route greift und gibt „Spieler 42“ zurück."
+        code: |
+          Route::get('/spieler/{id}', function (string $id) {
+              return "Spieler $id";
+          })->where('id', '[0-9]+');
+        optionen:
+          - "404"
+          - "Spieler 42"
+          - "Spieler id"
+        richtig: 1
+      - typ: fehler_finden
+        anweisung: Tippe die Testroute an, die interne Daten ausgibt und deshalb gelöscht werden muss.
+        erklaerung: "Die Testroute `/debug-info` gibt interne Daten ohne Schutz aus. Vergessene Testrouten sind für jeden offen und müssen gelöscht werden."
+        code:
+          - "Route::get('/spieler/{id}', [SpielerController::class, 'zeigen']);"
+          - "Route::get('/kennzahlen', [KennzahlenController::class, 'index']);"
+          - "Route::get('/debug-info', fn () => phpinfo());"
+        fehlerzeile: 3
+  - titel: Controller
+    schwierigkeit: 2
+    inhalt: |
+      Wenn eine Route mehr tut, als einen Text zurückzugeben, wird sie unübersichtlich. Dann
+      packst du den Code in einen **Controller**. Die Route zeigt nur noch hin.
+
+      ```
+      php artisan make:controller KennzahlenController
+      ```
+
+      ```php
+      <?php
+
+      namespace App\Http\Controllers;
+
+      use Illuminate\Http\JsonResponse;
+
+      class KennzahlenController extends Controller
+      {
+          public function index(): JsonResponse
+          {
+              return response()->json([
+                  'durchschnittspuls' => 148,
+                  'gesamtMinuten' => 210,
+              ]);
+          }
+      }
+      ```
+
+      Die Route dazu:
+
+      ```php
+      use App\Http\Controllers\KennzahlenController;
+
+      Route::get('/kennzahlen', [KennzahlenController::class, 'index']);
+      ```
+
+      Die Schreibweise `[KennzahlenController::class, 'index']` heißt: „Rufe die Methode `index`
+      dieser Klasse auf.“
+
+      **Eingaben:** Brauchst du Daten der Anfrage, schreibst du `Request $request` in die
+      Parameter der Methode. Laravel reicht sie dann automatisch hinein (**Method Injection**).
+
+      ```php
+      use Illuminate\Http\Request;
+
+      public function store(Request $request): JsonResponse
+      {
+          $name = $request->name; // noch ohne Prüfung, warum das nötig ist, siehst du in Woche 7
+          // ...
+      }
+      ```
+
+      Zwei weitere Formen kommen häufig vor: Ein **Single-Action-Controller** hat nur eine
+      Methode, `__invoke()`. Ein **Resource-Controller** hat die üblichen Methoden zum Anzeigen,
+      Anlegen, Ändern und Löschen und wird mit einer Zeile registriert.
+
+      **Bild:** Die Route ist das Türschild, der Controller der Mitarbeiter dahinter. Das Schild
+      sagt nur, wer zuständig ist.
+
+      *Python-Brücke:* Ein Controller entspricht einer View in Django. `response()->json()` ist
+      wie `JsonResponse` oder `Response` in DRF.
+    quiz:
+      - frage: "Was gibt `response()->json([...])` zurück?"
+        erklaerung: "Eine Antwort mit dem Inhalt als JSON und dem passenden `Content-Type`."
+        antworten:
+          - { text: "eine HTML-Seite", richtig: false }
+          - { text: "eine JSON-Antwort", richtig: true }
+          - { text: "eine Datei zum Herunterladen", richtig: false }
+      - frage: "Wie kommst du in einer Controller-Methode an die Daten der Anfrage?"
+        erklaerung: "Du schreibst `Request $request` als Parameter. Laravel reicht das Objekt automatisch hinein."
+        antworten:
+          - { text: "mit `Request $request` als Parameter der Methode", richtig: true }
+          - { text: "mit `global $request`", richtig: false }
+          - { text: "mit `new Request()` ohne Inhalt", richtig: false }
+      - frage: "Was bedeutet `[KennzahlenController::class, 'index']` in einer Route?"
+        erklaerung: "Die Route ruft die Methode `index` der Klasse `KennzahlenController` auf."
+        antworten:
+          - { text: "Lege eine neue Klasse `index` an.", richtig: false }
+          - { text: "Lösche den Controller.", richtig: false }
+          - { text: "Rufe die Methode `index` der Klasse `KennzahlenController` auf.", richtig: true }
+    aufgaben:
+      - typ: ausgabe_vorhersagen
+        anweisung: Was liefert der Aufruf von `GET /kennzahlen` mit diesem Controller?
+        erklaerung: "Die Methode gibt ein Array als JSON zurück: ein Objekt mit dem Schlüssel `minuten` und dem Wert 45."
+        code: |
+          public function index(): JsonResponse
+          {
+              return response()->json(['minuten' => 45]);
+          }
+        optionen:
+          - "minuten: 45"
+          - "45"
+          - '{"minuten":45}'
+        richtig: 2
+      - typ: begriff_finden
+        anweisung: Welches Wort ist gemeint?
+        erklaerung: "Der Controller nimmt die Anfrage von der Route entgegen und liefert die Antwort."
+        beschreibung: Die Klasse, die eine Route aufruft und die Antwort für die Anfrage liefert.
+        begriff: Controller
+        modus: auswahl
+        optionen:
+          - Controller
+          - Migration
+          - Seeder
+      - typ: code_puzzle
+        anweisung: Ordne die Zeilen zu einer Route mit Controller.
+        erklaerung: "Erst `use`, dann die Route mit Controller-Klasse und Methode. `->` gehört zu Objekten, bei `::class` nimmst du zwei Doppelpunkte."
+        zeilen:
+          - 'use App\Http\Controllers\KennzahlenController;'
+          - "Route::get('/kennzahlen', [KennzahlenController::class, 'index']);"
+        ablenker:
+          - "Route::get('/kennzahlen', [KennzahlenController->class, 'index']);"
+  - titel: Dein erster JSON-Endpunkt
+    schwierigkeit: 3
+    inhalt: |
+      Jetzt baust du die API. In Laravel gibt es die Datei `routes/api.php` **nicht von Anfang
+      an**. Du holst sie mit einem Befehl:
+
+      ```
+      php artisan install:api
+      ```
+
+      Laut Laravel-Doku legt der Befehl `routes/api.php` an und installiert Laravel Sanctum für
+      die Anmeldung per Token. Falls der Befehl nachfragt, übernimm vorerst die Vorgaben (Praxishinweis, nicht aus
+      der Doku). Routen in dieser Datei bekommen standardmäßig das Präfix `/api`. Eine Route
+      `/kennzahlen` in `routes/api.php` ist also unter `/api/kennzahlen` erreichbar.
+
+      ```php
+      <?php
+
+      use App\Http\Controllers\KennzahlenController;
+      use Illuminate\Support\Facades\Route;
+
+      Route::get('/kennzahlen', [KennzahlenController::class, 'index']);
+      ```
+
+      Mit `php artisan route:list --path=api` prüfst du, was wirklich da ist.
+
+      **Einfache Rückgaben:** Gibst du aus einer Route ein Array zurück, macht Laravel daraus
+      automatisch JSON. Für einen Controller ist `response()->json(...)` deutlicher.
+
+      **Sicherheit, der wichtigste Gedanke dieser Woche:**
+
+      * Ein Endpunkt ohne Schutz ist für **jeden** offen. Ob ein Endpunkt Anmeldung braucht,
+        entscheidest du pro Route, zum Beispiel mit einer Middleware (Woche 5).
+      * Lege eine Liste deiner Endpunkte an und frage bei jedem: Wer darf das aufrufen?
+      * Lösche Testrouten, sobald du sie nicht mehr brauchst.
+      * In Produktion muss `APP_DEBUG` auf `false` stehen. Sonst können Konfigurationswerte
+        offengelegt werden, steht in der Laravel-Doku.
+      * Laravel muss aus dem Ordner `public/` ausgeliefert werden, nicht aus dem Hauptordner. So
+        liegen `.env` und der Quellcode nicht im Web.
+
+      *Python-Brücke:* `routes/api.php` ist wie die `urls.py` eines DRF-Routers. Der Controller
+      entspricht einer APIView, `response()->json()` einem `Response`.
+    quiz:
+      - frage: "Mit welchem Befehl aktivierst du die API-Routen in einem neuen Laravel-Projekt?"
+        erklaerung: "`php artisan install:api` legt `routes/api.php` an und installiert Sanctum."
+        antworten:
+          - { text: "php artisan make:api", richtig: false }
+          - { text: "php artisan enable:routes", richtig: false }
+          - { text: "php artisan install:api", richtig: true }
+      - frage: "Unter welcher Adresse ist die Route `/kennzahlen` aus `routes/api.php` erreichbar?"
+        erklaerung: "Routen in `routes/api.php` bekommen automatisch das Präfix `/api`."
+        antworten:
+          - { text: "/api/kennzahlen", richtig: true }
+          - { text: "/kennzahlen", richtig: false }
+          - { text: "/v1/kennzahlen", richtig: false }
+      - frage: "Auf welchen Wert gehört `APP_DEBUG` in Produktion?"
+        erklaerung: "In Produktion muss der Wert `false` sein, sonst können sensible Konfigurationswerte offengelegt werden."
+        antworten:
+          - { text: "true", richtig: false }
+          - { text: "false", richtig: true }
+          - { text: "null", richtig: false }
+    aufgaben:
+      - typ: ausgabe_vorhersagen
+        anweisung: Unter welcher Adresse erreichst du diesen Endpunkt?
+        erklaerung: "Routen in `routes/api.php` bekommen das Präfix `/api`."
+        code: |
+          // routes/api.php
+          Route::get('/spieler', [SpielerController::class, 'index']);
+        optionen:
+          - "/spieler"
+          - "/api.php/spieler"
+          - "/api/spieler"
+        richtig: 2
+      - typ: fehler_finden
+        anweisung: Tippe die Zeile an, die in Produktion nicht stehen darf.
+        erklaerung: "`APP_DEBUG=true` darf es nur lokal geben. In Produktion droht sonst die Preisgabe sensibler Konfigurationswerte."
+        code:
+          - 'APP_NAME=Trainingsauswertung'
+          - 'APP_ENV=production'
+          - 'APP_DEBUG=true'
+        fehlerzeile: 3
+      - typ: begriff_finden
+        anweisung: Welches Wort ist gemeint?
+        erklaerung: "Code, der vor der Route läuft und sie zum Beispiel schützen kann, heißt Middleware. Mehr dazu in Woche 5."
+        beschreibung: Code, der vor einer Route läuft und sie zum Beispiel schützen kann.
+        begriff: Middleware
+        modus: auswahl
+        optionen:
+          - Middleware
+          - Seeder
+          - Factory
+test:
+  zeitlimit_minuten: 30
+  fragen:
+    - frage: "Wo prüfst du, welche Laravel-Version aktuell ist und welche PHP-Version sie braucht?"
+      erklaerung: "Die Versionen ändern sich. Die Release-Notes in der offiziellen Dokumentation auf laravel.com/docs nennen die unterstützten PHP-Versionen."
+      antworten:
+        - { text: "in den Release-Notes der Laravel-Dokumentation", richtig: true }
+        - { text: "in der Datei `.env` des Projekts", richtig: false }
+        - { text: "im Ordner `public/` des Projekts", richtig: false }
+    - frage: "Mit welchem Befehl legst du ein neues Laravel-Projekt an?"
+      erklaerung: "Die Installationsseite nennt `laravel new` mit dem Projektnamen."
+      antworten:
+        - { text: "laravel new example-app", richtig: true }
+        - { text: "php artisan new example-app", richtig: false }
+        - { text: "django-admin startproject example-app", richtig: false }
+    - frage: "Welcher Ordner enthält die Konfigurationsdateien?"
+      erklaerung: "Alle Konfigurationsdateien liegen in `config/`."
+      antworten:
+        - { text: "storage", richtig: false }
+        - { text: "config", richtig: true }
+        - { text: "database", richtig: false }
+    - frage: "Welcher Ordner enthält die Pakete von Composer?"
+      erklaerung: "Die Pakete liegen in `vendor/`."
+      antworten:
+        - { text: "app", richtig: false }
+        - { text: "vendor", richtig: true }
+        - { text: "resources", richtig: false }
+    - frage: "Was gehört nicht in die Versionskontrolle?"
+      erklaerung: "Die `.env` enthält umgebungsabhängige Werte und Zugangsdaten."
+      antworten:
+        - { text: "die Datei `routes/web.php`", richtig: false }
+        - { text: "die Datei `composer.json`", richtig: false }
+        - { text: "die Datei `.env`", richtig: true }
+    - frage: "Welcher Befehl zeigt alle Artisan-Befehle?"
+      erklaerung: "`php artisan list` listet alle Befehle."
+      antworten:
+        - { text: "php artisan list", richtig: true }
+        - { text: "php artisan all", richtig: false }
+        - { text: "php artisan help-me", richtig: false }
+    - frage: "Welcher Befehl zeigt alle Routen?"
+      erklaerung: "`route:list` zeigt alle Routen der Anwendung."
+      antworten:
+        - { text: "php artisan route:list", richtig: true }
+        - { text: "php artisan routes", richtig: false }
+        - { text: "php artisan list:routes", richtig: false }
+    - frage: "Wofür steht `Route::post('/einheiten', ...)`?"
+      erklaerung: "Die Route antwortet auf Anfragen mit dem Verb POST."
+      antworten:
+        - { text: "Die Route antwortet auf GET-Anfragen.", richtig: false }
+        - { text: "Die Route antwortet auf POST-Anfragen an `/einheiten`.", richtig: true }
+        - { text: "Die Route löscht Einheiten.", richtig: false }
+    - frage: "Was liefert Laravel bei `->where('id', '[0-9]+')` für `/spieler/abc`?"
+      erklaerung: "Der Parameter passt nicht zum Muster, die Route greift nicht, Laravel antwortet mit 404."
+      antworten:
+        - { text: "200 mit leerem Inhalt", richtig: false }
+        - { text: "500", richtig: false }
+        - { text: "404", richtig: true }
+    - frage: "Wie nennt man die Klasse, die eine Route aufruft und die Antwort liefert?"
+      erklaerung: "Das ist ein Controller."
+      antworten:
+        - { text: "Migration", richtig: false }
+        - { text: "Controller", richtig: true }
+        - { text: "Seeder", richtig: false }
+    - frage: "Welcher Befehl erzeugt einen Controller?"
+      erklaerung: "`php artisan make:controller NameController` legt ihn in `app/Http/Controllers` an."
+      antworten:
+        - { text: "php artisan make:controller", richtig: true }
+        - { text: "php artisan create controller", richtig: false }
+        - { text: "composer make controller", richtig: false }
+    - frage: "Wie kommst du in einer Controller-Methode an die Anfragedaten?"
+      erklaerung: "Du schreibst `Request $request` als Parameter, Laravel reicht ihn hinein."
+      antworten:
+        - { text: "über eine globale Variable `$GLOBALS['request']`, die du selbst füllst", richtig: false }
+        - { text: "nur über globale Variablen, nicht über Parameter", richtig: false }
+        - { text: "mit `Request $request` als Parameter", richtig: true }
+    - frage: "Unter welcher Adresse ist die Route `/kennzahlen` in `routes/api.php` erreichbar?"
+      erklaerung: "Routen in `routes/api.php` bekommen automatisch das Präfix `/api`."
+      antworten:
+        - { text: "/kennzahlen", richtig: false }
+        - { text: "/kennzahlen.php", richtig: false }
+        - { text: "/api/kennzahlen", richtig: true }
+    - frage: "Warum sind vergessene Testrouten gefährlich?"
+      erklaerung: "Eine Route ohne Schutz ist für jeden erreichbar, der die Adresse kennt."
+      antworten:
+        - { text: "Sie machen Laravel langsamer.", richtig: false }
+        - { text: "Sie sind ohne Schutz für jeden erreichbar.", richtig: true }
+        - { text: "Sie werden bei jedem Aufruf neu angelegt.", richtig: false }
+    - frage: "Was sagt die Laravel-Doku zu `APP_DEBUG` in Produktion?"
+      erklaerung: "Der Wert soll in Produktion immer `false` sein, sonst können sensible Konfigurationswerte offengelegt werden."
+      antworten:
+        - { text: "Der Wert soll `false` sein.", richtig: true }
+        - { text: "Der Wert soll `true` sein, damit Fehler sichtbar sind.", richtig: false }
+        - { text: "Der Wert spielt keine Rolle.", richtig: false }

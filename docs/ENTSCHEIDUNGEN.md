@@ -385,3 +385,11 @@ Grundlage: `docs/NEUPLANUNG_2027.md`. Sie ergänzt die `CLAUDE.md`. Wo beide sic
 - **Entscheidung des Lernenden:** Neustart zum 01.04.2027. Aus `backend/inhalte/php-laravel` sind alle alten Lektionen, die Phasen `02-laravel-kern` und `03-api-und-authentifizierung` sowie das alte Projekt „Trainingslog“ (es setzte Klassen und Composer voraus, die Woche 1 nicht kennt) gelöscht. Übrig ist Stufe 1 mit Woche 1. Die Dateien bleiben in der Git-Historie.
 - **Datenbank:** Der Import löscht nie. In einer Datenbank, in der die alten Lektionen schon stehen, bleiben sie samt Fortschritt, bis sie von Hand entfernt werden. Betrifft nur eine lokale Entwicklungsdatenbank, ein Server ist noch nicht in Betrieb.
 - **Vite-Proxy:** `BACKEND_URL` stellt die Backend-Adresse ein (Standard `http://localhost:8000`), weil der Port 8000 lokal von einem anderen Projekt belegt sein kann.
+
+## 2026-12-14 – G10 Woche 4
+
+- **Entscheidung:** Woche 4 (Laravel, Routing, Controller) wird ohne neue Funktion „Schwächste Themen“ gebaut. Der Projekttag verweist auf die vorhandene Auswertung „Trefferquote pro Thema“ (Neuplanung, Abschnitt 15). Die Frage an den Lernenden steht in `docs/OFFEN.md`.
+- **Antwortreihenfolge:** Die richtige Antwort steht in Quiz, Test und Vorhersage-Aufgaben nicht mehr immer an erster Stelle, sondern unregelmäßig verteilt, weil das Backend diese Antworten nicht mischt.
+- **Versionsfrage entfernt:** Eine Frage nach der aktuellen Laravel-Version veraltet. Stattdessen wird gefragt, wo man die Version prüft.
+- **Reihenfolge:** Woche 4 setzt Klassen, Namensräume und Composer aus Woche 3 voraus. Woche 3 ist mit PR #55 in `main`, `main` wurde in diesen Branch übernommen.
+- **Alternativen:** Zentrales Mischen im Backend (würde auch Woche 1 und 2 betreffen) bleibt als Verbesserung offen.
