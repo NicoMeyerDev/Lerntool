@@ -1,0 +1,575 @@
+titel: "Woche 11: Beziehungen"
+zusammenfassung: Die dritte Woche der Stufe 2. Du verknüpfst Spieler, Trainingseinheiten und Messwerte über Fremdschlüssel, liest verknüpfte Daten mit Eloquent und lernst, welche Felder ein Aufrufer beim Speichern nie setzen darf.
+woche: 11
+ziel: Du kannst Tabellen mit einem Fremdschlüssel verknüpfen, Beziehungen im Modell beschreiben, verknüpfte Daten lesen und mit `$fillable` verhindern, dass ein Aufrufer Felder setzt, die er nicht setzen soll.
+sinn: Echte Daten hängen zusammen. Wer Verknüpfungen sauber baut, findet Daten schneller wieder und schützt sich vor Eingaben, die mehr ändern, als sie dürfen.
+zeit: "5 Kapitel à 20 bis 30 Minuten, dazu der Projekttag am Freitag"
+quellen:
+  - titel: Laravel – Eloquent, Beziehungen
+    url: https://laravel.com/docs/13.x/eloquent-relationships
+  - titel: Laravel – Migrationen, Fremdschlüssel
+    url: https://laravel.com/docs/13.x/migrations
+  - titel: Laravel – Eloquent, Mass Assignment
+    url: https://laravel.com/docs/13.x/eloquent
+  - titel: Laravel – Requests, alle Eingaben lesen
+    url: https://laravel.com/docs/13.x/requests
+  - titel: OWASP – Mass Assignment Cheat Sheet
+    url: https://cheatsheetseries.owasp.org/cheatsheets/Mass_Assignment_Cheat_Sheet.html
+  - titel: Django – Abfragen über verwandte Objekte
+    url: https://docs.djangoproject.com/en/stable/topics/db/queries/
+projekttag:
+  titel: Mass Assignment
+  bauteil: datenbank-import-openapi-tests
+  beschreibung: |
+    Du verknüpfst deine Tabellen und prüfst, welche Felder ein Aufrufer beim Speichern setzen
+    darf. Du arbeitest nur in deinem eigenen Projekt auf deinem Rechner, mit deiner lokalen
+    Übungs-Datenbank und erfundenen Daten.
+
+    **Aufgabe 1 – Tabelle und Fremdschlüssel:** Lege mit
+    `php artisan make:model Measurement -m` die Tabelle `measurements` an. Sie bekommt
+    `player_id` und `training_session_id` als Fremdschlüssel (`foreignId(...)->constrained()`)
+    und eine Spalte `puls` (`integer`). Führe `php artisan migrate` aus.
+
+    **Aufgabe 2 – Beziehungen:** Beschreibe in den drei Modellen die Beziehungen: `Player` und
+    `TrainingSession` haben viele `measurements`, `Measurement` gehört zu einem `player` und
+    einer `session`. Baue `GET /api/players/{id}/measurements`, der die Messwerte eines Spielers
+    über die Beziehung als JSON liefert.
+
+    **Aufgabe 3 – Eine Spalte mit Gewicht:** Lege eine neue Migration an, die der Tabelle
+    `players` die Spalte `ist_trainer` hinzufügt (`boolean`, Standardwert `false`). Die Spalte
+    steht in der Übung für ein Recht, das nur du vergeben darfst.
+    ```php
+    Schema::table('players', function (Blueprint $table) {
+        $table->boolean('ist_trainer')->default(false);
+    });
+    ```
+
+    **Aufgabe 4 – Absichtlich unsicher:** Lege `POST /api/players` an, der `Player::create(` mit
+    `$request->all()` aufruft, und erlaube im Modell mit `protected $guarded = [];` alle Felder.
+    Sende lokal mit curl ein Feld `kuerzel` und zusätzlich `ist_trainer=1`. Was steht in der
+    Tabelle? Dabei gelten feste Regeln: nur lokale Übungs-Datenbank, nur erfundene Daten, danach
+    wieder korrigieren (Aufgabe 5) und nicht committen, solange die unsichere Version drin ist.
+
+    **Aufgabe 5 – Absichern:** Ersetze `$guarded = []` durch
+    `protected $fillable = ['kuerzel', 'position'];` und sende dieselbe Anfrage noch einmal.
+    Was passiert mit `ist_trainer`? Schreibe in drei Sätzen auf, welche Felder ein Aufrufer
+    setzen darf, welche nie, und wer sie stattdessen setzt.
+abschnitte:
+  - titel: Daten verknüpfen mit einem Fremdschlüssel
+    schwierigkeit: 1
+    inhalt: |
+      Bisher hatte jede Tabelle für sich gestanden. Echte Daten hängen aber zusammen: Ein
+      **Messwert** gehört zu einem **Spieler** und zu einer **Trainingseinheit**.
+
+      Das löst du mit einem **Fremdschlüssel**. Das ist eine Spalte, die auf die `id` einer
+      anderen Tabelle zeigt. In der Tabelle `measurements` steht zum Beispiel `player_id = 3`.
+      Das heißt: Dieser Messwert gehört zum Spieler mit der `id` 3.
+
+      **Bild:** Die Spieler-`id` ist wie eine Nummer auf einem Garderobenschrank. Auf jedem
+      Messzettel steht diese Nummer, so findet man zu jedem Zettel den Besitzer.
+
+      Man sagt: Ein Spieler hat **viele** Messwerte, aber jeder Messwert gehört zu **einem**
+      Spieler. Das ist die häufigste Art der Verknüpfung (eins zu viele).
+
+      **Wichtig:** Zeigt ein Fremdschlüssel auf eine `id`, die es gar nicht gibt, ist die
+      Verknüpfung kaputt. Die Datenbank kann das mit einer **Regel** für den Fremdschlüssel
+      verhindern. Wie du die Regel anlegst, zeigt das nächste Kapitel.
+
+      **Python-Brücke:** In Django heißt der Fremdschlüssel `ForeignKey`. Das Prinzip ist
+      dasselbe.
+    quiz:
+      - frage: "Was steht in einer Spalte `player_id` der Tabelle `measurements`?"
+        erklaerung: "Die `id` eines Spielers. So weiß man, zu welchem Spieler der Messwert gehört."
+        antworten:
+          - { text: "Die `id` des Spielers, zu dem der Messwert gehört", richtig: true }
+          - { text: "Die Anzahl der Messwerte des Spielers", richtig: false }
+          - { text: "Der Name der Tabelle, in der der Spieler steht", richtig: false }
+      - frage: "Wie viele Spieler hat ein einzelner Messwert in diesem Aufbau?"
+        erklaerung: "Genau einen. Ein Spieler hat viele Messwerte, aber jeder Messwert gehört zu einem Spieler."
+        antworten:
+          - { text: "So viele, wie es Einheiten gibt", richtig: false }
+          - { text: "Beliebig viele", richtig: false }
+          - { text: "Genau einen", richtig: true }
+      - frage: "Was ist mit einer kaputten Verknüpfung gemeint?"
+        erklaerung: "Der Fremdschlüssel zeigt auf eine `id`, die es in der anderen Tabelle nicht gibt."
+        antworten:
+          - { text: "Zwei Messwerte haben denselben Spielerwert.", richtig: false }
+          - { text: "Ein Fremdschlüssel zeigt auf eine `id`, die es nicht gibt.", richtig: true }
+          - { text: "Die Tabelle `players` hat keine Zeitstempel-Spalten.", richtig: false }
+    aufgaben:
+      - typ: begriff_finden
+        anweisung: Welches Wort ist gemeint?
+        erklaerung: "Ein Fremdschlüssel ist eine Spalte, die auf die `id` einer anderen Tabelle zeigt."
+        beschreibung: Eine Spalte, die auf die id einer anderen Tabelle zeigt und so zwei Tabellen verknüpft.
+        begriff: Fremdschlüssel
+        modus: auswahl
+        optionen:
+          - Fremdschlüssel
+          - Platzhalter
+          - Zeitstempel
+      - typ: ausgabe_vorhersagen
+        anweisung: Was gibt dieser Code aus?
+        erklaerung: "Zwei der drei Messwerte haben `player_id` 1. Der Zähler steht am Ende auf 2."
+        code: |
+          $messwerte = [
+              ['player_id' => 1, 'puls' => 150],
+              ['player_id' => 2, 'puls' => 143],
+              ['player_id' => 1, 'puls' => 138],
+          ];
+          $anzahl = 0;
+          foreach ($messwerte as $messwert) {
+              if ($messwert['player_id'] === 1) {
+                  $anzahl++;
+              }
+          }
+          echo $anzahl;
+        optionen:
+          - "2"
+          - "3"
+          - "1"
+        richtig: 0
+      - typ: fehler_finden
+        anweisung: "Die Tabelle `players` hat die `id` 1 (AB) und 2 (CD). Tippe den Messwert an, dessen Verknüpfung kaputt ist."
+        erklaerung: "Es gibt keinen Spieler mit der `id` 7. Dieser Messwert zeigt ins Leere."
+        code:
+          - "Messwert 1: player_id 1, puls 150"
+          - "Messwert 2: player_id 2, puls 143"
+          - "Messwert 3: player_id 7, puls 160"
+          - "Messwert 4: player_id 1, puls 138"
+        fehlerzeile: 3
+  - titel: Den Fremdschlüssel in der Migration anlegen
+    schwierigkeit: 1
+    inhalt: |
+      In der Migration legst du den Fremdschlüssel mit `foreignId` an und bindest ihn mit
+      `constrained()` an die andere Tabelle:
+
+      ```php
+      Schema::create('measurements', function (Blueprint $table) {
+          $table->id();
+          $table->foreignId('player_id')->constrained();
+          $table->foreignId('training_session_id')->constrained();
+          $table->integer('puls');
+          $table->timestamps();
+      });
+      ```
+
+      Was passiert hier:
+
+      * `foreignId('player_id')` legt eine Spalte für die `id` des Spielers an.
+      * `constrained()` verknüpft die Spalte mit der Tabelle `players`. Laravel erkennt die Tabelle
+        am Spaltennamen: Aus `player_id` wird `players`, aus `training_session_id` wird
+        `training_sessions`.
+      * Mit `constrained()` prüft die Datenbank, dass die `id` in der anderen Tabelle existiert.
+        Ein Messwert mit `player_id = 7` wird dann abgelehnt, wenn es keinen Spieler 7 gibt.
+
+      **Reihenfolge:** Die Tabellen `players` und `training_sessions` müssen vor `measurements`
+      angelegt sein. Migrationen laufen in der Reihenfolge ihres Dateinamens, also in der
+      Reihenfolge, in der du sie angelegt hast.
+
+      **Datensparsamkeit (Woche 9):** Ein Messwert ist ein personenbezogener Wert. Speichere nur
+      die Werte, die du wirklich brauchst.
+    quiz:
+      - frage: "Welche Tabelle meint `foreignId('player_id')->constrained()`?"
+        erklaerung: "Laravel leitet die Tabelle aus dem Spaltennamen ab: `player_id` führt zu `players`."
+        antworten:
+          - { text: "Die Tabelle `measurements`", richtig: false }
+          - { text: "Die Tabelle `players`", richtig: true }
+          - { text: "Die Tabelle `player_ids`", richtig: false }
+      - frage: "Was bewirkt `constrained()` in der Datenbank?"
+        erklaerung: "Die Datenbank prüft, dass die `id` in der anderen Tabelle existiert."
+        antworten:
+          - { text: "Die Datenbank prüft, dass die `id` in der anderen Tabelle existiert.", richtig: true }
+          - { text: "Die Datenbank sortiert die Zeilen nach der `id`.", richtig: false }
+          - { text: "Die Datenbank speichert die `id` verschlüsselt.", richtig: false }
+      - frage: "Warum muss die Migration für `players` vor der für `measurements` laufen?"
+        erklaerung: "Die Tabelle, auf die der Fremdschlüssel zeigt, muss schon existieren."
+        antworten:
+          - { text: "Migrationen laufen immer in alphabetischer Reihenfolge der Tabellen.", richtig: false }
+          - { text: "Die Tabelle `measurements` hat keinen eigenen Namen.", richtig: false }
+          - { text: "Die Tabelle, auf die er zeigt, muss schon existieren.", richtig: true }
+    aufgaben:
+      - typ: begriff_finden
+        anweisung: Welches Wort ist gemeint?
+        erklaerung: "`constrained()` bindet den Fremdschlüssel an die andere Tabelle, sodass die Datenbank ihn prüft."
+        beschreibung: Der Baustein, der einen Fremdschlüssel an die andere Tabelle bindet, sodass die Datenbank ihn prüft.
+        begriff: constrained
+        modus: auswahl
+        optionen:
+          - constrained
+          - nullable
+          - timestamps
+      - typ: code_puzzle
+        anweisung: Ordne die Zeilen, die eine Tabelle mit Fremdschlüssel anlegen.
+        erklaerung: "Erst `Schema::create` mit dem Namen, dann der Fremdschlüssel, am Ende schließt `});` den Aufruf."
+        zeilen:
+          - "Schema::create('measurements', function (Blueprint $table) {"
+          - "    $table->foreignId('player_id')->constrained();"
+          - "});"
+        ablenker:
+          - "    $table->foreignKey('player_id')->constrained();"
+      - typ: fehler_finden
+        anweisung: Tippe die Zeile an, bei der die Datenbank die Verknüpfung nicht prüft.
+        erklaerung: "Ohne `constrained()` gibt es zwar die Spalte, aber keine Regel. Die Datenbank prüft die `id` dann nicht."
+        code:
+          - "$table->id();"
+          - "$table->foreignId('player_id');"
+          - "$table->integer('puls');"
+        fehlerzeile: 2
+  - titel: Beziehungen im Modell beschreiben
+    schwierigkeit: 2
+    inhalt: |
+      Die Tabellen sind verknüpft. Damit dein PHP-Code die Verknüpfung nutzen kann, beschreibst du
+      sie im **Modell** als **Beziehung**. Das ist eine Methode, die den Zusammenhang benennt:
+
+      ```php
+      class Player extends Model
+      {
+          public function measurements(): HasMany
+          {
+              return $this->hasMany(Measurement::class);
+          }
+      }
+
+      class Measurement extends Model
+      {
+          public function player(): BelongsTo
+          {
+              return $this->belongsTo(Player::class);
+          }
+      }
+      ```
+
+      * `hasMany` heißt: Dieses Modell **hat viele** davon. Ein Spieler hat viele Messwerte.
+      * `belongsTo` heißt: Dieses Modell **gehört zu** einem davon. Ein Messwert gehört zu einem
+        Spieler.
+
+      Die Beziehungen liest du wie Eigenschaften, ohne Klammern:
+
+      ```php
+      $player = Player::find(1);
+      $messwerte = $player->measurements;   // Collection aller Messwerte des Spielers
+      $spieler = $messwerte->first()->player; // der Spieler zu einem Messwert
+      ```
+
+      Laravel schaut dazu in den Fremdschlüssel (`player_id`) und holt die passenden Zeilen. Du
+      schreibst kein SQL.
+
+      **Python-Brücke:** In Django greifst du über `player.measurement_set.all()` auf die
+      Messwerte zu. In Laravel benennst du die Methode selbst.
+    quiz:
+      - frage: "Was liefert `$player->measurements`?"
+        erklaerung: "Eine Collection mit allen Messwerten des Spielers."
+        antworten:
+          - { text: "Die Anzahl der Messwerte als Zahl", richtig: false }
+          - { text: "Eine Abfrage, die noch nicht ausgeführt wurde", richtig: false }
+          - { text: "Eine Collection mit den Messwerten des Spielers", richtig: true }
+      - frage: "Welche Beziehung gehört ins Modell `Measurement`, wenn jeder Messwert zu einem Spieler gehört?"
+        erklaerung: "`belongsTo` heißt: Dieses Modell gehört zu einem anderen."
+        antworten:
+          - { text: "`hasMany`", richtig: false }
+          - { text: "`belongsTo`", richtig: true }
+          - { text: "`foreignId`", richtig: false }
+      - frage: "Wie liest du die Messwerte eines Spielers über die Beziehung?"
+        erklaerung: "Wie eine Eigenschaft, also ohne Klammern: `$player->measurements`."
+        antworten:
+          - { text: "`$player->measurements` ohne Klammern", richtig: true }
+          - { text: "`$player->measurements()->all` ohne Aufruf", richtig: false }
+          - { text: "`Player::measurements($player)` als statischer Aufruf", richtig: false }
+    aufgaben:
+      - typ: begriff_finden
+        anweisung: Welches Wort ist gemeint?
+        erklaerung: "Eine Beziehung beschreibt im Modell, wie es mit einem anderen Modell zusammenhängt."
+        beschreibung: Die Methode im Modell, die beschreibt, wie es mit einem anderen Modell zusammenhängt, zum Beispiel hasMany.
+        begriff: Beziehung
+        modus: auswahl
+        optionen:
+          - Beziehung
+          - Migration
+          - Middleware
+      - typ: ausgabe_vorhersagen
+        anweisung: "Der Spieler mit der `id` 1 hat in der Tabelle zwei Messwerte. Was gibt dieser Code aus?"
+        erklaerung: "`$player->measurements` ist eine Collection mit den zwei Messwerten. `count()` zählt sie."
+        code: |
+          $player = Player::find(1);
+          echo $player->measurements->count();
+        optionen:
+          - "1"
+          - "2"
+          - "0"
+        richtig: 1
+      - typ: fehler_finden
+        anweisung: Tippe die Zeile an, in der die falsche Beziehung steht. Ein Messwert gehört zu einem Spieler.
+        erklaerung: "Ein Messwert gehört zu einem Spieler, also `belongsTo`. `hasMany` würde viele Spieler pro Messwert bedeuten."
+        code:
+          - "class Measurement extends Model"
+          - "{"
+          - "    public function player(): BelongsTo"
+          - "    {"
+          - "        return $this->hasMany(Player::class);"
+          - "    }"
+          - "}"
+        fehlerzeile: 5
+  - titel: Verknüpfte Daten effizient laden
+    schwierigkeit: 2
+    inhalt: |
+      Beziehungen sind bequem, haben aber eine Falle. Betrachte diesen Code:
+
+      ```php
+      $players = Player::all();
+      foreach ($players as $player) {
+          echo $player->measurements->count();
+      }
+      ```
+
+      Das sind **eine** Abfrage für die Spieler und danach **eine weitere pro Spieler** für die
+      Messwerte. Bei 20 Spielern sind es 21 Abfragen. Die Laravel-Doku nennt das das
+      **N+1-Problem**.
+
+      Die Lösung heißt **Vorladen** (Eager Loading). Mit `with` sagst du Laravel gleich, welche
+      Beziehung du brauchst, und es holt sie in einem Zug mit:
+
+      ```php
+      $players = Player::with('measurements')->get();
+      ```
+
+      Das sind nur noch **zwei** Abfragen, egal wie viele Spieler es gibt.
+
+      **Merke:** Lädst du in einer Schleife die Beziehung jedes Elements, ist `with` fast immer die
+      bessere Wahl. Das spart Zeit, besonders bei vielen Zeilen.
+
+      **Hinweis:** `with` ist ein Baustein der Abfrage wie `where` und `orderBy`. Es gehört vor
+      `get()`.
+    quiz:
+      - frage: "Wie viele Abfragen entstehen bei `Player::all()` und danach `->measurements` für 10 Spieler in einer Schleife?"
+        erklaerung: "Eine für die Spieler und je eine pro Spieler für die Messwerte, also 11."
+        antworten:
+          - { text: "2", richtig: false }
+          - { text: "11", richtig: true }
+          - { text: "10", richtig: false }
+      - frage: "Wie viele Abfragen entstehen bei `Player::with('measurements')->get()` für 10 Spieler?"
+        erklaerung: "Zwei: eine für die Spieler, eine für alle Messwerte dieser Spieler."
+        antworten:
+          - { text: "11", richtig: false }
+          - { text: "10", richtig: false }
+          - { text: "2", richtig: true }
+      - frage: "Wo steht `with` in der Abfrage?"
+        erklaerung: "Als Baustein vor `get()`, wie `where` und `orderBy`."
+        antworten:
+          - { text: "Vor `get()`, wie `where`", richtig: true }
+          - { text: "Nach `get()`, am Ende der Abfrage", richtig: false }
+          - { text: "In der Migration der Tabelle", richtig: false }
+    aufgaben:
+      - typ: begriff_finden
+        anweisung: Welches Wort ist gemeint?
+        erklaerung: "Beim Vorladen holt Laravel die Beziehung gleich mit, statt sie für jedes Element einzeln nachzuladen."
+        beschreibung: Das gleichzeitige Mitladen einer Beziehung mit with, statt sie für jedes Element einzeln nachzuladen.
+        begriff: Vorladen
+        modus: auswahl
+        optionen:
+          - Vorladen
+          - Rollback
+          - Mischen
+      - typ: code_puzzle
+        anweisung: Ordne die Abfrage, die Spieler samt Messwerten vorlädt und nach Kürzel sortiert.
+        erklaerung: "Erst `with`, dann `orderBy`, am Ende `get()`, das die Abfrage ausführt."
+        zeilen:
+          - "$players = Player::with('measurements')"
+          - "    ->orderBy('kuerzel')"
+          - "    ->get();"
+        ablenker:
+          - "    ->fetch();"
+      - typ: fehler_finden
+        anweisung: Tippe die Zeile an, die in der Schleife für jeden Spieler eine eigene Abfrage auslöst.
+        erklaerung: "`$player->measurements` lädt die Messwerte für jeden Spieler einzeln nach. Mit `with('measurements')` bei der ersten Abfrage käme alles in einem Zug."
+        code:
+          - "$players = Player::all();"
+          - "$summe = 0;"
+          - "foreach ($players as $player) {"
+          - "    $summe += $player->measurements->count();"
+          - "}"
+        fehlerzeile: 4
+  - titel: Mass Assignment und die Liste erlaubter Felder
+    schwierigkeit: 3
+    inhalt: |
+      Seit Woche 10 speicherst du mit `new` und einzelnen Eigenschaften. Es gibt auch eine
+      Kurzform, die ein ganzes Array auf einmal übergibt:
+
+      ```php
+      $player = Player::create(['kuerzel' => 'AB', 'position' => 'ST']);
+      ```
+
+      Das heißt **Mass Assignment**. Es ist bequem, aber riskant. Stell dir vor, du übergibst
+      einfach alle Eingaben der Anfrage:
+
+      ```php
+      $player = Player::create($request->all());
+      ```
+
+      `$request->all()` liefert **alle** Felder, die der Aufrufer geschickt hat, als Array. Schickt
+      jemand zusätzlich `ist_trainer=1`, landet das Feld in der Tabelle, obwohl du es nie
+      vorgesehen hast. Die Laravel-Doku beschreibt genau das: Ein Aufrufer ändert mit einem
+      unerwarteten Feld eine Spalte, die du nicht ändern lassen wolltest.
+
+      **Der Schutz:** Laravel verlangt, dass du im Modell festlegst, welche Felder per Array
+      gesetzt werden dürfen. Das ist die Liste `$fillable`:
+
+      ```php
+      class Player extends Model
+      {
+          protected $fillable = ['kuerzel', 'position'];
+      }
+      ```
+
+      Alle Felder, die nicht in `$fillable` stehen, werden beim Mass Assignment **ohne
+      Fehlermeldung verworfen**. `ist_trainer` kommt dann nie an.
+
+      **Zwei Gegenstücke:** `$guarded` ist die umgekehrte Liste (Felder, die verboten sind).
+      `protected $guarded = [];` erlaubt alle Felder und hebt damit den Schutz auf. Benutze es
+      nicht.
+
+      **Faustregel (kein Doku-Beleg):** Gib nie `$request->all()` direkt an `create`. Setze nur
+      Felder, die du bewusst vorgesehen hast. Rechte, Rollen und Schlüssel setzt nur dein eigener
+      Code, nie ein Aufrufer.
+    quiz:
+      - frage: "Was bewirkt `$request->all()`?"
+        erklaerung: "Es liefert alle Felder, die der Aufrufer geschickt hat, als Array, auch unerwartete."
+        antworten:
+          - { text: "Es liefert alle geschickten Felder als Array.", richtig: true }
+          - { text: "Es liefert nur die Felder aus `$fillable`.", richtig: false }
+          - { text: "Es liefert die Spalten der Tabelle als Array.", richtig: false }
+      - frage: "Was passiert mit einem Feld, das nicht in `$fillable` steht, bei `Player::create([...])`?"
+        erklaerung: "Es wird ohne Fehlermeldung verworfen."
+        antworten:
+          - { text: "Es wird mit einer Fehlermeldung gespeichert.", richtig: false }
+          - { text: "Es wird als eigene Spalte neu angelegt.", richtig: false }
+          - { text: "Es wird ohne Fehlermeldung verworfen.", richtig: true }
+      - frage: "Was bewirkt `protected $guarded = [];`?"
+        erklaerung: "Die Liste der verbotenen Felder ist leer, also sind alle Felder erlaubt. Der Schutz ist aufgehoben."
+        antworten:
+          - { text: "Alle Felder sind verboten, nichts wird gespeichert.", richtig: false }
+          - { text: "Alle Felder sind erlaubt, der Schutz ist aufgehoben.", richtig: true }
+          - { text: "Nur das Feld `id` ist erlaubt.", richtig: false }
+    aufgaben:
+      - typ: begriff_finden
+        anweisung: Welches Wort ist gemeint?
+        erklaerung: "`$fillable` ist die Liste der Felder, die per Array gesetzt werden dürfen."
+        beschreibung: Die Liste im Modell, die festlegt, welche Felder per Array gesetzt werden dürfen.
+        begriff: fillable
+        modus: auswahl
+        optionen:
+          - fillable
+          - nullable
+          - unique
+      - typ: code_puzzle
+        anweisung: Ordne das Modell, das nur `kuerzel` und `position` per Array erlaubt.
+        erklaerung: "Erst die Kopfzeile, dann die öffnende Klammer, dann die Liste `$fillable`, am Ende die schließende Klammer."
+        zeilen:
+          - "class Player extends Model"
+          - "{"
+          - "    protected $fillable = ['kuerzel', 'position'];"
+          - "}"
+        ablenker:
+          - "    protected $allowed = ['kuerzel', 'position'];"
+      - typ: fehler_finden
+        anweisung: Tippe die Zeile an, die jedes geschickte Feld in die Tabelle schreibt.
+        erklaerung: "`$request->all()` gibt alle geschickten Felder an `create`. Ein Aufrufer könnte auch `ist_trainer` mitschicken."
+        code:
+          - "public function store(Request $request): JsonResponse"
+          - "{"
+          - "    $player = Player::create($request->all());"
+          - "    return response()->json($player, 201);"
+          - "}"
+        fehlerzeile: 3
+test:
+  zeitlimit_minuten: 30
+  fragen:
+    - frage: "Was ist ein Fremdschlüssel?"
+      erklaerung: "Eine Spalte, die auf die `id` einer anderen Tabelle zeigt."
+      antworten:
+        - { text: "Eine Spalte, die den Schlüssel der `.env` enthält", richtig: false }
+        - { text: "Eine Spalte, die jede Zeile durchnummeriert", richtig: false }
+        - { text: "Eine Spalte, die auf die `id` einer anderen Tabelle zeigt", richtig: true }
+    - frage: "Wie viele Spieler gehören zu einem Messwert in diesem Aufbau?"
+      erklaerung: "Genau einer."
+      antworten:
+        - { text: "Genau einer", richtig: true }
+        - { text: "Beliebig viele", richtig: false }
+        - { text: "Keiner, die Verknüpfung läuft über die Einheit", richtig: false }
+    - frage: "Welche Tabelle meint `foreignId('training_session_id')->constrained()`?"
+      erklaerung: "`training_sessions`, abgeleitet aus dem Spaltennamen."
+      antworten:
+        - { text: "Die Tabelle `sessions`", richtig: false }
+        - { text: "Die Tabelle `training_sessions`", richtig: true }
+        - { text: "Die Tabelle `training_session_ids`", richtig: false }
+    - frage: "Was bewirkt `constrained()`?"
+      erklaerung: "Die Datenbank prüft, dass die `id` in der anderen Tabelle existiert."
+      antworten:
+        - { text: "Die Datenbank prüft, dass die `id` dort existiert.", richtig: true }
+        - { text: "Die Datenbank legt die andere Tabelle neu an.", richtig: false }
+        - { text: "Die Datenbank entfernt doppelte Zeilen.", richtig: false }
+    - frage: "Warum muss `players` vor `measurements` migriert werden?"
+      erklaerung: "Die Tabelle, auf die der Fremdschlüssel zeigt, muss schon existieren."
+      antworten:
+        - { text: "Migrationen laufen immer nach Alphabet.", richtig: false }
+        - { text: "Zeitstempel werden sonst nicht angelegt.", richtig: false }
+        - { text: "Die Zieltabelle des Fremdschlüssels muss schon existieren.", richtig: true }
+    - frage: "Was bedeutet `hasMany` in `Player`?"
+      erklaerung: "Ein Spieler hat viele davon, zum Beispiel viele Messwerte."
+      antworten:
+        - { text: "Ein Spieler gehört zu vielen Einheiten.", richtig: false }
+        - { text: "Ein Spieler hat viele davon, zum Beispiel Messwerte.", richtig: true }
+        - { text: "Ein Spieler darf viele Felder per Array setzen.", richtig: false }
+    - frage: "Welche Beziehung gehört in `Measurement`, wenn jeder Messwert zu einem Spieler gehört?"
+      erklaerung: "`belongsTo`."
+      antworten:
+        - { text: "`hasMany`", richtig: false }
+        - { text: "`belongsTo`", richtig: true }
+        - { text: "`with`", richtig: false }
+    - frage: "Wie liest du die Messwerte eines Spielers?"
+      erklaerung: "Wie eine Eigenschaft, ohne Klammern."
+      antworten:
+        - { text: "Mit `$player->measurements`", richtig: true }
+        - { text: "Mit `Player::measurements($player)`", richtig: false }
+        - { text: "Mit `$player->measurements()->all`", richtig: false }
+    - frage: "Wie viele Abfragen entstehen bei `Player::all()` und einer Schleife, die für 20 Spieler `->measurements` liest?"
+      erklaerung: "Eine für die Spieler und je eine pro Spieler, also 21."
+      antworten:
+        - { text: "2", richtig: false }
+        - { text: "20", richtig: false }
+        - { text: "21", richtig: true }
+    - frage: "Was bewirkt `Player::with('measurements')->get()`?"
+      erklaerung: "Die Messwerte werden mit einer zweiten Abfrage für alle Spieler zugleich geholt."
+      antworten:
+        - { text: "Es werden nur Spieler ohne Messwerte geholt.", richtig: false }
+        - { text: "Die Messwerte werden erst beim Speichern geladen.", richtig: false }
+        - { text: "Die Messwerte aller Spieler werden in einem Zug mitgeladen.", richtig: true }
+    - frage: "Was liefert `$request->all()`?"
+      erklaerung: "Alle Felder, die der Aufrufer geschickt hat, auch unerwartete."
+      antworten:
+        - { text: "Nur die erlaubten Felder des Modells", richtig: false }
+        - { text: "Alle geschickten Felder als Array", richtig: true }
+        - { text: "Nur die Felder aus dem Query-String", richtig: false }
+    - frage: "Warum ist `Player::create($request->all())` ohne `$fillable` riskant?"
+      erklaerung: "Ein Aufrufer kann Felder wie `ist_trainer` mitschicken und so Spalten ändern, die er nicht ändern darf."
+      antworten:
+        - { text: "Ein Aufrufer kann zusätzliche Felder wie `ist_trainer` setzen.", richtig: true }
+        - { text: "Die Methode `create` löscht danach die Tabelle.", richtig: false }
+        - { text: "Die Methode `create` speichert nur Zahlen.", richtig: false }
+    - frage: "Was passiert mit einem Feld, das nicht in `$fillable` steht?"
+      erklaerung: "Es wird beim Mass Assignment ohne Fehlermeldung verworfen."
+      antworten:
+        - { text: "Es wird als neue Spalte angelegt.", richtig: false }
+        - { text: "Es wird ohne Fehlermeldung verworfen.", richtig: true }
+        - { text: "Es wird in der `.env` gespeichert.", richtig: false }
+    - frage: "Wer setzt Felder wie `ist_trainer`, die ein Aufrufer nie setzen darf?"
+      erklaerung: "Dein eigener Code, nicht der Aufrufer."
+      antworten:
+        - { text: "Der Aufrufer, wenn er die Spalte kennt", richtig: false }
+        - { text: "Die Datenbank beim Anlegen der Zeile", richtig: false }
+        - { text: "Dein eigener Code, nicht der Aufrufer", richtig: true }
+    - frage: "Was beschreibt das N+1-Problem?"
+      erklaerung: "Eine Abfrage für die Liste und dann eine weitere pro Element, weil die Beziehung einzeln nachgeladen wird."
+      antworten:
+        - { text: "Eine Abfrage für die Liste und je eine pro Element", richtig: true }
+        - { text: "Eine Tabelle, die N Spalten mehr hat als nötig", richtig: false }
+        - { text: "Ein Fremdschlüssel, der auf N Tabellen zeigt", richtig: false }
