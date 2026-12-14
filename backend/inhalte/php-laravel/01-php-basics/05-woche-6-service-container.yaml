@@ -97,12 +97,12 @@ abschnitte:
         antworten:
           - { text: "Eine Klasse bekommt ihre Abhängigkeiten von außen geliefert.", richtig: true }
           - { text: "Eine Klasse erzeugt alle ihre Abhängigkeiten selbst mit `new`.", richtig: false }
-          - { text: "Eine Klasse bekommt ihre Abhängigkeiten aus der Datenbank.", richtig: false }
+          - { text: "Eine Klasse bekommt ihre Abhängigkeiten aus einer globalen Variablen.", richtig: false }
       - frage: "Warum ist ein Controller mit `new KennzahlenRechner()` schwerer zu testen?"
         erklaerung: "Er kennt die genaue Klasse und lässt sich nicht einfach durch eine Ersatzklasse austauschen."
         antworten:
-          - { text: "Er darf laut PHP keine Objekte mit `new` erzeugen.", richtig: false }
-          - { text: "Er muss für jede Anfrage neu installiert werden.", richtig: false }
+          - { text: "Er lässt sich nur mit einer echten Datenbank ausführen.", richtig: false }
+          - { text: "Er braucht dafür ein zusätzliches Composer-Paket.", richtig: false }
           - { text: "Er lässt sich nicht einfach durch eine Ersatzklasse austauschen.", richtig: true }
     aufgaben:
       - typ: begriff_finden
@@ -114,7 +114,7 @@ abschnitte:
         optionen:
           - Abhängigkeit
           - Namespace
-          - Migration
+          - Middleware
       - typ: fehler_finden
         anweisung: Tippe die Zeile an, die den Controller fest an eine Klasse bindet.
         erklaerung: "Mit `new KennzahlenRechner()` baut sich der Controller seine Abhängigkeit selbst und ist fest an diese Klasse gebunden."
@@ -205,8 +205,8 @@ abschnitte:
         erklaerung: "Keinen. `app/Services` ist nur eine übliche Konvention, die du selbst anlegst."
         antworten:
           - { text: "Keinen, `app/Services` ist nur eine übliche Konvention.", richtig: true }
-          - { text: "Zwingend `app/Services`, sonst startet Laravel nicht.", richtig: false }
-          - { text: "Nur `app/Models`, dort gehören Services nach der Doku hin.", richtig: false }
+          - { text: "`app/Services`, so legt es das Framework fest.", richtig: false }
+          - { text: "`app/Http/Services`, dort erwartet Laravel sie.", richtig: false }
     aufgaben:
       - typ: ausgabe_vorhersagen
         anweisung: Was liefert `berechne` für diese zwei erfundenen Einheiten?
@@ -230,8 +230,8 @@ abschnitte:
         modus: auswahl
         optionen:
           - Service
-          - Seeder
-          - Cookie
+          - Route
+          - Namespace
       - typ: code_puzzle
         anweisung: Ordne den Anfang des Service.
         erklaerung: "Erst der Namensraum, dann die Klasse mit ihrer Methode."
@@ -406,7 +406,7 @@ abschnitte:
         antworten:
           - { text: "Die Klasse wird bei jedem Aufruf neu und mehrfach erzeugt.", richtig: false }
           - { text: "Die Klasse wird nur einmal erzeugt und wiederverwendet.", richtig: true }
-          - { text: "Die Klasse wird bei jeder Anfrage von der Datenbank geladen.", richtig: false }
+          - { text: "Die Klasse darf nur ein einziges Interface umsetzen.", richtig: false }
     aufgaben:
       - typ: begriff_finden
         anweisung: Welches Wort ist gemeint?
@@ -464,7 +464,7 @@ abschnitte:
       $this->app->instance(KennzahlenBerechnung::class, new FesteKennzahlen());
       ```
 
-      Die Testing-Doku zeigt dafür auch die Kurzform `$this->instance(...)`. Sie tut dasselbe.
+      Die Mocking-Doku zeigt dafür auch die Kurzform `$this->instance(...)`. Sie tut dasselbe.
 
       Ruft der Test danach den Endpunkt auf, bekommt der Controller den Ersatz, ohne dass du ihn
       änderst. Wie du einen Endpunkt in Laravel vollständig testest (Anfrage senden, Antwort
@@ -482,7 +482,7 @@ abschnitte:
       - frage: "Was ist der große Vorteil von Dependency Injection beim Testen?"
         erklaerung: "Du kannst im Test die echte Klasse durch einen einfachen Ersatz austauschen, ohne den Controller zu ändern."
         antworten:
-          - { text: "Tests laufen dadurch ohne Datenbank und ohne PHP.", richtig: false }
+          - { text: "Tests laufen dadurch schneller, weil PHP weniger Code lädt.", richtig: false }
           - { text: "Tests müssen dadurch nie mehr angepasst werden.", richtig: false }
           - { text: "Du kannst die echte Klasse durch einen Ersatz austauschen.", richtig: true }
       - frage: "Womit trägst du im Test ein fertiges Objekt in den Container ein?"
@@ -560,8 +560,8 @@ test:
     - frage: "Welchen Ordner schreibt Laravel für Services vor?"
       erklaerung: "Keinen. `app/Services` ist nur eine Konvention."
       antworten:
-        - { text: "Zwingend `app/Services`, sonst startet Laravel nicht.", richtig: false }
-        - { text: "Nur `app/Models`, dort gehören Services nach der Doku hin.", richtig: false }
+        - { text: "`app/Services`, so legt es das Framework fest.", richtig: false }
+        - { text: "`app/Http/Services`, dort erwartet Laravel sie.", richtig: false }
         - { text: "Keinen, `app/Services` ist nur eine Konvention.", richtig: true }
     - frage: "Wie bekommt ein Controller seinen Service per Konstruktor?"
       erklaerung: "Du nennst den Typ im Konstruktor. Der Service Container erkennt ihn und liefert das Objekt."
@@ -586,7 +586,7 @@ test:
       antworten:
         - { text: "Laravel muss wissen, welche Klasse es liefern soll.", richtig: true }
         - { text: "Interfaces lassen sich sonst nur in Tests verwenden.", richtig: false }
-        - { text: "Interfaces dürfen sonst keine Methoden enthalten.", richtig: false }
+        - { text: "Interfaces lassen sich sonst nicht in einer Routendatei benutzen.", richtig: false }
     - frage: "In welcher Methode legst du ein Binding üblicherweise an?"
       erklaerung: "In `register` eines Service Providers, zum Beispiel `AppServiceProvider`."
       antworten:
@@ -598,7 +598,7 @@ test:
       antworten:
         - { text: "`singleton` erzeugt die Klasse nur einmal und nutzt sie weiter.", richtig: true }
         - { text: "`singleton` erzeugt die Klasse bei jedem Aufruf neu.", richtig: false }
-        - { text: "`singleton` verbietet es, die Klasse zu verändern.", richtig: false }
+        - { text: "`singleton` bindet die Klasse nur für Tests.", richtig: false }
     - frage: "Was passiert, wenn ein Controller ein Interface verlangt, aber kein Binding existiert?"
       erklaerung: "Der Container kann das Interface nicht auflösen und meldet einen Fehler."
       antworten:
@@ -617,9 +617,9 @@ test:
         - { text: "Nur im Test, nicht in der echten Anwendung", richtig: true }
         - { text: "Zusätzlich dauerhaft im `AppServiceProvider`", richtig: false }
         - { text: "In der Datei `.env.example` des Projekts", richtig: false }
-    - frage: "Welche Prüfung gehört nach dem Umbau zur Wiederholung der Schutzmaßnahmen?"
+    - frage: "Welche Prüfung stellt sicher, dass der Endpunkt nach dem Umbau weiter geschützt ist?"
       erklaerung: "Die Middleware muss noch am Endpunkt hängen. Das prüfst du mit `route:list -v` und einem Aufruf ohne Header."
       antworten:
-        - { text: "Liegt der Service im Ordner `app/Services` statt im Controller?", richtig: false }
-        - { text: "Hängt die Middleware noch an der Route, und kommt ohne Header 401?", richtig: true }
-        - { text: "Steht das Binding im `AppServiceProvider` und nicht in der `.env`?", richtig: false }
+        - { text: "Liegt der Service im Ordner `app/Services` des Projekts?", richtig: false }
+        - { text: "Kommt ein Aufruf ohne Header weiterhin mit 401 zurück?", richtig: true }
+        - { text: "Hat der Controller einen Konstruktor mit dem Service?", richtig: false }
