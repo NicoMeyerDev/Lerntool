@@ -11,6 +11,7 @@ quellen:
     url: https://laravel.com/docs/13.x/seeding
 abschnitte:
   - titel: Datenbank anbinden
+    schwierigkeit: 1
     inhalt: |
       Laravel liest die Datenbank-Einstellungen aus der `.env`. Ein neues Projekt nutzt
       **SQLite**. Willst du MySQL oder PostgreSQL, trägst du die `DB_*`-Werte ein:
@@ -46,6 +47,7 @@ abschnitte:
           - { text: "php artisan migrate", richtig: true }
           - { text: "php artisan db:start", richtig: false }
   - titel: Migrationen
+    schwierigkeit: 2
     inhalt: |
       Eine **Migration** beschreibt in PHP, wie die Datenbank aussehen soll. Sie ist wie ein
       Bauplan mit Versionsgeschichte: Jede Änderung ist eine neue Datei.
@@ -95,6 +97,7 @@ abschnitte:
           - { text: "Weil Migrationen immer schneller laufen als SQL.", richtig: false }
           - { text: "Weil PHP selbst keine Tabellen anlegen kann.", richtig: false }
   - titel: Query Builder und Seeder
+    schwierigkeit: 3
     inhalt: |
       Der **Query Builder** baut Datenbankabfragen in PHP. Die Werte werden dabei sicher
       übergeben (Schutz vor SQL-Injection).

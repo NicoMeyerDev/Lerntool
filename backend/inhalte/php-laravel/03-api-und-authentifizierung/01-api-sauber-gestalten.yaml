@@ -21,6 +21,7 @@ quellen:
     url: https://www.rfc-editor.org/rfc/rfc6585
 abschnitte:
   - titel: REST-Grundregeln – Ressourcen, Methoden, Statuscodes
+    schwierigkeit: 1
     inhalt: |
       Eine API ist wie eine Speisekarte mit Bestellnummern. Der Client (dein späteres Frontend, eine App,
       ein Test) bestellt über eine Adresse und eine Methode. Der Server liefert das Gericht und sagt
@@ -105,6 +106,7 @@ abschnitte:
           - { text: "PUT", richtig: false }
           - { text: "PATCH", richtig: false }
   - titel: API-Ressourcen für einheitliche JSON-Antworten
+    schwierigkeit: 2
     inhalt: |
       Wenn du ein Eloquent-Modell einfach zurückgibst, wandelt Laravel **alle** Spalten in JSON um.
       Das ist bequem, hat aber zwei Nachteile: Interne Felder (zum Beispiel ein Passwort-Hash oder `updated_at`)
@@ -242,6 +244,7 @@ abschnitte:
           - { text: "Es nimmt die Beziehung nur auf, wenn sie schon geladen wurde.", richtig: true }
           - { text: "Es löscht den Nutzer nach der Ausgabe.", richtig: false }
   - titel: Seitenweise Ausgabe mit Pagination
+    schwierigkeit: 3
     inhalt: |
       Stell dir vor, ein Läufer hat 3.000 Aktivitäten. `Training::all()` lädt alle auf einmal: Die Antwort ist
       riesig, langsam und belastet die Datenbank. Besser ist es wie bei einem Buch: Du zeigst eine Seite
@@ -343,6 +346,7 @@ abschnitte:
           - { text: "simplePaginate()", richtig: true }
           - { text: "all()", richtig: false }
   - titel: Fehlerantworten und Ausnahmen
+    schwierigkeit: 4
     inhalt: |
       Eine gute API zeigt auch im Fehlerfall ein klares, gleichbleibendes Gesicht. Ein Client, der auf JSON wartet,
       soll bei „nicht gefunden“ nicht plötzlich eine HTML-Seite bekommen.

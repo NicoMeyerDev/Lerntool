@@ -11,6 +11,7 @@ quellen:
     url: https://www.php.net/manual/en/function.error-log.php
 abschnitte:
   - titel: Fehler und Exceptions
+    schwierigkeit: 1
     inhalt: |
       Dein Code kann auf Probleme stoßen: eine Datei fehlt, eine Zahl ist ungültig, durch Null wird
       geteilt. PHP meldet das auf zwei Wegen.
@@ -54,6 +55,7 @@ abschnitte:
           - { text: "Es gibt keinen Unterschied.", richtig: false }
           - { text: "Bei einer Warnung läuft das Programm weiter.", richtig: true }
   - titel: try, catch und finally
+    schwierigkeit: 2
     inhalt: |
       Mit `try` probierst du Code aus, der fehlschlagen kann. Mit `catch` fängst du den Fehler
       und reagierst darauf.
@@ -109,6 +111,7 @@ abschnitte:
           - { text: "Die Reihenfolge ist egal.", richtig: false }
           - { text: "Die genauen Typen zuerst, die allgemeinen zuletzt.", richtig: true }
   - titel: Eigene Exceptions werfen
+    schwierigkeit: 3
     inhalt: |
       Du kannst selbst einen Fehler melden, wenn Daten ungültig sind. Dafür gibt es `throw`.
 
@@ -166,6 +169,7 @@ abschnitte:
           - { text: "Damit PHP die Datei schneller verarbeitet.", richtig: false }
           - { text: "Damit keine ungültigen Daten weiterverarbeitet werden.", richtig: true }
   - titel: Fehler nicht verschlucken
+    schwierigkeit: 4
     inhalt: |
       Das Schlimmste, was du tun kannst, ist einen Fehler zu fangen und **nichts** damit zu tun:
 

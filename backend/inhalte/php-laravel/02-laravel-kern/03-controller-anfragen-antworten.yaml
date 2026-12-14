@@ -11,6 +11,7 @@ quellen:
     url: https://api.laravel.com/docs/13.x/Illuminate/Routing/ResponseFactory.html
 abschnitte:
   - titel: Controller
+    schwierigkeit: 1
     inhalt: |
       Mit der Zeit werden Closures in den Routen unübersichtlich. Ein **Controller** ist eine
       Klasse, die zusammengehörigen Code bündelt. Jede öffentliche Methode bearbeitet eine
@@ -113,6 +114,7 @@ abschnitte:
           - { text: "get, post, put, patch, head", richtig: false }
           - { text: "index, store, show, update, destroy", richtig: true }
   - titel: Eingaben der Anfrage lesen
+    schwierigkeit: 2
     inhalt: |
       Daten, die der Client mitschickt, liest du über das **Request**-Objekt. Laravel
       reicht es automatisch in die Methode, wenn du den Typ angibst:
@@ -148,6 +150,7 @@ abschnitte:
           - { text: "Sie kommen von außen und können falsch oder bösartig sein.", richtig: true }
           - { text: "Weil sie immer zu groß für den Speicher sind.", richtig: false }
   - titel: Antworten und Statuscodes
+    schwierigkeit: 3
     inhalt: |
       Ein Controller gibt eine Antwort zurück. Für eine JSON-API nutzt du:
 

@@ -18,6 +18,7 @@ from lernen.models import (
     Phase,
     Projektaufgabe,
     ProjektPunkt,
+    Projekttag,
     Quelle,
     Quiz,
     Test,
@@ -42,7 +43,17 @@ class LektionKurzSerializer(serializers.ModelSerializer[Lektion]):
         """Felder der Kurzform."""
 
         model = Lektion
-        fields = ["id", "titel", "slug", "zusammenfassung", "reihenfolge"]
+        fields = [
+            "id",
+            "titel",
+            "slug",
+            "zusammenfassung",
+            "woche",
+            "ziel",
+            "sinn",
+            "zeit",
+            "reihenfolge",
+        ]
 
 
 class ProjektaufgabeKurzSerializer(serializers.ModelSerializer[Projektaufgabe]):
@@ -70,6 +81,7 @@ class PhaseSerializer(serializers.ModelSerializer[Phase]):
             "titel",
             "slug",
             "beschreibung",
+            "monate",
             "reihenfolge",
             "lektionen",
             "projektaufgaben",
@@ -107,7 +119,7 @@ class AbschnittSerializer(serializers.ModelSerializer[Abschnitt]):
         """Felder des Abschnitts."""
 
         model = Abschnitt
-        fields = ["id", "titel", "inhalt", "reihenfolge", "quiz_id"]
+        fields = ["id", "titel", "inhalt", "schwierigkeit", "reihenfolge", "quiz_id"]
 
     def get_quiz_id(self, abschnitt: Abschnitt) -> int | None:
         """Liefert die ID des Quiz zum Abschnitt.
@@ -124,11 +136,22 @@ class AbschnittSerializer(serializers.ModelSerializer[Abschnitt]):
             return None
 
 
+class ProjekttagSerializer(serializers.ModelSerializer[Projekttag]):
+    """Projekttag einer Woche."""
+
+    class Meta:
+        """Felder des Projekttags."""
+
+        model = Projekttag
+        fields = ["titel", "beschreibung"]
+
+
 class LektionDetailSerializer(serializers.ModelSerializer[Lektion]):
     """Lektion mit Abschnitten, Quellen und der ID ihres Tests (falls vorhanden)."""
 
     abschnitte = AbschnittSerializer(many=True, read_only=True)
     quellen = QuelleSerializer(many=True, read_only=True)
+    projekttag = ProjekttagSerializer(read_only=True, allow_null=True)
     test_id = serializers.SerializerMethodField()
 
     class Meta:
@@ -141,9 +164,14 @@ class LektionDetailSerializer(serializers.ModelSerializer[Lektion]):
             "titel",
             "slug",
             "zusammenfassung",
+            "woche",
+            "ziel",
+            "sinn",
+            "zeit",
             "reihenfolge",
             "abschnitte",
             "quellen",
+            "projekttag",
             "test_id",
         ]
 

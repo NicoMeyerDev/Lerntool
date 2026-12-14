@@ -9,6 +9,7 @@ quellen:
     url: https://laravel.com/docs/13.x/eloquent-factories
 abschnitte:
   - titel: Modelle und CRUD
+    schwierigkeit: 1
     inhalt: |
       **Eloquent** ist der ORM von Laravel. Jede Tabelle hat ein **Modell**, eine PHP-Klasse.
       Eine Zeile der Tabelle ist ein Objekt dieser Klasse.
@@ -54,6 +55,7 @@ abschnitte:
           - { text: "Es wird die Zeile 99 neu angelegt.", richtig: false }
           - { text: "Es wird null zurückgegeben und das Skript läuft weiter.", richtig: false }
   - titel: Massenzuweisung und Fillable
+    schwierigkeit: 2
     inhalt: |
       `Training::create([...])` setzt viele Felder auf einmal (**Massenzuweisung**). Das ist
       bequem, aber riskant: Schickt jemand ein Feld mit, das er nicht setzen darf, würde es
@@ -95,6 +97,7 @@ abschnitte:
           - { text: "Dass die Datenbank durch zu viele Zeilen voll läuft.", richtig: false }
           - { text: "Dass Nutzer unerlaubte Felder mitschreiben.", richtig: true }
   - titel: Beziehungen und N+1
+    schwierigkeit: 3
     inhalt: |
       Tabellen hängen oft zusammen. (Die Beispiele hier sind nur zur Veranschaulichung und
       nicht Teil deines Projekts.) Beispiel: Ein **Sportler** hat **viele** Trainings, ein
@@ -169,6 +172,7 @@ abschnitte:
           - { text: "Weniger Spalten", richtig: false }
           - { text: "Eager Loading mit with()", richtig: true }
   - titel: Factories
+    schwierigkeit: 4
     inhalt: |
       Eine **Factory** erzeugt Modelle mit Beispieldaten. Du brauchst sie für Tests und zum
       Befüllen der Datenbank beim Entwickeln.

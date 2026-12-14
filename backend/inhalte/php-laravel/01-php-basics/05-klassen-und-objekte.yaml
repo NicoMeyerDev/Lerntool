@@ -21,6 +21,7 @@ quellen:
     url: https://www.php.net/manual/en/language.enumerations.php
 abschnitte:
   - titel: Klasse, Objekt, Eigenschaften und Methoden
+    schwierigkeit: 1
     inhalt: |
       Eine **Klasse** ist ein **Bauplan**. Ein **Objekt** ist ein **Haus**, das nach diesem
       Bauplan gebaut wurde. Aus einem Plan kannst du viele Häuser bauen.
@@ -70,6 +71,7 @@ abschnitte:
           - { text: "$lauf->tempo()", richtig: true }
           - { text: "$lauf::tempo", richtig: false }
   - titel: Konstruktor und Sichtbarkeit
+    schwierigkeit: 2
     inhalt: |
       Ein **Konstruktor** ist eine besondere Methode, die beim Erzeugen eines Objekts
       automatisch läuft. Er heißt immer `__construct`.
@@ -128,6 +130,7 @@ abschnitte:
           - { text: "Der Wert kann nach dem Setzen nicht mehr geändert werden.", richtig: true }
           - { text: "Die Eigenschaft ist nur lesbar, aber nie setzbar.", richtig: false }
   - titel: Statische Mitglieder und Klassenkonstanten
+    schwierigkeit: 3
     inhalt: |
       Manche Dinge gehören nicht zu einem einzelnen Objekt, sondern zur **Klasse selbst**.
       Dafür gibt es `static` und Klassenkonstanten.
@@ -173,6 +176,7 @@ abschnitte:
           - { text: "Nein, sie gehört zur Klasse.", richtig: true }
           - { text: "Nur bei private-Methoden.", richtig: false }
   - titel: Vererbung
+    schwierigkeit: 4
     inhalt: |
       Mit **Vererbung** übernimmt eine Klasse Eigenschaften und Methoden einer anderen.
       Du schreibst `extends`.
@@ -230,6 +234,7 @@ abschnitte:
           - { text: "höchstens eine", richtig: true }
           - { text: "mindestens zwei", richtig: false }
   - titel: Interfaces
+    schwierigkeit: 5
     inhalt: |
       Ein **Interface** ist ein Vertrag. Es legt fest, **welche Methoden** eine Klasse haben
       muss, aber nicht, **wie** sie arbeiten.
@@ -292,6 +297,7 @@ abschnitte:
           - { text: "Ja", richtig: true }
           - { text: "Nein, nur eines", richtig: false }
   - titel: Enums – feste Auswahlwerte
+    schwierigkeit: 5
     inhalt: |
       Ein **Enum** (Aufzählung) ist ein Typ mit einer festen Liste erlaubter Werte. Seit PHP 8.1
       gibt es sie fest in der Sprache.
