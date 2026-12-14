@@ -1,5 +1,5 @@
 /**
- * Dashboard auf der Startseite: Level und XP, Statistiken, Fortschritt je Thema,
+ * Dashboard auf der Startseite: Statistiken, Fortschritt je Thema,
  * Abzeichen und Meilensteine. Alle Werte berechnet das Backend; hier wird nur dargestellt.
  */
 import { useDashboard } from '../api/lernen'
@@ -24,40 +24,15 @@ function Kennzahl({ wert, beschriftung }: { wert: string; beschriftung: string }
 }
 
 /**
- * Level-Karte mit XP-Balken bis zum nächsten Level.
- *
- * @param props.dashboard - Die Dashboard-Daten.
- * @returns Die Level-Karte.
- */
-function LevelKarte({ dashboard }: { dashboard: Dashboard }) {
-  return (
-    <div className="rounded-card border border-accent-violet/50 bg-accent-violet/10 p-5">
-      <p className="text-sm font-semibold tracking-wide text-accent-violet uppercase">Level</p>
-      <p className="text-4xl font-extrabold">{dashboard.level}</p>
-      <div className="mt-3">
-        <Fortschrittsbalken
-          aktuell={dashboard.xp_im_level}
-          gesamt={dashboard.xp_pro_level}
-          beschriftung={`${String(dashboard.xp_im_level)} von ${String(dashboard.xp_pro_level)} XP bis Level ${String(dashboard.level + 1)}`}
-        />
-      </div>
-      <p className="mt-2 text-sm text-text-muted">Insgesamt {dashboard.xp} XP</p>
-    </div>
-  )
-}
-
-/**
  * Das komplette Dashboard.
  *
  * @param props.dashboard - Die Dashboard-Daten.
- * @returns Level, Kennzahlen, Themenfortschritt, Meilensteine und Abzeichen.
+ * @returns Kennzahlen, Themenfortschritt, Meilensteine und Abzeichen.
  */
 function DashboardInhalt({ dashboard }: { dashboard: Dashboard }) {
   const { statistik } = dashboard
   return (
     <div className="space-y-6">
-      <LevelKarte dashboard={dashboard} />
-
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Kennzahl
           wert={`${String(statistik.abschnitte_gelesen)}/${String(statistik.abschnitte_gesamt)}`}

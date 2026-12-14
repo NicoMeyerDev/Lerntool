@@ -29,6 +29,10 @@ class Thema(models.Model):
     slug = models.SlugField(max_length=100, unique=True)
     beschreibung = models.TextField(blank=True)
     reihenfolge = models.PositiveIntegerField(unique=True)
+    aktiv = models.BooleanField(
+        default=True,
+        help_text="Pausierte Themen bleiben im Repo, werden aber nicht angezeigt.",
+    )
 
     class Meta:
         """Sortierung und Anzeigenamen."""

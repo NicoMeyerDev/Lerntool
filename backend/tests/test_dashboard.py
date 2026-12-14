@@ -1,4 +1,4 @@
-"""Tests für das Dashboard (B5): XP, Level, Statistik, Abzeichen und Meilensteine.
+"""Tests für das Dashboard (B5, G2): Statistik, Abzeichen und Meilensteine.
 
 Modelle werden als Modul `m` importiert, damit pytest das Modell `Test` nicht sammelt.
 """
@@ -11,7 +11,6 @@ from django.urls import reverse
 from rest_framework.test import APIClient
 
 from lernen import models as m
-from lernen.dashboard import XP_PRO_LEVEL, berechne_level
 from tests.fabrik import Inhalte, baue_frage
 
 pytestmark = pytest.mark.django_db
@@ -44,25 +43,16 @@ def abzeichen(daten: Any, schluessel: str) -> bool:
     return bool(next(a["erreicht"] for a in daten["abzeichen"] if a["schluessel"] == schluessel))
 
 
-@pytest.mark.parametrize(
-    ("xp", "level", "im_level"),
-    [(0, 1, 0), (99, 1, 99), (XP_PRO_LEVEL, 2, 0), (250, 3, 50)],
-)
-def test_level_aus_xp(xp: int, level: int, im_level: int) -> None:
-    """Alle 100 XP steigt das Level um eins."""
-    assert berechne_level(xp) == (level, im_level)
-
-
 def test_ohne_anmeldung_401(inhalte: Inhalte) -> None:
     """Das Dashboard verlangt eine Anmeldung."""
     assert APIClient().get(reverse("dashboard")).status_code == 401
 
 
 def test_leerer_stand(client_angemeldet: APIClient, inhalte: Inhalte) -> None:
-    """Ohne Fortschritt: 0 XP, Level 1, keine Treffer-Quote, keine Abzeichen."""
+    """Ohne Fortschritt: keine Treffer-Quote, keine Abzeichen, keine XP-Felder."""
     daten = lade(client_angemeldet)
 
-    assert (daten["xp"], daten["level"], daten["xp_im_level"]) == (0, 1, 0)
+    assert not {"xp", "level", "xp_im_level", "xp_pro_level"} & set(daten)
     statistik = daten["statistik"]
     assert statistik["abschnitte_gelesen"] == 0
     assert statistik["abschnitte_gesamt"] == 1
@@ -73,8 +63,10 @@ def test_leerer_stand(client_angemeldet: APIClient, inhalte: Inhalte) -> None:
     ]
 
 
-def test_xp_aus_allen_quellen(client_angemeldet: APIClient, inhalte: Inhalte, nutzer: User) -> None:
-    """Abschnitt 10, Quiz 5 je Punkt, Test 10 je Punkt, Projekt 50 XP."""
+def test_themenstand_aus_allen_quellen(
+    client_angemeldet: APIClient, inhalte: Inhalte, nutzer: User
+) -> None:
+    """Abschnitt, Quiz, Test und Projekt zählen im Themenstand und in der Trefferquote."""
     m.Fortschritt.objects.create(nutzer=nutzer, abschnitt=inhalte.abschnitt)
     m.Fortschritt.objects.create(nutzer=nutzer, quiz=inhalte.quiz, punkte=2, max_punkte=3)
     m.Fortschritt.objects.create(nutzer=nutzer, test=inhalte.test, punkte=3, max_punkte=4)
@@ -84,8 +76,6 @@ def test_xp_aus_allen_quellen(client_angemeldet: APIClient, inhalte: Inhalte, nu
 
     daten = lade(client_angemeldet)
 
-    assert daten["xp"] == 10 + 2 * 5 + 3 * 10 + 50
-    assert (daten["level"], daten["xp_im_level"]) == (2, 0)
     assert daten["statistik"]["trefferquote_prozent"] == round(5 / 7 * 100)
     assert daten["themen"][0]["erledigt"] == 4
 
@@ -116,25 +106,21 @@ def test_nicht_volle_punktzahl_gibt_kein_volltreffer(
     assert not abzeichen(lade(client_angemeldet), "volle-punktzahl")
 
 
-def test_level_3_abzeichen(client_angemeldet: APIClient, inhalte: Inhalte, nutzer: User) -> None:
-    """Ab 200 XP gibt es das Level-3-Abzeichen."""
-    m.Fortschritt.objects.create(nutzer=nutzer, test=inhalte.test, punkte=20, max_punkte=20)
-
-    daten = lade(client_angemeldet)
-
-    assert daten["level"] == 3
-    assert abzeichen(daten, "level-3")
-
-
 def test_letzte_stufe_eines_meilensteins(
     client_angemeldet: APIClient, inhalte: Inhalte, nutzer: User
 ) -> None:
     """Ist die höchste Stufe erreicht, bleibt sie das Ziel und gilt als erreicht."""
-    m.Fortschritt.objects.create(nutzer=nutzer, test=inhalte.test, punkte=100, max_punkte=100)
+    for nummer in range(30):
+        quiz = m.Quiz.objects.create(
+            abschnitt=m.Abschnitt.objects.create(
+                lektion=inhalte.lektion, titel=f"A{nummer}", inhalt="x", reihenfolge=100 + nummer
+            ),
+        )
+        m.Fortschritt.objects.create(nutzer=nutzer, quiz=quiz, punkte=1, max_punkte=1)
 
-    xp = next(x for x in lade(client_angemeldet)["meilensteine"] if x["schluessel"] == "xp")
+    quizze = next(x for x in lade(client_angemeldet)["meilensteine"] if x["schluessel"] == "quizze")
 
-    assert (xp["aktuell"], xp["ziel"], xp["erreicht"]) == (1000, 1000, True)
+    assert (quizze["aktuell"], quizze["ziel"], quizze["erreicht"]) == (30, 30, True)
 
 
 def test_fortschritt_anderer_nutzer_zaehlt_nicht(
@@ -144,7 +130,7 @@ def test_fortschritt_anderer_nutzer_zaehlt_nicht(
     fremder = User.objects.create_user(username="fremd", password="geheim-123")
     m.Fortschritt.objects.create(nutzer=fremder, abschnitt=inhalte.abschnitt)
 
-    assert lade(client_angemeldet)["xp"] == 0
+    assert lade(client_angemeldet)["statistik"]["abschnitte_gelesen"] == 0
 
 
 def test_mehrere_themen_getrennt(client_angemeldet: APIClient, inhalte: Inhalte) -> None:
@@ -166,3 +152,16 @@ def test_wenige_abfragen(
 
     with django_assert_max_num_queries(15):
         client_angemeldet.get(reverse("dashboard"))
+
+
+def test_pausiertes_thema_wird_ausgeblendet(client_angemeldet: APIClient, inhalte: Inhalte) -> None:
+    """Pausierte Themen erscheinen weder im Themenstand noch in den Gesamtzahlen."""
+    thema = m.Thema.objects.create(titel="Englisch", slug="englisch", reihenfolge=2, aktiv=False)
+    phase = m.Phase.objects.create(thema=thema, titel="P", slug="p", reihenfolge=1)
+    lektion = m.Lektion.objects.create(phase=phase, titel="L", slug="l", reihenfolge=1)
+    m.Abschnitt.objects.create(lektion=lektion, titel="A", inhalt="x", reihenfolge=1)
+
+    daten = lade(client_angemeldet)
+
+    assert [x["slug"] for x in daten["themen"]] == ["php-laravel"]
+    assert daten["statistik"]["abschnitte_gesamt"] == 1

@@ -55,7 +55,7 @@ from lernen.wochenplan import MAX_JAHR, MIN_JAHR, erstelle_wochenplan
 class ThemaListeView(generics.ListAPIView[Thema]):
     """`GET /api/themen/`: alle Themen in fester Reihenfolge."""
 
-    queryset = Thema.objects.all()
+    queryset = Thema.objects.filter(aktiv=True)
     serializer_class = ThemaSerializer
 
 
@@ -64,7 +64,7 @@ class ThemaDetailView(generics.RetrieveAPIView[Thema]):
 
     serializer_class = ThemaDetailSerializer
     lookup_field = "slug"
-    queryset = Thema.objects.prefetch_related(
+    queryset = Thema.objects.filter(aktiv=True).prefetch_related(
         Prefetch(
             "phasen",
             queryset=Phase.objects.prefetch_related("lektionen", "projektaufgaben"),
@@ -158,7 +158,7 @@ class FortschrittListeView(generics.ListAPIView[Fortschritt]):
 
 
 class DashboardView(APIView):
-    """`GET /api/dashboard/`: Statistiken, XP, Level, Abzeichen und Meilensteine."""
+    """`GET /api/dashboard/`: Statistiken, Abzeichen und Meilensteine."""
 
     def get(self, request: Request) -> Response:
         """Berechnet das Dashboard des angemeldeten Nutzers.
@@ -167,7 +167,7 @@ class DashboardView(APIView):
             request: Die Anfrage.
 
         Returns:
-            200 mit XP, Level, Statistik, Themenfortschritt, Abzeichen und Meilensteinen.
+            200 mit Statistik, Themenfortschritt, Abzeichen und Meilensteinen.
         """
         return Response(asdict(erstelle_dashboard(angemeldeter_nutzer(request))))
 

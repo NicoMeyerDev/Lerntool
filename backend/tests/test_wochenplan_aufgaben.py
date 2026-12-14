@@ -492,3 +492,16 @@ def test_abfragen_wachsen_nicht_mit_den_inhalten(
         antwort = client_angemeldet.get(reverse("wochenplan"), {"datum": "2026-11-20"})
 
     assert antwort.status_code == 200
+
+
+def test_pausierte_themen_kommen_nicht_in_den_plan(
+    client_angemeldet: APIClient, inhalt: dict[str, list[m.Abschnitt]], monkeypatch: Any
+) -> None:
+    """Englisch pausiert: Der Plan enthält keine Englisch-Abschnitte mehr."""
+    m.Thema.objects.filter(slug="englisch").update(aktiv=False)
+    setze_heute(monkeypatch, START)
+
+    tage = lade(client_angemeldet, "2026-11-16")["tage"]
+
+    assert all(aufgaben(tag, "englisch") == [] for tag in tage)
+    assert titel(aufgaben(tage[0], "theorie")) == [f"php {i}" for i in (1, 2, 3, 4)]

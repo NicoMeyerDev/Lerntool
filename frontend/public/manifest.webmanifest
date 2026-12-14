@@ -1,0 +1,18 @@
+{
+  "name": "Lerntool",
+  "short_name": "Lerntool",
+  "description": "Persönliche Lern-App mit Lektionen, Quizzen und Fortschritt.",
+  "lang": "de",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b0d17",
+  "theme_color": "#0b0d17",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
