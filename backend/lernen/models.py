@@ -551,3 +551,101 @@ class ProjektPunktErledigt(models.Model):
     def __str__(self) -> str:
         """Gibt Nutzer und Punkt zurück."""
         return f"{self.nutzer}: {self.punkt}"
+
+
+#: Anzahl der Fächer im Leitner-Karteikasten (Heimweg-Quiz, Backlog G6).
+LEITNER_FAECHER = 5
+
+
+class Karteikarte(models.Model):
+    """Leitner-Karte: In welchem Fach liegt eine Frage für einen Nutzer und wann ist sie fällig?
+
+    Die Karte entsteht, wenn der Nutzer die Frage zum ersten Mal im Heimweg-Quiz beantwortet.
+    """
+
+    nutzer = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="karteikarten"
+    )
+    frage = models.ForeignKey(Frage, on_delete=models.CASCADE, related_name="karteikarten")
+    fach = models.PositiveSmallIntegerField(
+        default=1, help_text=f"1 bis {LEITNER_FAECHER}; falsch beantwortet = zurück in Fach 1."
+    )
+    faellig_am = models.DateField()
+    richtig = models.PositiveIntegerField(default=0)
+    falsch = models.PositiveIntegerField(default=0)
+    zuletzt_am = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        """Eine Karte je Nutzer und Frage, gültiges Fach, Anzeigenamen."""
+
+        ordering = ["faellig_am", "fach"]
+        verbose_name = "Karteikarte"
+        verbose_name_plural = "Karteikarten"
+        constraints = [
+            models.UniqueConstraint(fields=["nutzer", "frage"], name="karteikarte_einmal_je_frage"),
+            models.CheckConstraint(
+                condition=Q(fach__gte=1, fach__lte=LEITNER_FAECHER),
+                name="karteikarte_fach_1_bis_5",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        """Gibt Nutzer, Frage und Fach zurück."""
+        return f"{self.nutzer}: {self.frage} (Fach {self.fach})"
+
+
+class HeimwegRunde(models.Model):
+    """Eine Runde des Heimweg-Quiz mit 15 bis 20 Fragen.
+
+    Die Trefferserie zählt nur innerhalb der Runde und beginnt mit jeder Runde bei 0.
+    """
+
+    nutzer = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="heimweg_runden"
+    )
+    gestartet_am = models.DateTimeField(auto_now_add=True)
+    beendet_am = models.DateTimeField(null=True, blank=True)
+    serie = models.PositiveIntegerField(default=0, help_text="Aktuelle Trefferserie der Runde.")
+    beste_serie = models.PositiveIntegerField(default=0, help_text="Längste Serie der Runde.")
+
+    class Meta:
+        """Neueste zuerst, Anzeigenamen."""
+
+        ordering = ["-gestartet_am"]
+        verbose_name = "Heimweg-Runde"
+        verbose_name_plural = "Heimweg-Runden"
+
+    def __str__(self) -> str:
+        """Gibt Nutzer und Startzeit zurück."""
+        return f"{self.nutzer}: Runde vom {self.gestartet_am:%d.%m.%Y}"
+
+
+class HeimwegFrage(models.Model):
+    """Eine Frage einer Runde und, sobald beantwortet, die gewählte Antwort."""
+
+    runde = models.ForeignKey(HeimwegRunde, on_delete=models.CASCADE, related_name="eintraege")
+    frage = models.ForeignKey(Frage, on_delete=models.CASCADE, related_name="heimweg_eintraege")
+    reihenfolge = models.PositiveIntegerField()
+    gewaehlte_antwort = models.ForeignKey(
+        Antwort, on_delete=models.CASCADE, null=True, blank=True, related_name="+"
+    )
+    ist_richtig = models.BooleanField(null=True, blank=True)
+
+    class Meta:
+        """Sortierung, Eindeutigkeit in der Runde, Anzeigenamen."""
+
+        ordering = ["reihenfolge"]
+        verbose_name = "Heimweg-Frage"
+        verbose_name_plural = "Heimweg-Fragen"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["runde", "frage"], name="heimweg_frage_einmal_je_runde"
+            ),
+            models.UniqueConstraint(
+                fields=["runde", "reihenfolge"], name="heimweg_reihenfolge_je_runde"
+            ),
+        ]
+
+    def __str__(self) -> str:
+        """Gibt die Frage zurück."""
+        return str(self.frage)

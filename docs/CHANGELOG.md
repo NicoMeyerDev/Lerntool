@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-14
+- feat: Heimweg-Quiz mit Leitner-Karteikasten (G6): Runden mit 15 bis 20 Fragen, fünf Fächer (1, 3, 7, 14, 30 Tage), Trefferserie nur innerhalb der Runde, Statistik je Thema. Neue Modelle `Karteikarte`, `HeimwegRunde`, `HeimwegFrage` (Migration 0006), Service `lernen/heimweg.py`, vier Endpunkte unter `/api/heimweg/`.
 - feat: Rückblick und Nachholen (G5): `GET`/`POST /api/abschnitte/<id>/rueckblick/` (fünf Fragen zum vorigen Kapitel, ohne Speichern) und `GET /api/nachholen/` (liegengebliebene Kapitel ohne automatisches Kürzen, Anzahl und die ältesten 20). Neue Module `lernen/rueckblick.py` und `lernen/nachholen.py`. Standard-Lernstart ist jetzt der 01.04.2027.
 - feat: Aufgabentypen (G4): Ausgabe vorhersagen, Code-Puzzle mit Ablenker, Fehler finden und Begriff finden (Auswahl und tolerante Freitext-Prüfung mit Varianten). Neues Modell `Aufgabe`, Service `lernen/aufgaben.py`, Endpunkte `GET /api/abschnitte/<id>/aufgaben/` und `POST /api/aufgaben/<id>/pruefen/`, YAML-Feld `aufgaben` je Kapitel mit Prüfung beim Import. Migration 0005. Oberfläche folgt mit G8.
 - feat: Datenmodell Stufe, Woche, Kapitel und Projekttag (G3): neue Felder `monate` (Stufe), `woche`, `ziel`, `sinn`, `zeit` (Startmaske der Woche), `schwierigkeit` (Kapitel, 1 bis 5) und das Modell `Projekttag`. YAML-Format, Import und API erweitert, PHP-Inhalte mit Schwierigkeit versehen. Migration 0004.
