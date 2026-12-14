@@ -34,10 +34,11 @@ projekttag:
 
     **Aufgabe 2 – Beziehungen:** Beschreibe in den drei Modellen die Beziehungen: `Player` und
     `TrainingSession` haben viele `measurements`, `Measurement` gehört zu einem `player` und
-    zu einer `trainingSession`. Weil die Spalte `training_session_id` heißt und die Methode
-    anders, gibst du den Spaltennamen als zweites Argument an:
-    `belongsTo(TrainingSession::class, 'training_session_id')`. Baue `GET /api/players/{id}/measurements`, der die Messwerte eines Spielers
-    über die Beziehung als JSON liefert.
+    zu einer Einheit. Nenne die Methode in `Measurement` bewusst `session()` und gib den
+    Spaltennamen als zweites Argument an:
+    `belongsTo(TrainingSession::class, 'training_session_id')`. Ohne das zweite Argument würde
+    Laravel die Spalte `session_id` suchen. Baue `GET /api/players/{id}/measurements`, der die
+    Messwerte eines Spielers über die Beziehung als JSON liefert.
 
     **Aufgabe 3 – Eine Spalte mit Gewicht:** Lege mit
     `php artisan make:migration add_ist_trainer_to_players_table` eine neue Migration an. Sie
@@ -62,6 +63,10 @@ projekttag:
     - Die unsichere Route läuft nie auf einem von außen erreichbaren Rechner.
     - Nach Aufgabe 5 entfernst du die unsichere Variante und prüfst mit `git status`, dass sie
       nicht eingecheckt oder hochgeladen wird.
+
+    Die Attribute `Fillable` und `Unguarded` brauchen oben in der Modell-Datei eine `use`-Zeile
+    (Namensraum `Illuminate\Database\Eloquent\Attributes`, siehe Laravel-Doku). Ohne sie
+    greift das Attribut nicht.
 
     **Aufgabe 5 – Absichern:** Ersetze `#[Unguarded]` durch `#[Fillable(['kuerzel', 'position'])]`
     (klassisch: `protected $fillable = ['kuerzel', 'position'];`) und sende dieselbe Anfrage noch
@@ -206,8 +211,8 @@ abschnitte:
     aufgaben:
       - typ: begriff_finden
         anweisung: Welches Wort ist gemeint?
-        erklaerung: "`constrained()` bindet den Fremdschlüssel an die andere Tabelle, sodass die Datenbank ihn prüft."
-        beschreibung: Der Baustein, der einen Fremdschlüssel an die andere Tabelle bindet, sodass die Datenbank ihn prüft.
+        erklaerung: "`constrained()` bindet den Fremdschlüssel an die andere Tabelle, indem es eine Fremdschlüssel-Regel anlegt."
+        beschreibung: Der Baustein, der einen Fremdschlüssel an die andere Tabelle bindet, sodass eine Fremdschlüssel-Regel angelegt wird.
         begriff: constrained
         modus: auswahl
         optionen:
@@ -224,7 +229,7 @@ abschnitte:
         ablenker:
           - "    $table->foreignKey('player_id')->constrained();"
       - typ: fehler_finden
-        anweisung: Tippe die Zeile an, bei der keine Fremdschlüssel-Regel angelegt wird.
+        anweisung: Tippe die Zeile an, in der ein Fremdschlüssel ohne Regel angelegt wird.
         erklaerung: "Ohne `constrained()` gibt es zwar die Spalte, aber keine Fremdschlüssel-Regel."
         code:
           - "$table->id();"
@@ -275,8 +280,9 @@ abschnitte:
 
       **Schlüsselnamen:** Bei `belongsTo` leitet Laravel den Namen der Spalte aus dem Namen der
       Methode ab: `player()` sucht `player_id`. Heißt deine Spalte anders (zum Beispiel
-      `training_session_id` bei einer Methode `trainingSession()`), gibst du ihren Namen als zweites
-      Argument an: `belongsTo(TrainingSession::class, 'training_session_id')`.
+      `training_session_id` bei einer Methode `session()`, die Laravel zu `session_id` ableiten
+      würde), gibst du ihren Namen als zweites Argument an:
+      `belongsTo(TrainingSession::class, 'training_session_id')`.
 
       **Python-Brücke:** In Django greifst du über `player.measurement_set.all()` auf die
       Messwerte zu. In Laravel benennst du die Methode selbst.
@@ -448,7 +454,7 @@ abschnitte:
       Fehlermeldung verworfen**. `ist_trainer` kommt dann nie an.
 
       **Zwei Schreibweisen:** In der Doku von Laravel 13 legst du die Liste als **Attribut** über
-      die Klasse: `#[Fillable(['kuerzel', 'position'])]`. In älteren Anleitungen siehst du die
+      die Klasse (mit `use`-Zeile für den Namensraum `Illuminate\Database\Eloquent\Attributes`): `#[Fillable(['kuerzel', 'position'])]`. In älteren Anleitungen siehst du die
       klassische Eigenschaft `protected $fillable = ['kuerzel', 'position'];`. Die Eigenschaft
       steht auch in der API-Referenz von 13.x. Beides legt dieselbe Liste fest.
 
