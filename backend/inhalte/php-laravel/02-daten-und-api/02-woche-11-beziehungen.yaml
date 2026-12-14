@@ -1,7 +1,7 @@
 titel: "Woche 11: Beziehungen"
 zusammenfassung: Die dritte Woche der Stufe 2. Du verknüpfst Spieler, Trainingseinheiten und Messwerte über Fremdschlüssel, liest verknüpfte Daten mit Eloquent und lernst, welche Felder ein Aufrufer beim Speichern nie setzen darf.
 woche: 11
-ziel: Du kannst Tabellen mit einem Fremdschlüssel verknüpfen, Beziehungen im Modell beschreiben, verknüpfte Daten lesen und mit `$fillable` verhindern, dass ein Aufrufer Felder setzt, die er nicht setzen soll.
+ziel: Du kannst Tabellen mit einem Fremdschlüssel verknüpfen, Beziehungen im Modell beschreiben, verknüpfte Daten lesen und mit einer Liste erlaubter Felder verhindern, dass ein Aufrufer Felder setzt, die er nicht setzen soll.
 sinn: Echte Daten hängen zusammen. Wer Verknüpfungen sauber baut, findet Daten schneller wieder und schützt sich vor Eingaben, die mehr ändern, als sie dürfen.
 zeit: "5 Kapitel à 20 bis 30 Minuten, dazu der Projekttag am Freitag"
 quellen:
@@ -11,6 +11,8 @@ quellen:
     url: https://laravel.com/docs/13.x/migrations
   - titel: Laravel – Eloquent, Mass Assignment
     url: https://laravel.com/docs/13.x/eloquent
+  - titel: Laravel – API-Referenz, GuardsAttributes (fillable und guarded)
+    url: https://api.laravel.com/docs/13.x/Illuminate/Database/Eloquent/Concerns/GuardsAttributes.html
   - titel: Laravel – Requests, alle Eingaben lesen
     url: https://laravel.com/docs/13.x/requests
   - titel: OWASP – Mass Assignment Cheat Sheet
@@ -32,28 +34,41 @@ projekttag:
 
     **Aufgabe 2 – Beziehungen:** Beschreibe in den drei Modellen die Beziehungen: `Player` und
     `TrainingSession` haben viele `measurements`, `Measurement` gehört zu einem `player` und
-    einer `session`. Baue `GET /api/players/{id}/measurements`, der die Messwerte eines Spielers
+    zu einer `trainingSession`. Weil die Spalte `training_session_id` heißt und die Methode
+    anders, gibst du den Spaltennamen als zweites Argument an:
+    `belongsTo(TrainingSession::class, 'training_session_id')`. Baue `GET /api/players/{id}/measurements`, der die Messwerte eines Spielers
     über die Beziehung als JSON liefert.
 
-    **Aufgabe 3 – Eine Spalte mit Gewicht:** Lege eine neue Migration an, die der Tabelle
-    `players` die Spalte `ist_trainer` hinzufügt (`boolean`, Standardwert `false`). Die Spalte
-    steht in der Übung für ein Recht, das nur du vergeben darfst.
+    **Aufgabe 3 – Eine Spalte mit Gewicht:** Lege mit
+    `php artisan make:migration add_ist_trainer_to_players_table` eine neue Migration an. Sie
+    fügt der bestehenden Tabelle `players` die Spalte `ist_trainer` hinzu (`boolean`,
+    Standardwert `false`). `Schema::table` ändert eine bestehende Tabelle, `Schema::create` legt
+    eine neue an. Führe danach `php artisan migrate` aus. Die Spalte steht in der Übung für ein
+    Recht, das nur du vergeben darfst.
     ```php
     Schema::table('players', function (Blueprint $table) {
         $table->boolean('ist_trainer')->default(false);
     });
     ```
 
-    **Aufgabe 4 – Absichtlich unsicher:** Lege `POST /api/players` an, der `Player::create(` mit
-    `$request->all()` aufruft, und erlaube im Modell mit `protected $guarded = [];` alle Felder.
-    Sende lokal mit curl ein Feld `kuerzel` und zusätzlich `ist_trainer=1`. Was steht in der
-    Tabelle? Dabei gelten feste Regeln: nur lokale Übungs-Datenbank, nur erfundene Daten, danach
-    wieder korrigieren (Aufgabe 5) und nicht committen, solange die unsichere Version drin ist.
+    **Aufgabe 4 – Absichtlich unsicher:** Lege `POST /api/players` an, der
+    `Player::create($request->all())` aufruft, und erlaube im Modell mit dem Attribut
+    `#[Unguarded]` alle Felder (klassisch: `protected $guarded = [];`). Baue außerdem
+    `GET /api/players/{id}`, das den Spieler mit `find` als JSON ausgibt. Sende lokal mit curl
+    `-X POST -H "Accept: application/json" -d "kuerzel=AB" -d "ist_trainer=1"` und rufe den
+    Spieler danach ab. Was steht in `ist_trainer`? Dabei gelten feste Regeln:
 
-    **Aufgabe 5 – Absichern:** Ersetze `$guarded = []` durch
-    `protected $fillable = ['kuerzel', 'position'];` und sende dieselbe Anfrage noch einmal.
-    Was passiert mit `ist_trainer`? Schreibe in drei Sätzen auf, welche Felder ein Aufrufer
-    setzen darf, welche nie, und wer sie stattdessen setzt.
+    - Nur deine lokale Übungs-Datenbank mit erfundenen Daten, nie ein Server oder echte Daten.
+    - Die unsichere Route läuft nie auf einem von außen erreichbaren Rechner.
+    - Nach Aufgabe 5 entfernst du die unsichere Variante und prüfst mit `git status`, dass sie
+      nicht eingecheckt oder hochgeladen wird.
+
+    **Aufgabe 5 – Absichern:** Ersetze `#[Unguarded]` durch `#[Fillable(['kuerzel', 'position'])]`
+    (klassisch: `protected $fillable = ['kuerzel', 'position'];`) und sende dieselbe Anfrage noch
+    einmal. Was passiert mit `ist_trainer`? Die Liste ist hier das Sicherheitsnetz. Echter Code
+    übergibt `$request->all()` trotzdem nicht, die Prüfung der Eingaben folgt in Woche 13.
+    Schreibe in drei Sätzen auf, welche Felder ein Aufrufer setzen darf, welche nie, und wer sie
+    stattdessen setzt.
 abschnitte:
   - titel: Daten verknüpfen mit einem Fremdschlüssel
     schwierigkeit: 1
@@ -159,8 +174,9 @@ abschnitte:
       * `constrained()` verknüpft die Spalte mit der Tabelle `players`. Laravel erkennt die Tabelle
         am Spaltennamen: Aus `player_id` wird `players`, aus `training_session_id` wird
         `training_sessions`.
-      * Mit `constrained()` prüft die Datenbank, dass die `id` in der anderen Tabelle existiert.
-        Ein Messwert mit `player_id = 7` wird dann abgelehnt, wenn es keinen Spieler 7 gibt.
+      * Mit `constrained()` legt Laravel eine Fremdschlüssel-Regel an, die auf die `id` der anderen
+        Tabelle verweist. Die Datenbank kann damit einen Messwert mit `player_id = 7` ablehnen,
+        wenn es keinen Spieler 7 gibt.
 
       **Reihenfolge:** Die Tabellen `players` und `training_sessions` müssen vor `measurements`
       angelegt sein. Migrationen laufen in der Reihenfolge ihres Dateinamens, also in der
@@ -175,16 +191,16 @@ abschnitte:
           - { text: "Die Tabelle `measurements`", richtig: false }
           - { text: "Die Tabelle `players`", richtig: true }
           - { text: "Die Tabelle `player_ids`", richtig: false }
-      - frage: "Was bewirkt `constrained()` in der Datenbank?"
-        erklaerung: "Die Datenbank prüft, dass die `id` in der anderen Tabelle existiert."
+      - frage: "Was bewirkt `constrained()` an einem Fremdschlüssel?"
+        erklaerung: "Laravel legt eine Fremdschlüssel-Regel an, die auf die `id` der anderen Tabelle verweist."
         antworten:
-          - { text: "Die Datenbank prüft, dass die `id` in der anderen Tabelle existiert.", richtig: true }
-          - { text: "Die Datenbank sortiert die Zeilen nach der `id`.", richtig: false }
-          - { text: "Die Datenbank speichert die `id` verschlüsselt.", richtig: false }
+          - { text: "Es legt eine Regel an, die auf die `id` der anderen Tabelle verweist.", richtig: true }
+          - { text: "Es sortiert die Zeilen der Tabelle nach der `id`.", richtig: false }
+          - { text: "Es speichert die `id` in der Tabelle verschlüsselt.", richtig: false }
       - frage: "Warum muss die Migration für `players` vor der für `measurements` laufen?"
         erklaerung: "Die Tabelle, auf die der Fremdschlüssel zeigt, muss schon existieren."
         antworten:
-          - { text: "Migrationen laufen immer in alphabetischer Reihenfolge der Tabellen.", richtig: false }
+          - { text: "Migrationen laufen nach dem Alphabet der Tabellennamen.", richtig: false }
           - { text: "Die Tabelle `measurements` hat keinen eigenen Namen.", richtig: false }
           - { text: "Die Tabelle, auf die er zeigt, muss schon existieren.", richtig: true }
     aufgaben:
@@ -208,8 +224,8 @@ abschnitte:
         ablenker:
           - "    $table->foreignKey('player_id')->constrained();"
       - typ: fehler_finden
-        anweisung: Tippe die Zeile an, bei der die Datenbank die Verknüpfung nicht prüft.
-        erklaerung: "Ohne `constrained()` gibt es zwar die Spalte, aber keine Regel. Die Datenbank prüft die `id` dann nicht."
+        anweisung: Tippe die Zeile an, bei der keine Fremdschlüssel-Regel angelegt wird.
+        erklaerung: "Ohne `constrained()` gibt es zwar die Spalte, aber keine Fremdschlüssel-Regel."
         code:
           - "$table->id();"
           - "$table->foreignId('player_id');"
@@ -239,6 +255,9 @@ abschnitte:
       }
       ```
 
+      Die Rückgabetypen `HasMany` und `BelongsTo` sagen PHP, was die Methode liefert. Die
+      passenden `use`-Zeilen oben in der Datei nimmst du aus der Laravel-Doku.
+
       * `hasMany` heißt: Dieses Modell **hat viele** davon. Ein Spieler hat viele Messwerte.
       * `belongsTo` heißt: Dieses Modell **gehört zu** einem davon. Ein Messwert gehört zu einem
         Spieler.
@@ -248,11 +267,16 @@ abschnitte:
       ```php
       $player = Player::find(1);
       $messwerte = $player->measurements;   // Collection aller Messwerte des Spielers
-      $spieler = $messwerte->first()->player; // der Spieler zu einem Messwert
+      $spieler = $messwerte[0]->player;       // der Spieler zum ersten Messwert
       ```
 
       Laravel schaut dazu in den Fremdschlüssel (`player_id`) und holt die passenden Zeilen. Du
       schreibst kein SQL.
+
+      **Schlüsselnamen:** Bei `belongsTo` leitet Laravel den Namen der Spalte aus dem Namen der
+      Methode ab: `player()` sucht `player_id`. Heißt deine Spalte anders (zum Beispiel
+      `training_session_id` bei einer Methode `trainingSession()`), gibst du ihren Namen als zweites
+      Argument an: `belongsTo(TrainingSession::class, 'training_session_id')`.
 
       **Python-Brücke:** In Django greifst du über `player.measurement_set.all()` auf die
       Messwerte zu. In Laravel benennst du die Methode selbst.
@@ -298,7 +322,7 @@ abschnitte:
           - "0"
         richtig: 1
       - typ: fehler_finden
-        anweisung: Tippe die Zeile an, in der die falsche Beziehung steht. Ein Messwert gehört zu einem Spieler.
+        anweisung: Tippe die Zeile im Rumpf an, in der die falsche Beziehung steht. Ein Messwert gehört zu einem Spieler.
         erklaerung: "Ein Messwert gehört zu einem Spieler, also `belongsTo`. `hasMany` würde viele Spieler pro Messwert bedeuten."
         code:
           - "class Measurement extends Model"
@@ -334,8 +358,8 @@ abschnitte:
 
       Das sind nur noch **zwei** Abfragen, egal wie viele Spieler es gibt.
 
-      **Merke:** Lädst du in einer Schleife die Beziehung jedes Elements, ist `with` fast immer die
-      bessere Wahl. Das spart Zeit, besonders bei vielen Zeilen.
+      **Merke:** Lädst du in einer Schleife die Beziehung jedes Elements, ist `with` meistens die
+      bessere Wahl, weil es Abfragen spart (Faustregel, kein Doku-Beleg für „meistens“).
 
       **Hinweis:** `with` ist ein Baustein der Abfrage wie `where` und `orderBy`. Es gehört vor
       `get()`.
@@ -411,21 +435,27 @@ abschnitte:
       unerwarteten Feld eine Spalte, die du nicht ändern lassen wolltest.
 
       **Der Schutz:** Laravel verlangt, dass du im Modell festlegst, welche Felder per Array
-      gesetzt werden dürfen. Das ist die Liste `$fillable`:
+      gesetzt werden dürfen. Das ist die Liste `fillable`:
 
       ```php
+      #[Fillable(['kuerzel', 'position'])]
       class Player extends Model
       {
-          protected $fillable = ['kuerzel', 'position'];
       }
       ```
 
-      Alle Felder, die nicht in `$fillable` stehen, werden beim Mass Assignment **ohne
+      Alle Felder, die nicht in der Liste stehen, werden beim Mass Assignment **ohne
       Fehlermeldung verworfen**. `ist_trainer` kommt dann nie an.
 
-      **Zwei Gegenstücke:** `$guarded` ist die umgekehrte Liste (Felder, die verboten sind).
-      `protected $guarded = [];` erlaubt alle Felder und hebt damit den Schutz auf. Benutze es
-      nicht.
+      **Zwei Schreibweisen:** In der Doku von Laravel 13 legst du die Liste als **Attribut** über
+      die Klasse: `#[Fillable(['kuerzel', 'position'])]`. In älteren Anleitungen siehst du die
+      klassische Eigenschaft `protected $fillable = ['kuerzel', 'position'];`. Die Eigenschaft
+      steht auch in der API-Referenz von 13.x. Beides legt dieselbe Liste fest.
+
+      **Das Gegenstück:** Die Doku von Laravel 13 nennt außerdem `#[Guarded]` (Felder, die
+      verboten sind) und `#[Unguarded]`. `#[Unguarded]` hebt den Schutz auf, ebenso die klassische
+      Zeile `protected $guarded = [];`. Benutze das nicht. OWASP empfiehlt, erlaubte Felder
+      aufzulisten statt verbotene.
 
       **Faustregel (kein Doku-Beleg):** Gib nie `$request->all()` direkt an `create`. Setze nur
       Felder, die du bewusst vorgesehen hast. Rechte, Rollen und Schlüssel setzt nur dein eigener
@@ -435,25 +465,25 @@ abschnitte:
         erklaerung: "Es liefert alle Felder, die der Aufrufer geschickt hat, als Array, auch unerwartete."
         antworten:
           - { text: "Es liefert alle geschickten Felder als Array.", richtig: true }
-          - { text: "Es liefert nur die Felder aus `$fillable`.", richtig: false }
+          - { text: "Es liefert die Felder, die im Modell als erlaubt stehen.", richtig: false }
           - { text: "Es liefert die Spalten der Tabelle als Array.", richtig: false }
-      - frage: "Was passiert mit einem Feld, das nicht in `$fillable` steht, bei `Player::create([...])`?"
+      - frage: "Was passiert mit einem Feld, das nicht in der `fillable`-Liste steht, bei `Player::create([...])`?"
         erklaerung: "Es wird ohne Fehlermeldung verworfen."
         antworten:
           - { text: "Es wird mit einer Fehlermeldung gespeichert.", richtig: false }
           - { text: "Es wird als eigene Spalte neu angelegt.", richtig: false }
           - { text: "Es wird ohne Fehlermeldung verworfen.", richtig: true }
-      - frage: "Was bewirkt `protected $guarded = [];`?"
-        erklaerung: "Die Liste der verbotenen Felder ist leer, also sind alle Felder erlaubt. Der Schutz ist aufgehoben."
+      - frage: "Was bewirkt das Attribut `#[Unguarded]` am Modell?"
+        erklaerung: "Es hebt den Schutz auf. Alle Felder sind per Array setzbar."
         antworten:
           - { text: "Alle Felder sind verboten, nichts wird gespeichert.", richtig: false }
           - { text: "Alle Felder sind erlaubt, der Schutz ist aufgehoben.", richtig: true }
-          - { text: "Nur das Feld `id` ist erlaubt.", richtig: false }
+          - { text: "Das Feld `id` ist als einziges erlaubt.", richtig: false }
     aufgaben:
       - typ: begriff_finden
         anweisung: Welches Wort ist gemeint?
-        erklaerung: "`$fillable` ist die Liste der Felder, die per Array gesetzt werden dürfen."
-        beschreibung: Die Liste im Modell, die festlegt, welche Felder per Array gesetzt werden dürfen.
+        erklaerung: "`fillable` ist die Liste der Felder, die per Array gesetzt werden dürfen, als Attribut `#[Fillable([...])]` oder klassisch als `$fillable`."
+        beschreibung: Die Liste im Modell, die festlegt, welche Felder per Array gesetzt werden dürfen, in Laravel 13 als Attribut Fillable.
         begriff: fillable
         modus: auswahl
         optionen:
@@ -462,14 +492,14 @@ abschnitte:
           - unique
       - typ: code_puzzle
         anweisung: Ordne das Modell, das nur `kuerzel` und `position` per Array erlaubt.
-        erklaerung: "Erst die Kopfzeile, dann die öffnende Klammer, dann die Liste `$fillable`, am Ende die schließende Klammer."
+        erklaerung: "Das Attribut steht vor der Klasse, danach folgen die Kopfzeile und die Klammern."
         zeilen:
+          - "#[Fillable(['kuerzel', 'position'])]"
           - "class Player extends Model"
           - "{"
-          - "    protected $fillable = ['kuerzel', 'position'];"
           - "}"
         ablenker:
-          - "    protected $allowed = ['kuerzel', 'position'];"
+          - "#[Allowed(['kuerzel', 'position'])]"
       - typ: fehler_finden
         anweisung: Tippe die Zeile an, die jedes geschickte Feld in die Tabelle schreibt.
         erklaerung: "`$request->all()` gibt alle geschickten Felder an `create`. Ein Aufrufer könnte auch `ist_trainer` mitschicken."
@@ -501,16 +531,16 @@ test:
         - { text: "Die Tabelle `sessions`", richtig: false }
         - { text: "Die Tabelle `training_sessions`", richtig: true }
         - { text: "Die Tabelle `training_session_ids`", richtig: false }
-    - frage: "Was bewirkt `constrained()`?"
-      erklaerung: "Die Datenbank prüft, dass die `id` in der anderen Tabelle existiert."
+    - frage: "Was bewirkt `constrained()` an einem Fremdschlüssel?"
+      erklaerung: "Laravel legt eine Fremdschlüssel-Regel an, die auf die `id` der anderen Tabelle verweist."
       antworten:
-        - { text: "Die Datenbank prüft, dass die `id` dort existiert.", richtig: true }
-        - { text: "Die Datenbank legt die andere Tabelle neu an.", richtig: false }
-        - { text: "Die Datenbank entfernt doppelte Zeilen.", richtig: false }
+        - { text: "Es legt eine Regel an, die auf die `id` der anderen Tabelle verweist.", richtig: true }
+        - { text: "Es legt die andere Tabelle automatisch neu an.", richtig: false }
+        - { text: "Es entfernt doppelte Zeilen aus der Tabelle.", richtig: false }
     - frage: "Warum muss `players` vor `measurements` migriert werden?"
       erklaerung: "Die Tabelle, auf die der Fremdschlüssel zeigt, muss schon existieren."
       antworten:
-        - { text: "Migrationen laufen immer nach Alphabet.", richtig: false }
+        - { text: "Migrationen laufen nach dem Alphabet der Tabellennamen.", richtig: false }
         - { text: "Zeitstempel werden sonst nicht angelegt.", richtig: false }
         - { text: "Die Zieltabelle des Fremdschlüssels muss schon existieren.", richtig: true }
     - frage: "Was bedeutet `hasMany` in `Player`?"
@@ -546,16 +576,16 @@ test:
     - frage: "Was liefert `$request->all()`?"
       erklaerung: "Alle Felder, die der Aufrufer geschickt hat, auch unerwartete."
       antworten:
-        - { text: "Nur die erlaubten Felder des Modells", richtig: false }
+        - { text: "Die Felder aus der `fillable`-Liste des Modells", richtig: false }
         - { text: "Alle geschickten Felder als Array", richtig: true }
         - { text: "Nur die Felder aus dem Query-String", richtig: false }
-    - frage: "Warum ist `Player::create($request->all())` ohne `$fillable` riskant?"
+    - frage: "Warum ist `Player::create($request->all())` ohne Liste erlaubter Felder riskant?"
       erklaerung: "Ein Aufrufer kann Felder wie `ist_trainer` mitschicken und so Spalten ändern, die er nicht ändern darf."
       antworten:
         - { text: "Ein Aufrufer kann zusätzliche Felder wie `ist_trainer` setzen.", richtig: true }
         - { text: "Die Methode `create` löscht danach die Tabelle.", richtig: false }
         - { text: "Die Methode `create` speichert nur Zahlen.", richtig: false }
-    - frage: "Was passiert mit einem Feld, das nicht in `$fillable` steht?"
+    - frage: "Was passiert mit einem Feld, das nicht in der `fillable`-Liste steht?"
       erklaerung: "Es wird beim Mass Assignment ohne Fehlermeldung verworfen."
       antworten:
         - { text: "Es wird als neue Spalte angelegt.", richtig: false }
@@ -565,7 +595,7 @@ test:
       erklaerung: "Dein eigener Code, nicht der Aufrufer."
       antworten:
         - { text: "Der Aufrufer, wenn er die Spalte kennt", richtig: false }
-        - { text: "Die Datenbank beim Anlegen der Zeile", richtig: false }
+        - { text: "Jeder, der die Spalte kennt", richtig: false }
         - { text: "Dein eigener Code, nicht der Aufrufer", richtig: true }
     - frage: "Was beschreibt das N+1-Problem?"
       erklaerung: "Eine Abfrage für die Liste und dann eine weitere pro Element, weil die Beziehung einzeln nachgeladen wird."
