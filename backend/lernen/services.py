@@ -73,7 +73,7 @@ class QuizErgebnis:
     fragen: list[FragenErgebnis]
 
 
-def _richtige_antwort_id(frage: Frage) -> int | None:
+def richtige_antwort_id(frage: Frage) -> int | None:
     """Sucht die richtige Antwort einer Frage.
 
     Args:
@@ -122,7 +122,7 @@ def _werte_aus(
         gewaehlt = auswahl.get(frage.id)
         if gewaehlt is not None and gewaehlt not in {a.id for a in frage.antworten.all()}:
             raise UngueltigeAbgabe(f"Antwort {gewaehlt} gehört nicht zu Frage {frage.id}.")
-        richtig = _richtige_antwort_id(frage)
+        richtig = richtige_antwort_id(frage)
         ergebnisse.append(
             FragenErgebnis(
                 frage_id=frage.id,

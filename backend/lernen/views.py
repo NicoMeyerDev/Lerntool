@@ -29,9 +29,16 @@ from lernen.models import (
     Test,
     Thema,
 )
+from lernen.nachholen import erstelle_nachholen
+from lernen.rueckblick import (
+    vorheriges_kapitel,
+    waehle_fragen,
+    werte_rueckblick_aus,
+)
 from lernen.serializers import (
     AufgabeSerializer,
     FortschrittSerializer,
+    FrageOhneLoesungSerializer,
     LektionDetailSerializer,
     ProjektPunktSerializer,
     ProjektPunktSetzenSerializer,
@@ -189,6 +196,73 @@ class AufgabePruefenView(APIView):
         except UngueltigeAntwort as fehler:
             return Response({"detail": str(fehler)}, status=status.HTTP_400_BAD_REQUEST)
         return Response(asdict(ergebnis))
+
+
+class AbschnittRueckblickView(APIView):
+    """`/api/abschnitte/<id>/rueckblick/`: kurze Fragen zum vorigen Kapitel (nicht gespeichert)."""
+
+    def get(self, request: Request, pk: int) -> Response:
+        """Liefert eine Handvoll Fragen aus dem Quiz des vorigen Kapitels, ohne Lösung.
+
+        Args:
+            request: Die Anfrage.
+            pk: ID des Kapitels, das der Lernende beginnt.
+
+        Returns:
+            200 mit dem vorigen Kapitel (oder `null`) und den Fragen (leer beim ersten Kapitel
+            oder ohne Quiz); 404, wenn es das Kapitel nicht gibt oder sein Thema pausiert ist.
+        """
+        abschnitt = get_object_or_404(Abschnitt, pk=pk, lektion__phase__thema__aktiv=True)
+        vorheriges = vorheriges_kapitel(abschnitt)
+        return Response(
+            {
+                "vorheriges_kapitel": (
+                    {"id": vorheriges.pk, "titel": vorheriges.titel} if vorheriges else None
+                ),
+                "fragen": FrageOhneLoesungSerializer(waehle_fragen(vorheriges), many=True).data,
+            }
+        )
+
+    def post(self, request: Request, pk: int) -> Response:
+        """Wertet die Antworten des Rückblicks aus. Es wird nichts gespeichert.
+
+        Args:
+            request: Anfrage mit `{"antworten": [{"frage": <id>, "antwort": <id>}, ...]}`.
+            pk: ID des Kapitels, das der Lernende beginnt.
+
+        Returns:
+            200 mit Punkten und Auswertung je Frage; 400 bei ungültiger Abgabe; 404, wenn es das
+            Kapitel nicht gibt oder sein Thema pausiert ist.
+        """
+        abschnitt = get_object_or_404(Abschnitt, pk=pk, lektion__phase__thema__aktiv=True)
+        eingabe = QuizAbgabeSerializer(data=request.data)
+        eingabe.is_valid(raise_exception=True)
+        auswahl = {
+            eintrag["frage"]: eintrag["antwort"] for eintrag in eingabe.validated_data["antworten"]
+        }
+        try:
+            ergebnis = werte_rueckblick_aus(abschnitt, auswahl)
+        except UngueltigeAbgabe as fehler:
+            return Response({"detail": str(fehler)}, status=status.HTTP_400_BAD_REQUEST)
+        return Response(asdict(ergebnis))
+
+
+class NachholenView(APIView):
+    """`GET /api/nachholen/`: Kapitel, die schon dran waren und noch nicht erledigt sind."""
+
+    def get(self, request: Request) -> Response:
+        """Berechnet die Nachhol-Liste für heute.
+
+        Args:
+            request: Die Anfrage.
+
+        Returns:
+            200 mit `anzahl` (alle) und `eintraege` (die ältesten, höchstens 20).
+        """
+        liste = erstelle_nachholen(
+            angemeldeter_nutzer(request), timezone.localdate(), settings.LERNSTART
+        )
+        return Response(asdict(liste))
 
 
 class FortschrittListeView(generics.ListAPIView[Fortschritt]):

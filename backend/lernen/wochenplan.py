@@ -319,7 +319,7 @@ def _lernreihenfolge(englisch: bool) -> list[_Eintrag]:
     return eintraege
 
 
-def _erledigte_abschnitte(nutzer: User) -> set[int]:
+def erledigte_abschnitte(nutzer: User) -> set[int]:
     """Bestimmt die Abschnitte, die gelesen sind und deren Quiz abgegeben ist.
 
     Args:
@@ -479,7 +479,7 @@ def erstelle_wochenplan(nutzer: User, tag: date, heute: date, lernstart: date) -
     start = montag_der_woche(tag)
     theorie = _lernreihenfolge(englisch=False)
     englisch = _lernreihenfolge(englisch=True)
-    erledigt = _erledigte_abschnitte(nutzer)
+    erledigt = erledigte_abschnitte(nutzer)
     tage: list[Tag] = []
     for i in range(LERNTAGE):
         datum = start + timedelta(days=i)

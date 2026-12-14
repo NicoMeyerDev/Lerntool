@@ -315,3 +315,11 @@ Grundlage: `docs/NEUPLANUNG_2027.md`. Sie ergänzt die `CLAUDE.md`. Wo beide sic
 - **Code-Puzzle:** Die Antwort ist die Liste der gewählten Zeilen als Text in Reihenfolge. Ablenker dürfen keiner richtigen Zeile gleichen. Gleiche Zeilen wie `}` sind erlaubt.
 - **Pausierte Themen:** Aufgaben pausierter Themen sind nicht abrufbar und nicht prüfbar (404).
 - **Nicht in G4:** Die Oberfläche der Aufgaben (G8) und echte Aufgaben für die Wochen (G10, mit `quellenpruefer`). Die Aufgabentypen sind bisher nur mit erfundenen Testdaten geprüft.
+## 2026-12-14 – G5 Rückblick und Nachholen
+
+- **Rückblick = fünf zufällige Fragen aus dem Quiz des vorigen Kapitels** in der Lernreihenfolge aktiver Themen (über Wochengrenzen hinweg, pausierte Themen übersprungen). Beim ersten Kapitel und bei einem Vorgänger ohne Quiz ist die Liste leer. Die Auswertung speichert **nichts** und ändert keinen Fortschritt; die Wiederholung über Zeit übernimmt das Heimweg-Quiz (G6). Alternative: Rückblick-Ergebnisse speichern (würde mit G6 doppelt gezählt).
+- **Nachholen nach Kalender:** Eine Woche (Lektion) je Kalenderwoche in Lernreihenfolge, Woche 1 ist die Woche des Lernstarts. Kapitel *n* ist am *n*-ten Wochentag dran, ab Kapitel 5 am Freitag (Projekttag), frühestens am ersten Lerntag. Beginnt der Lernstart mitten in der Woche (01.04.2027 ist ein Donnerstag), sind die ersten Kapitel am Lernstart dran. Alternative: fünf Lerntage ab Lernstart zählen (würde den Freitag verschieben). Nachholen heißt: Tag vorbei, Kapitel nicht erledigt (gelesen und Quiz abgegeben). Das Kapitel von heute zählt nicht. Der Plan rutscht nie nach, es gibt kein Kürzen.
+- **Liste begrenzt:** höchstens 20 Einträge, die Gesamtzahl steht daneben (wie bisher). Die Wochenauswertung (G9) nutzt dieselbe Zahl.
+- **Standard-Lernstart ist jetzt 2027-04-01** (`LERNTOOL_LERNSTART`, Einstellung bleibt änderbar).
+- **Der alte Wochenplan (F3, `/api/wochenplan/`) bleibt vorerst**, weil die heutige Oberfläche ihn noch nutzt. Er wird mit der neuen Oberfläche (G8) abgelöst und dann entfernt. Die Entscheidung zu F3 („Plan teilt je vier Abschnitte pro Tag zu“) gilt damit nicht mehr für neue Arbeit.
+- **Nicht in G5:** Oberfläche für Rückblick und Nachholen (G8). Beides ist nur mit erfundenen Testdaten geprüft.

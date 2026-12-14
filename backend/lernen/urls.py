@@ -30,6 +30,12 @@ urlpatterns = [
         name="abschnitt-aufgaben",
     ),
     path("aufgaben/<int:pk>/pruefen/", views.AufgabePruefenView.as_view(), name="aufgabe-pruefen"),
+    path(
+        "abschnitte/<int:pk>/rueckblick/",
+        views.AbschnittRueckblickView.as_view(),
+        name="abschnitt-rueckblick",
+    ),
+    path("nachholen/", views.NachholenView.as_view(), name="nachholen"),
     path("fortschritt/", views.FortschrittListeView.as_view(), name="fortschritt"),
     path("dashboard/", views.DashboardView.as_view(), name="dashboard"),
     path("wochenplan/", views.WochenplanView.as_view(), name="wochenplan"),
