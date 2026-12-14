@@ -17,6 +17,14 @@ quellen:
     url: https://www.php.net/manual/de/function.filter-var.php
   - titel: PHP-Handbuch – Filter zur Validierung
     url: https://www.php.net/manual/de/filter.filters.validate.php
+  - titel: Laravel – Validierung
+    url: https://laravel.com/docs/13.x/validation
+  - titel: Laravel – API ResponseFactory
+    url: https://api.laravel.com/docs/13.x/Illuminate/Routing/ResponseFactory.html
+  - titel: PHP-Handbuch – Vergleichsoperatoren
+    url: https://www.php.net/manual/de/language.operators.comparison.php
+  - titel: Django – Request und Response
+    url: https://docs.djangoproject.com/en/5.2/ref/request-response/
   - titel: MDN – HTTP-Statuscodes
     url: https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status
   - titel: MDN – HTTP-Methoden
@@ -36,13 +44,19 @@ projekttag:
     **Aufgabe 2 – Stören:** Rufe den Endpunkt mit `curl` und diesen Werten für `tage` auf und
     schreibe auf, was zurückkommt: `7`, `abc`, `-5`, `0`, `31`, eine sehr lange Zahl, ein leerer
     Wert (`?tage=`) und ein weggelassener Parameter. Bei welchen Eingaben hast du das Ergebnis
-    so erwartet, bei welchen nicht?
+    so erwartet, bei welchen nicht? Beachte vor allem `?tage=`: Dort bekommst du `null`, nicht
+    den Standardwert.
 
     **Aufgabe 3 – Tabelle:** Lege eine Tabelle mit Spalten *Eingabe*, *erwartet*, *tatsächlich*
     und *Statuscode* an. Schreibe dazu in zwei Sätzen, was passiert wäre, wenn du `tage` ohne
     Prüfung benutzt hättest.
 
-    **Aufgabe 4 – Nichts verraten:** Kommt bei irgendeiner Eingabe eine Fehlerseite mit Pfaden
+    **Aufgabe 4 – Dokumentieren:** Lege die Datei `docs/API.md` in deinem Projekt an und trage
+    `GET /api/kennzahlen` in einer Tabelle ein (Methode, Pfad, Schutz, Parameter, Antwort,
+    Statuscodes), mit Beispielaufruf und Beispielantwort aus erfundenen Daten. Gleiche die Tabelle
+    mit `php artisan route:list -v` ab. Gibt es eine Route, die nicht in der Tabelle steht?
+
+    **Aufgabe 5 – Nichts verraten:** Kommt bei irgendeiner Eingabe eine Fehlerseite mit Pfaden
     oder Code? Dann prüfe `APP_DEBUG` (Woche 5). Die Fehlermeldung an den Aufrufer darf keine
     internen Details enthalten.
 
@@ -151,7 +165,9 @@ abschnitte:
 
       * Eingaben aus dem Query-String sind **Text**. Auch `?tage=7` liefert den Text `"7"`, keine
         Zahl.
-      * Die Eingabe kann **fehlen** (`null`) oder **leer** sein (`""`).
+      * Die Eingabe kann **fehlen** oder **leer** sein. Laravel macht aus einem leeren Wert
+        (`?tage=`) standardmäßig `null`, nicht `""`. Ein leerer Wert ersetzt den Standardwert also
+        **nicht**.
 
       Du kannst Eingaben also nicht einfach rechnen. Du musst sie erst prüfen.
 
@@ -172,8 +188,8 @@ abschnitte:
       - frage: "Was liest `input('name')` zusätzlich zu `query('name')`?"
         erklaerung: "`input` liest aus dem Query-String und aus dem Body, auch bei JSON."
         antworten:
-          - { text: "Auch Werte aus der `.env`, zum Beispiel Schlüssel", richtig: false }
-          - { text: "Auch Werte aus der Datenbank, zum Beispiel Spieler", richtig: false }
+          - { text: "Auch Werte aus den Headern, zum Beispiel den Schlüssel", richtig: false }
+          - { text: "Auch Werte aus den Cookies, zum Beispiel die Sitzung", richtig: false }
           - { text: "Auch Werte aus dem Body, zum Beispiel aus JSON", richtig: true }
     aufgaben:
       - typ: begriff_finden
@@ -205,7 +221,7 @@ abschnitte:
           - "    $tage = $request->query('tage', '7');"
           - '}'
         ablenker:
-          - "    $tage = $request->tage;"
+          - "    $tage = $request->getQuery('tage', '7');"
   - titel: Fremde Eingaben prüfen
     schwierigkeit: 2
     inhalt: |
@@ -236,8 +252,9 @@ abschnitte:
         Aufrufer sagt, was falsch war.
 
       Das Prüfen von Hand ist mühsam und fehleranfällig. Laravel hat dafür eine eigene
-      **Validierung**, die du in Woche 13 kennenlernst. Bis dahin prüfst du so von Hand. Das Prinzip
-      bleibt dasselbe: **Erst prüfen, dann benutzen.**
+      **Validierung**, die du in Woche 13 kennenlernst. Bis dahin prüfst du so von Hand. Laravel antwortet bei
+      einem Validierungsfehler in JSON-Anfragen meist mit **422** statt 400. Du kannst dann beides
+      unterscheiden. Das Prinzip bleibt dasselbe: **Erst prüfen, dann benutzen.**
     quiz:
       - frage: "Warum ist `(int) \"abc\"` für Eingaben gefährlich?"
         erklaerung: "Die Umwandlung ergibt still `0`. Der Fehler bleibt unsichtbar, und du rechnest mit einem falschen Wert."
@@ -250,13 +267,13 @@ abschnitte:
         antworten:
           - { text: "Mit `==` würde auch der Text `7` als `false` gelten.", richtig: false }
           - { text: "Mit `==` würde auch die gültige Zahl `0` als `false` gelten.", richtig: true }
-          - { text: "Mit `==` würde die Prüfung immer eine Zahl liefern.", richtig: false }
+          - { text: "Mit `==` würde auch die gültige Zahl `1` als `false` gelten.", richtig: false }
       - frage: "Warum reicht `FILTER_VALIDATE_INT` allein nicht aus?"
         erklaerung: "Es prüft nur, ob der Wert eine ganze Zahl ist. Auch `-5` oder `999999` sind ganze Zahlen, aber vielleicht nicht sinnvoll."
         antworten:
           - { text: "Es prüft nicht, ob die Zahl in einem sinnvollen Bereich liegt.", richtig: true }
-          - { text: "Es prüft nicht, ob die Eingabe überhaupt ein Text ist.", richtig: false }
-          - { text: "Es prüft nur Zahlen kleiner als zehn und größer als null.", richtig: false }
+          - { text: "Es prüft nicht, ob der Wert überhaupt eine ganze Zahl ist.", richtig: false }
+          - { text: "Es lässt negative Zahlen grundsätzlich nicht zu, auch sinnvolle nicht.", richtig: false }
     aufgaben:
       - typ: begriff_finden
         anweisung: Welches Wort ist gemeint?
@@ -267,7 +284,7 @@ abschnitte:
         optionen:
           - filter_var
           - hash_equals
-          - intdiv
+          - str_contains
       - typ: ausgabe_vorhersagen
         anweisung: Was liefert `filter_var("abc", FILTER_VALIDATE_INT)`?
         erklaerung: "`abc` ist keine ganze Zahl. `filter_var` liefert deshalb `false`."
@@ -356,7 +373,7 @@ abschnitte:
           - '    400'
           - ');'
         ablenker:
-          - '    200'
+          - '    400;'
       - typ: ausgabe_vorhersagen
         anweisung: Welchen Statuscode erwartest du für „Datensatz nicht gefunden“?
         erklaerung: "404 steht für „nicht gefunden“. 200 wäre Erfolg, 500 ein Serverfehler."
@@ -502,13 +519,13 @@ test:
       antworten:
         - { text: "Sonst würde die gültige Zahl `0` abgelehnt.", richtig: true }
         - { text: "Sonst würde der Text `7` abgelehnt.", richtig: false }
-        - { text: "Sonst würde `false` als Zahl `1` gelten.", richtig: false }
-    - frage: "Reicht `FILTER_VALIDATE_INT` allein für `tage` aus?"
-      erklaerung: "Nein. Es prüft nur, ob es eine ganze Zahl ist. Die Grenzen, zum Beispiel 1 bis 30, prüfst du selbst."
+        - { text: "Sonst würde `null` als gültige Zahl gelten.", richtig: false }
+    - frage: "Was musst du nach `FILTER_VALIDATE_INT` für `tage` zusätzlich selbst prüfen?"
+      erklaerung: "Es prüft nur, ob es eine ganze Zahl ist. Die Grenzen, zum Beispiel 1 bis 30, prüfst du selbst."
       antworten:
-        - { text: "Ja, es prüft auch automatisch die sinnvollen Grenzen.", richtig: false }
-        - { text: "Ja, denn Laravel ergänzt die Grenzen von allein.", richtig: false }
-        - { text: "Nein, die Grenzen musst du zusätzlich selbst prüfen.", richtig: true }
+        - { text: "Ob der Aufrufer den Header `X-API-Key` gesendet hat.", richtig: false }
+        - { text: "Ob der Query-String ein Fragezeichen enthält.", richtig: false }
+        - { text: "Ob die Zahl in einem erlaubten Bereich liegt, etwa 1 bis 30.", richtig: true }
     - frage: "Welcher Statuscode passt zu einer ungültigen Eingabe?"
       erklaerung: "400 steht für eine fehlerhafte Anfrage."
       antworten:
