@@ -145,8 +145,12 @@ Reine Notiz für die spätere Ausarbeitung (Backlog C6), keine Entscheidung des 
 
 ## Wochen 2 bis 8 der Stufe 1 (G10)
 
-Der Wochenplan liegt als `docs/WOCHENPLAN_2027.md` vor (Stand 2026-12-14). Woche 1 bis 6 sind gebaut, Wochen 7 und 8 folgen. Laut Plan gleicht der Nutzer die Themen im Januar mit der Videoliste der Firma ab. Die alten Lektionen sind entfernt (siehe ENTSCHEIDUNGEN).
+Der Wochenplan liegt als `docs/WOCHENPLAN_2027.md` vor (Stand 2026-12-14). Woche 1 bis 7 sind gebaut, Woche 8 folgt. Laut Plan gleicht der Nutzer die Themen im Januar mit der Videoliste der Firma ab. Die alten Lektionen sind entfernt (siehe ENTSCHEIDUNGEN).
 
 ## Woche 4: schwächste Themen zur Wiederholung (G10)
 
 Der Wochenplan nennt bei Woche 4 „Die App zeigt die schwächsten Themen zur Wiederholung“ (Lernstandsbewertung der Firma). Dafür wurde keine neue Funktion gebaut (Neuplanung, Abschnitt 15). Der Projekttag verweist auf die vorhandene Auswertung „Trefferquote pro Thema“. Bitte entscheiden, ob eine eigene Anzeige „Schwächste Themen“ nötig ist.
+
+## Woche 7: `?tage=` mit Standardwert (G10)
+
+Was `$request->query('tage', '7')` bei `?tage=` liefert (Standardwert oder `null`), konnte der `quellenpruefer` nicht eindeutig belegen: Die Laravel-Doku sagt nur, dass `ConvertEmptyStringsToNull` leere Werte zu `null` macht, und die beiden Prüfungen kamen zu gegensätzlichen Ergebnissen. Die Lektion behauptet deshalb nichts dazu. Der Lernende beobachtet es am Projekttag selbst. Bitte einmal in einem echten Laravel-Projekt prüfen und die Lektion danach genauer formulieren.

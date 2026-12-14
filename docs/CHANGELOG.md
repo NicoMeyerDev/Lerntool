@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-14
+- feat: Inhalte Woche 7 „Anfragen, JSON-Antworten und Dokumentation“ (5 Kapitel, Quiz, 15 Aufgaben, Test mit 15 Fragen, Projekttag „Unerwartete Eingaben, warum Validierung nötig ist“).
 - feat: Inhalte Woche 6 „Service Container und Dependency Injection“ (5 Kapitel, Quiz, 15 Aufgaben, Test mit 15 Fragen, Projekttag „Service auslagern und Schutzmaßnahmen wiederholen“).
 - feat: Inhalte Woche 5 „Middleware, Anfrage-Ablauf und Konfiguration“ (5 Kapitel, Quiz, 15 Aufgaben, Test mit 15 Fragen, Projekttag „Debug-Modus und Secrets, die nach außen durchsickern“).
 - feat: Inhalte Woche 4 „Laravel, Routing und Controller“ (Laravel 13 laut Doku; 5 Kapitel, Quiz, 15 Aufgaben, Test mit 15 Fragen, Projekttag „Offene Endpunkte“).
