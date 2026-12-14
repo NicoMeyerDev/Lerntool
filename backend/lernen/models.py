@@ -206,6 +206,44 @@ class Projekttag(models.Model):
         return self.titel
 
 
+class Aufgabe(models.Model):
+    """Aktive Übungsaufgabe eines Kapitels („Anwenden“), z. B. ein Code-Puzzle.
+
+    Der Aufbau von `daten` hängt vom Typ ab und wird in `lernen/aufgaben.py` geprüft. Es gibt
+    keine Fortschrittsspeicherung (siehe docs/ENTSCHEIDUNGEN.md, G4).
+    """
+
+    TYPEN = [
+        ("ausgabe_vorhersagen", "Ausgabe vorhersagen"),
+        ("code_puzzle", "Code-Puzzle"),
+        ("fehler_finden", "Fehler im Code finden"),
+        ("begriff_finden", "Begriff finden"),
+    ]
+
+    abschnitt = models.ForeignKey(Abschnitt, on_delete=models.CASCADE, related_name="aufgaben")
+    typ = models.CharField(max_length=30, choices=TYPEN)
+    anweisung = models.TextField(help_text="Was der Lernende tun soll (kurz).")
+    daten = models.JSONField(help_text="Typabhängige Inhalte inklusive Lösung.")
+    erklaerung = models.TextField(blank=True, help_text="Begründung der Lösung.")
+    reihenfolge = models.PositiveIntegerField()
+
+    class Meta:
+        """Sortierung, Eindeutigkeit innerhalb des Kapitels und Anzeigenamen."""
+
+        ordering = ["abschnitt", "reihenfolge"]
+        verbose_name = "Aufgabe"
+        verbose_name_plural = "Aufgaben"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["abschnitt", "reihenfolge"], name="aufgabe_reihenfolge_je_abschnitt"
+            ),
+        ]
+
+    def __str__(self) -> str:
+        """Gibt Typ und Anweisung zurück."""
+        return f"{self.get_typ_display()}: {self.anweisung[:50]}"
+
+
 class Quiz(models.Model):
     """Kurzes Quiz am Ende eines Abschnitts."""
 

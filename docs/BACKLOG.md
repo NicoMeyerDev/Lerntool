@@ -28,7 +28,7 @@ Regeln: Immer die oberste offene Aufgabe aus „Jetzt“ bearbeiten. Aufgaben au
 - [x] **G1 Doku umstellen:** `docs/LERNPLAN.md` auf die Neuplanung umschreiben, Entscheidungen in `docs/ENTSCHEIDUNGEN.md`, offene Punkte in `docs/OFFEN.md`. Keine Code-Änderung.
 - [x] **G2 Aufräumen:** XP, Level und Tages-Serie aus Backend und Frontend entfernen (Abzeichen nur für Meilensteine). Pausierte Themen ausblenden, nicht löschen. Service Worker entfernen, Web-Manifest behalten. Fertig, wenn: Tests angepasst, App installierbar, kein Service Worker registriert.
 - [x] **G3 Datenmodell Woche/Kapitel/Stufe:** Stufe (= Phase), Woche mit Startmaske (Thema, Ziel, Sinn, Zeit, Quellen), Kapitel mit Schwierigkeit, Projekttag. Migration der bestehenden PHP-Inhalte. YAML-Format und `import_inhalte` anpassen.
-- [ ] **G4 Aufgabentypen:** Ausgabe vorhersagen, Codezeilen ordnen (mit Ablenker), Fehler finden, Begriff finden (Auswahl und tolerante Freitext-Prüfung mit Varianten, Logik im Backend-Service). Mit Tests für die Vergleichslogik.
+- [x] **G4 Aufgabentypen:** Ausgabe vorhersagen, Codezeilen ordnen (mit Ablenker), Fehler finden, Begriff finden (Auswahl und tolerante Freitext-Prüfung mit Varianten, Logik im Backend-Service). Mit Tests für die Vergleichslogik.
 - [ ] **G5 Rückblick und Nachholen:** Rückblick-Fragen am Kapitelstart, Bereich „Nachholen“ ohne automatisches Kürzen.
 - [ ] **G6 Heimweg-Quiz mit Leitner:** 5 Fächer, Intervalle 1/3/7/14/30 Tage, Statistik pro Thema. Logik im Service.
 - [ ] **G7 Jahresprojekt-Ansicht:** Gesamtsteckbrief, 8 Bauteile mit Steckbrief, Freischaltung nach Voraussetzung, Fortschritt pro Bauteil.
