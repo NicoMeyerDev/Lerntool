@@ -5,6 +5,7 @@ quellen:
     url: https://laravel.com/docs/13.x/validation
 abschnitte:
   - titel: Eingaben prüfen
+    schwierigkeit: 1
     inhalt: |
       Eingaben von außen sind nie vertrauenswürdig. Mit `validate()` prüfst du sie gegen
       **Regeln**, bevor du etwas speicherst:
@@ -50,6 +51,7 @@ abschnitte:
           - { text: "200 mit leerem Text", richtig: false }
           - { text: "422 mit Fehlermeldungen als JSON.", richtig: true }
   - titel: Form Requests
+    schwierigkeit: 2
     inhalt: |
       Wird die Prüfung länger, lagerst du sie in einen **Form Request** aus. Das ist eine
       eigene Klasse nur für die Regeln:
@@ -115,6 +117,7 @@ abschnitte:
           - { text: "$request->validated()", richtig: true }
           - { text: "$request->checked()", richtig: false }
   - titel: Eigene Meldungen
+    schwierigkeit: 3
     inhalt: |
       Laravel liefert Standard-Fehlermeldungen. Du kannst sie überschreiben, indem du im Form
       Request eine Methode `messages()` anlegst:

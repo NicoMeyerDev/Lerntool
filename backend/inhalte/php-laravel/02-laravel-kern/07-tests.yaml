@@ -9,6 +9,7 @@ quellen:
     url: https://laravel.com/docs/13.x/database-testing
 abschnitte:
   - titel: Warum Tests
+    schwierigkeit: 1
     inhalt: |
       Ein **Test** ist Code, der prüft, ob anderer Code das Richtige tut. Du startest alle
       Tests mit einem Befehl und siehst sofort, ob etwas kaputtgegangen ist.
@@ -43,6 +44,7 @@ abschnitte:
           - { text: "Ein Feature-Test", richtig: true }
           - { text: "Ein Seeder", richtig: false }
   - titel: HTTP-Tests für JSON
+    schwierigkeit: 2
     inhalt: |
       In einem Feature-Test rufst du deine API auf, ohne einen Server zu starten:
 
@@ -88,6 +90,7 @@ abschnitte:
           - { text: "Es legt die Tabelle für den Test an.", richtig: false }
           - { text: "Es löscht die Datenbank nach dem Test.", richtig: false }
   - titel: Datenbank in Tests zurücksetzen
+    schwierigkeit: 3
     inhalt: |
       Tests dürfen sich nicht gegenseitig stören. Ein Test legt Daten an, der nächste soll
       mit einer **sauberen** Datenbank starten. Dafür gibt es den Trait `RefreshDatabase`:

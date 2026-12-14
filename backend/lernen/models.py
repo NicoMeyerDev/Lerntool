@@ -1,8 +1,12 @@
 """Datenmodell für Lerninhalte und Lernfortschritt.
 
-Aufbau der Inhalte (siehe docs/ENTSCHEIDUNGEN.md, Abschnitt B1):
+Aufbau der Inhalte (siehe docs/ENTSCHEIDUNGEN.md, Abschnitt B1 und G3):
 
-    Thema → Phase → Lektion (= Themenfeld) → Abschnitt
+    Thema → Phase → Lektion → Abschnitt
+    Seit der Neuplanung 2027 heißen die Ebenen in der Oberfläche
+    Stufe (= Phase), Woche (= Lektion, mit Startmaske) und Kapitel (= Abschnitt).
+    Die Namen im Code bleiben, damit API und Fortschritt stabil bleiben.
+    Lektion   1:0..1 Projekttag (Freitag der Woche)
     Abschnitt 1:1 Quiz        (Quiz nach jedem Abschnitt)
     Lektion   1:1 Test        (Test nach jedem Themenfeld, max. 30 Minuten)
     Phase     1:n Projektaufgabe
@@ -20,6 +24,9 @@ from django.db.models import F, Q
 
 #: Obergrenze für die Dauer eines Tests in Minuten (CLAUDE.md, Abschnitt 5).
 TEST_MAX_MINUTEN = 30
+#: Schwierigkeit eines Kapitels: 1 (leicht) bis 5 (schwer).
+SCHWIERIGKEIT_MIN = 1
+SCHWIERIGKEIT_MAX = 5
 
 
 class Thema(models.Model):
@@ -47,20 +54,26 @@ class Thema(models.Model):
 
 
 class Phase(models.Model):
-    """Abschnitt eines Themas, z. B. „PHP-Basics“ im Thema PHP/Laravel."""
+    """Stufe eines Themas, z. B. „PHP-Basics“ im Thema PHP/Laravel.
+
+    In der Qualifizierung entspricht eine Phase einer der sechs Stufen (zwei Monate).
+    """
 
     thema = models.ForeignKey(Thema, on_delete=models.CASCADE, related_name="phasen")
     titel = models.CharField(max_length=200)
     slug = models.SlugField(max_length=100)
     beschreibung = models.TextField(blank=True)
+    monate = models.CharField(
+        max_length=20, blank=True, help_text="Monate im Qualifizierungsplan, z. B. „1–2“."
+    )
     reihenfolge = models.PositiveIntegerField()
 
     class Meta:
         """Sortierung, Eindeutigkeit innerhalb des Themas und Anzeigenamen."""
 
         ordering = ["thema__reihenfolge", "reihenfolge"]
-        verbose_name = "Phase"
-        verbose_name_plural = "Phasen"
+        verbose_name = "Stufe"
+        verbose_name_plural = "Stufen"
         constraints = [
             models.UniqueConstraint(
                 fields=["thema", "reihenfolge"], name="phase_reihenfolge_je_thema"
@@ -74,20 +87,32 @@ class Phase(models.Model):
 
 
 class Lektion(models.Model):
-    """Ein Themenfeld innerhalb einer Phase, z. B. „Arrays“. Endet mit einem Test."""
+    """Eine Woche (Modul) innerhalb einer Stufe, z. B. „Arrays“. Endet mit einem Test.
+
+    Die Startmaske der Woche besteht aus Thema (`titel`), `ziel`, `sinn`, `zeit` und den
+    Quellen. Am Freitag steht ein optionaler Projekttag.
+    """
 
     phase = models.ForeignKey(Phase, on_delete=models.CASCADE, related_name="lektionen")
     titel = models.CharField(max_length=200)
     slug = models.SlugField(max_length=100)
     zusammenfassung = models.TextField(blank=True)
+    woche = models.PositiveSmallIntegerField(
+        null=True, blank=True, help_text="Nummer der Woche im Plan (1 bis 48), falls bekannt."
+    )
+    ziel = models.TextField(blank=True, help_text="Startmaske: Was kannst du nach der Woche?")
+    sinn = models.TextField(blank=True, help_text="Startmaske: Sinn und Zweck der Woche.")
+    zeit = models.CharField(
+        max_length=100, blank=True, help_text="Startmaske: Zeitaufwand, z. B. „5 Tage, 1–2 Std.“."
+    )
     reihenfolge = models.PositiveIntegerField()
 
     class Meta:
         """Sortierung, Eindeutigkeit innerhalb der Phase und Anzeigenamen."""
 
         ordering = ["phase__thema__reihenfolge", "phase__reihenfolge", "reihenfolge"]
-        verbose_name = "Lektion"
-        verbose_name_plural = "Lektionen"
+        verbose_name = "Woche"
+        verbose_name_plural = "Wochen"
         constraints = [
             models.UniqueConstraint(
                 fields=["phase", "reihenfolge"], name="lektion_reihenfolge_je_phase"
@@ -122,24 +147,59 @@ class Quelle(models.Model):
 
 
 class Abschnitt(models.Model):
-    """Ein kurzer Lernschritt einer Lektion. Inhalt als Markdown. Endet mit einem Quiz."""
+    """Ein Kapitel einer Woche. Inhalt als Markdown. Endet mit einem Quiz.
+
+    Die Schwierigkeit steigt innerhalb einer Woche von Kapitel zu Kapitel (oder bleibt gleich).
+    """
 
     lektion = models.ForeignKey(Lektion, on_delete=models.CASCADE, related_name="abschnitte")
     titel = models.CharField(max_length=200)
     inhalt = models.TextField(help_text="Lerntext als Markdown.")
+    schwierigkeit = models.PositiveSmallIntegerField(
+        default=SCHWIERIGKEIT_MIN,
+        validators=[MinValueValidator(SCHWIERIGKEIT_MIN), MaxValueValidator(SCHWIERIGKEIT_MAX)],
+        help_text="1 (leicht) bis 5 (schwer).",
+    )
     reihenfolge = models.PositiveIntegerField()
 
     class Meta:
         """Sortierung, Eindeutigkeit innerhalb der Lektion und Anzeigenamen."""
 
         ordering = ["lektion", "reihenfolge"]
-        verbose_name = "Abschnitt"
-        verbose_name_plural = "Abschnitte"
+        verbose_name = "Kapitel"
+        verbose_name_plural = "Kapitel"
         constraints = [
+            models.CheckConstraint(
+                condition=Q(
+                    schwierigkeit__gte=SCHWIERIGKEIT_MIN, schwierigkeit__lte=SCHWIERIGKEIT_MAX
+                ),
+                name="abschnitt_schwierigkeit_1_bis_5",
+            ),
             models.UniqueConstraint(
                 fields=["lektion", "reihenfolge"], name="abschnitt_reihenfolge_je_lektion"
             ),
         ]
+
+    def __str__(self) -> str:
+        """Gibt den Titel zurück."""
+        return self.titel
+
+
+class Projekttag(models.Model):
+    """Projekttag am Freitag einer Woche: eine Anwendungsaufgabe zum Jahresprojekt.
+
+    Der Fortschritt zum Projekttag kommt mit der Jahresprojekt-Ansicht (Backlog G7).
+    """
+
+    lektion = models.OneToOneField(Lektion, on_delete=models.CASCADE, related_name="projekttag")
+    titel = models.CharField(max_length=200)
+    beschreibung = models.TextField(help_text="Aufgabenstellung als Markdown.")
+
+    class Meta:
+        """Anzeigenamen."""
+
+        verbose_name = "Projekttag"
+        verbose_name_plural = "Projekttage"
 
     def __str__(self) -> str:
         """Gibt den Titel zurück."""

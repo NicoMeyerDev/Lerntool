@@ -11,6 +11,7 @@ quellen:
     url: https://www.php-fig.org/psr/psr-4/
 abschnitte:
   - titel: Namespaces – Klassen ordnen
+    schwierigkeit: 1
     inhalt: |
       Wenn viele Klassen existieren, können Namen doppelt vorkommen. Zwei Pakete haben
       vielleicht beide eine Klasse `Logger`. Ein **Namespace** ist wie ein Ordner oder
@@ -73,6 +74,7 @@ abschnitte:
           - { text: "Weil Exception in Namespaces grundsätzlich nicht erlaubt ist.", richtig: false }
           - { text: "Weil sonst der Namespace der Datei gelöscht wird.", richtig: false }
   - titel: Composer – Pakete verwalten
+    schwierigkeit: 2
     inhalt: |
       **Composer** ist der Paketmanager für PHP (wie `pip` bei Python). Er holt Bibliotheken
       aus der Paketsammlung Packagist und hält fest, welche Version du nutzt.
@@ -125,6 +127,7 @@ abschnitte:
           - { text: "Ja, immer, damit alle dieselben Pakete haben.", richtig: false }
           - { text: "Nur an Wochenenden, wenn niemand sonst arbeitet.", richtig: false }
   - titel: Autoloading nach PSR-4
+    schwierigkeit: 3
     inhalt: |
       Ohne Hilfe müsstest du jede Klassendatei von Hand mit `require` laden. Das ist mühsam.
       Mit **Autoloading** lädt PHP eine Klasse erst, wenn sie gebraucht wird, und findet die

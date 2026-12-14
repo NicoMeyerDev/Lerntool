@@ -13,6 +13,7 @@ quellen:
     url: https://laravel.com/docs/13.x/artisan
 abschnitte:
   - titel: Projekt anlegen und starten
+    schwierigkeit: 1
     inhalt: |
       **Laravel** ist ein Framework: ein fertiges Grundgerüst für Webanwendungen. Du baust
       nicht bei null, sondern füllst ein Gerüst mit deinen Inhalten.
@@ -51,6 +52,7 @@ abschnitte:
           - { text: "Oracle", richtig: false }
           - { text: "MongoDB", richtig: false }
   - titel: Ordnerstruktur und Konfiguration
+    schwierigkeit: 2
     inhalt: |
       Wichtige Ordner im Projekt:
 
@@ -83,6 +85,7 @@ abschnitte:
           - { text: "Sie wird von Laravel nach dem Start automatisch gelöscht.", richtig: false }
           - { text: "Sie enthält Zugangsdaten und unterscheidet sich je Umgebung.", richtig: true }
   - titel: Weg einer Anfrage und artisan
+    schwierigkeit: 3
     inhalt: |
       Wenn ein Browser eine Adresse aufruft, läuft das grob so ab:
 

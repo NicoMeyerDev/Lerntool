@@ -205,7 +205,7 @@ backend/
   config/       Django-Einstellungen, Umgebungsvariablen, URLs
   core/         Health-Check, Anmeldung, Verwaltungsbefehl anlegen_nutzer
   lernen/       Lerninhalte, Fortschritt, Dashboard, Wochenplan, Import
-  inhalte/      Lerninhalte als YAML (Themen, Phasen, Lektionen)
+  inhalte/      Lerninhalte als YAML (Themen, Stufen, Wochen; Format siehe `lernen/inhalte_import.py`)
   tests/        pytest-Tests
 frontend/
   src/api/      API-Aufrufe und Prüfung der Antworten
