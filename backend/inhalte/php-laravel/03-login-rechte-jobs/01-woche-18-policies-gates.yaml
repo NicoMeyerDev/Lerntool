@@ -26,10 +26,13 @@ projekttag:
     Rechner** (`127.0.0.1`), mit erfundenen Konten. Die unsichere Route baust du nur kurz und
     nur lokal, und du entfernst sie am Ende. Unter Windows PowerShell schreibst du `curl.exe`.
 
-    **Aufgabe 1 – Vorbereiten:** Lege per Migration eine Spalte `role` an (Wert `trainer` oder
-    `spieler`, Standard `spieler`) und lege drei erfundene Konten an: Spieler A, Spieler B und einen
+    **Aufgabe 1 – Vorbereiten:** Lege per Migration eine Spalte `role` am User an (Wert `trainer` oder
+    `spieler`, Standard `spieler`) und eine Spalte `user_id` an `training_sessions`
+    (`foreignId('user_id')->nullable()->constrained()`; `nullable`, damit vorhandene Zeilen die
+    Migration nicht stoppen, das ist eine Folgerung dieser Lektion). Lege drei erfundene Konten an: Spieler A, Spieler B und einen
     Trainer. Melde dich mit jedem Konto an (Woche 17) und notiere die Tokens nur für diese Sitzung.
-    Lege für A und B je eine Einheit an.
+    Lege für A und B je eine Einheit an und setze `user_id` auf die ID des jeweiligen Kontos (denk
+    an die erlaubten Felder aus Woche 11).
 
     **Aufgabe 2 – Lücke zeigen:** Baue die unsichere Route aus Kapitel 4 nach
     (`TrainingSession::findOrFail($id)` ohne Prüfung). Rufe die Einheit von B mit dem Token von A
@@ -38,16 +41,19 @@ projekttag:
     Schreibe auf, was zurückkommt.
 
     **Aufgabe 3 – Lücke schließen:** Schreibe die `TrainingSessionPolicy` mit der Methode `view`
-    aus Kapitel 3 und rufe in der Route `Gate::authorize('view', $session)` auf. Wiederhole den
-    Aufruf von A auf die Einheit von B. Die Antwort soll nun 403 sein. Rufe auch die eigene Einheit
+    aus Kapitel 3 und rufe in der Route `Gate::authorize('view', $session)` auf. Die Policy muss, wie in Kapitel 3 gezeigt, im Ordner `app/Policies` liegen und
+    `use Illuminate\Support\Facades\Gate;` ist nötig. Wiederhole den
+    Aufruf von A auf die Einheit von B, am besten mit `-i` oder `-w "%{http_code}"` bei
+    `curl.exe`. Die Antwort soll nun 403 sein. Rufe auch die eigene Einheit
     von A auf (muss klappen) und die Einheit von B mit dem Token des Trainers (muss klappen).
 
-    **Aufgabe 4 – Trainerfunktion:** Schütze eine Route `GET /api/team` mit
-    `Gate::authorize('view-team')`. Rufe sie mit dem Token von A und dem Token des Trainers auf.
+    **Aufgabe 4 – Trainerfunktion:** Definiere zuerst das Gate `view-team` aus Kapitel 2 in
+    `AppServiceProvider::boot()`. Lege dann in `routes/api.php` eine Route `GET /team` (ergibt
+    `/api/team`) mit `auth:sanctum` an und rufe darin `Gate::authorize('view-team')` auf. Rufe sie mit dem Token von A und dem Token des Trainers auf.
 
     **Aufgabe 5 – Bericht:** Schreibe eine Tabelle mit *Befund*, *Ort*, *Schwere* (hoch, mittel,
     niedrig) und *Maßnahme*. Prüfe auch: Hat jede Route, die eine ID annimmt, eine
-    Objektprüfung? Wird bei jeder Trainer-Funktion geprüft? Verbietet `before` nur zu Recht?
+    Objektprüfung? Wird bei jeder Trainer-Funktion geprüft?
 
     **Aufgabe 6 – Aufräumen:** Entferne die unsichere Route, lösche die Testkonten, ihre Tokens und
     die Testeinheiten und prüfe mit `git status`, dass keine Tokens oder Zugangsdaten in Dateien
@@ -89,7 +95,8 @@ abschnitte:
       richtig: true
     - text: Wie lang ist das Passwort?
       richtig: false
-  - frage: Welchen Status liefert Laravel automatisch bei einem Verbot durch eine Autorisierungsprüfung?
+  - frage: Welchen Status liefert Laravel, wenn `Gate::authorize` oder eine Policy mit `authorize` etwas
+      verbietet?
     erklaerung: Die `AuthorizationException` wird laut Doku in eine 403-Antwort umgewandelt.
     antworten:
     - text: '403'
@@ -261,6 +268,8 @@ abschnitte:
     Lektion nehmen wir an, dass die Tabelle der Einheiten eine Spalte `user_id` hat.
 
     ```php
+    namespace App\Policies;
+
     use App\Models\TrainingSession;
     use App\Models\User;
 
@@ -273,9 +282,10 @@ abschnitte:
     }
     ```
 
-    **Benutzen im Controller:**
+    **Benutzen im Controller (Ausschnitt einer Controller-Methode):**
 
     ```php
+    use App\Models\TrainingSession;
     use Illuminate\Support\Facades\Gate;
 
     $session = TrainingSession::findOrFail($id);
@@ -344,7 +354,7 @@ abschnitte:
     ablenker:
     - abort(404);
   - typ: fehler_finden
-    anweisung: Tippe die Zeile an, in der die Policy-Methode nicht zum Rumpf passt.
+    anweisung: Tippe die Zeile an, der der Parameter für das Modell fehlt.
     erklaerung: Zeile 1 nimmt kein Modell entgegen, der Rumpf benutzt aber `$session`.
     code:
     - 'public function view(User $user): bool'
@@ -365,6 +375,10 @@ abschnitte:
     **Das typische Muster:**
 
     ```php
+    use App\Models\TrainingSession;
+    use Illuminate\Http\Request;
+    use Illuminate\Support\Facades\Route;
+
     Route::get('/sessions/{id}', function (Request $request, $id) {
         $session = TrainingSession::findOrFail($id);   // holt jede Einheit, egal wem sie gehört
         return $session;
@@ -376,8 +390,7 @@ abschnitte:
 
     **Was OWASP dagegen empfiehlt:**
 
-    * **Bei jedem Zugriff prüfen,** ob dieser Nutzer das Objekt sehen darf. Es reicht nicht, die
-      User-ID aus dem Token mit der ID in der Adresse zu vergleichen.
+    * **Bei jedem Zugriff prüfen,** ob dieser Nutzer das Objekt sehen darf.
     * **Nur eigene Datensätze abfragen.** OWASP zeigt für Rails `@current_user.projects.find(...)`
       statt `Project.find(...)`. Die Übertragung auf Laravel ist eine Folgerung dieser Lektion:
       `TrainingSession::where('user_id', $request->user()->id)->findOrFail($id)`.
@@ -387,6 +400,9 @@ abschnitte:
       existiert. In Laravel gibt es dafür `Response::denyAsNotFound()`.
     * **Mit zwei Konten testen:** OWASP rät, zwei Testkonten A und B anzulegen und mit A auf
       Objekte von B zuzugreifen. Die Anwendung muss das ablehnen.
+
+    OWASP warnt außerdem: Der Vergleich der User-ID aus dem Token mit der ID in der Adresse
+    reicht nicht aus, weil er nur wenige Fälle abdeckt.
 
     **Bild:** Ein Hotel, bei dem die Zimmerkarte jede Tür öffnet, wenn man nur die Zimmernummer
     kennt.
@@ -469,7 +485,8 @@ abschnitte:
       DELETE?
     * Kann er Adressen erraten, die zu einer anderen Rolle gehören?
 
-    Aus der URL allein sieht man nicht, ob ein Endpunkt zur Verwaltung gehört.
+    OWASP warnt davor, allein aus dem URL-Pfad zu schließen, ob ein Endpunkt normal oder
+    administrativ ist.
 
     **Gegenmittel:** Eine zentrale Prüfung, die jede Funktion nutzt, und die im Zweifel
     **standardmäßig verweigert**. Für das Projekt heißt das: `Gate::authorize('view-team')` am
@@ -480,6 +497,8 @@ abschnitte:
     `false` zurück, ist alles verboten. Bei `null` entscheidet danach die normale Methode. Laut
     Doku wird `before` nicht aufgerufen, wenn es keine Methode mit dem Namen der geprüften
     Fähigkeit gibt.
+
+    Ausschnitt aus der Klasse `TrainingSessionPolicy` (mit `use App\Models\User;` oben):
 
     ```php
     public function before(User $user, string $ability): bool|null
@@ -495,8 +514,8 @@ abschnitte:
     **Typischer Fehler:** `return $user->role === 'trainer';` in `before`. Für jeden Spieler wäre
     das `false`, und damit wären auch seine eigenen Daten verboten.
 
-    **Tests:** OWASP rät, die Rechte durch Tests abzusichern und Änderungen bei Fehlschlag nicht
-    auszuliefern. Wie du Tests schreibst, lernst du in Woche 23. Bis dahin prüfst du von Hand mit
+    **Tests:** OWASP rät, die Zugriffslogik mit automatisierten Unit- und Integrationstests
+    abzusichern. Wie du Tests schreibst, lernst du in Woche 23. Bis dahin prüfst du von Hand mit
     `curl.exe` und zwei Konten.
 
     **Bild:** Eine Tür mit Schild „Nur für Personal“. Das Schild allein nützt nichts, wenn die Tür
@@ -533,14 +552,15 @@ abschnitte:
   aufgaben:
   - typ: begriff_finden
     anweisung: Welches Wort ist gemeint?
-    erklaerung: Eine Berechtigung erlaubt eine bestimmte Aktion.
-    beschreibung: Das Recht, eine bestimmte Funktion oder einen Endpunkt aufzurufen.
-    begriff: Berechtigung
+    erklaerung: BFLA steht für Broken Function Level Authorization.
+    beschreibung: Die Abkürzung für das Risiko, dass die Prüfung fehlt, welche Rolle eine Funktion aufrufen
+      darf.
+    begriff: BFLA
     modus: auswahl
     optionen:
-    - Berechtigung
-    - Transaktion
-    - Resource
+    - BFLA
+    - BOLA
+    - IDOR
   - typ: ausgabe_vorhersagen
     anweisung: Was gibt dieser Code aus?
     erklaerung: Zwei der drei Anfragen sind `false` und werden abgelehnt.
@@ -580,7 +600,7 @@ test:
       richtig: false
     - text: Wie sicher ist das Passwort?
       richtig: false
-  - frage: Welchen Status liefert Laravel bei einer verbotenen Aktion automatisch?
+  - frage: Welchen Status liefert Laravel, wenn `Gate::authorize` etwas verbietet?
     erklaerung: Eine `AuthorizationException` wird zu 403.
     antworten:
     - text: '200'
