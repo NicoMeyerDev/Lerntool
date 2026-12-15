@@ -159,3 +159,7 @@ Was `$request->query('tage', '7')` bei `?tage=` liefert (Standardwert oder `null
 
 - **EUR-Lex-Link:** `https://eur-lex.europa.eu/eli/reg/2016/679/oj/deu` ließ sich vom `quellenpruefer` nicht abrufen (Seitentechnik). Der Wortlaut von Art. 5 und Art. 9 DSGVO wurde über eine Textwiedergabe bestätigt. Bitte den Link einmal im Browser öffnen.
 - **Phase 01:** `inhalte/php-laravel/01-php-basics/phase.yaml` hat kein `monate` (Stufe 2 hat `"3–4"`). Bei Gelegenheit `"1–2"` nachtragen.
+
+## curl unter Windows PowerShell
+
+In Windows PowerShell 5.1 ist `curl` ein Alias für `Invoke-WebRequest`, `-X` schlägt dort fehl. Woche 12 nutzt `curl.exe`. Frühere Wochen (z. B. 10 und 11) bei Gelegenheit ebenfalls auf `curl.exe` umstellen oder einen Hinweis ergänzen.

@@ -33,7 +33,10 @@ projekttag:
     `RuntimeException` und `Exception` sind Klassen der globalen PHP-Ebene. In einer Datei mit
     eigenem Namensraum (wie `App\Services`) brauchst du dafür oben `use RuntimeException;`
     (oder du schreibst `\RuntimeException`), sonst sucht PHP die Klasse im eigenen Namensraum
-    und meldet „Class not found“. Die Fassade `DB` braucht `use Illuminate\Support\Facades\DB;`.
+    und meldet „Class not found“. Die Fassade `DB` braucht `use Illuminate\Support\Facades\DB;`, das Attribut `Fillable`
+    braucht `use Illuminate\Database\Eloquent\Attributes\Fillable;`. Das gilt auch für alle
+    Codebeispiele in den Kapiteln. Unter Windows PowerShell schreibst du `curl.exe`, weil `curl`
+    dort ein anderer Befehl ist.
 
     **Aufgabe 1 – Import ohne Schutz:** Ergänze in den Modellen `TrainingSession` und
     `Measurement` je eine Liste erlaubter Felder, zum Beispiel
@@ -58,7 +61,7 @@ projekttag:
     **Aufgabe 4 – Fehler abfangen:** Baue `POST /api/import`. Der Controller ruft den Service
     auf und fängt die `RuntimeException` (auch hier mit `use RuntimeException;`) außerhalb der Transaktion ab. Er antwortet dann mit
     `response()->json(['fehler' => 'Import abgebrochen'], 422)`. Prüfe mit
-    `curl -X POST -H "Accept: application/json" -d "player_id=1" -d "datum=2000-01-01" -d "werte[]=150" -d "werte[]=300" http://127.0.0.1:8000/api/import`,
+    `curl.exe -X POST -H "Accept: application/json" -d "player_id=1" -d "datum=2000-01-01" -d "werte[]=150" -d "werte[]=300" http://127.0.0.1:8000/api/import`,
     dass du diese Antwort bekommst und keine Exception-Meldung mit Dateipfaden. Entferne den
     Endpunkt danach wieder und prüfe mit `git status`, dass er nicht eingecheckt wird.
 

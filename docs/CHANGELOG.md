@@ -1,7 +1,9 @@
 # Changelog
 
-## 2026-12-14
+## 2026-12-15
 - feat: Inhalte Woche 12 „Transaktionen“ (`DB::transaction`, Rollback, Fehler außerhalb abfangen, Handsteuerung, Deadlock-Wiederholung; 5 Kapitel, 15 Aufgaben, Test mit 15 Fragen, Projekttag „Kaputte Daten nach Abbruch“ mit Leitplanken).
+
+## 2026-12-14
 - feat: Inhalte Woche 11 „Beziehungen“ (Fremdschlüssel, hasMany/belongsTo, Vorladen mit `with`, Mass Assignment mit `#[Fillable]`; 5 Kapitel, 15 Aufgaben, Test mit 15 Fragen, Projekttag „Mass Assignment“ mit Leitplanken).
 - feat: Inhalte Woche 10 „Eloquent und Query Builder“ (5 Kapitel, 15 Aufgaben, Test mit 15 Fragen, Projekttag „SQL-Injection“ mit Leitplanken).
 - feat: Inhalte Woche 9 „Migrationen und Modelle“ (neue Stufe 2 „Daten und API“, 5 Kapitel, 15 Aufgaben, Test mit 15 Fragen, Projekttag „Datensparsamkeit, was nicht in die Tabelle gehört“).
