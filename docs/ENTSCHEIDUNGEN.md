@@ -481,5 +481,10 @@ Grundlage: `docs/NEUPLANUNG_2027.md`. Sie ergänzt die `CLAUDE.md`. Wo beide sic
 - **Nur Geprüftes wiederholt:** Der Rückblick nennt nur Aussagen, die in den Wochen 9 bis 15 schon vom `quellenpruefer` freigegeben wurden. Neue Fakten gibt es keine. Die Quellenliste führt alle Quellen, auf die sich der Rückblick stützt (auch Blade, Requests, Filesystem, Konfiguration und das File Upload Cheat Sheet aus Woche 13 und 14). Faustregeln und Folgerungen sind im Text wie in Woche 12 bis 14 gekennzeichnet.
 - **Projekttag:** Der große Projekttag ist eine Prüfliste über Woche 9 bis 15, ein Bericht (Befund, Ort, Schwere, Maßnahme), das Aufräumen der Befunde mit Schwere hoch und ein Durchlauf des ganzen Weges mit einer gültigen und einer kaputten Datei.
 - **Schwere:** Hoch, mittel und niedrig bleiben eine Lernkonvention dieser App, kein Standard (wie in Woche 8).
-- **Zwischenbewertung:** Der Wochenplan nennt „Zwischenbewertung nach Monat 4“, legt aber nicht fest, wer bewertet und was bewertet wird. Die Lektion erwähnt keine Bewertung. Die Frage steht in `docs/OFFEN.md`.
+- **Zwischenbewertung:** Die Zwischenbewertungen nach Monat 4 und 8 macht der Lernende mit seinem Betreuer. Die App baut dafür nichts und die Lektion erwähnt keine Bewertung.
 - **Prüfung:** `quellenpruefer`: FREIGABE (auch nach den Ergänzungen). `reviewer` Runde 1: ÜBERARBEITEN (Quellenliste, Aufgabe 4 des Projekttags lauffähig, Prüfliste und Aufräumen vollständig, Faustregeln gekennzeichnet), umgesetzt. Runde 2: FREIGABE.
+
+## 2026-12-15 – Videoliste und Stufe 3
+
+- **Entscheidung des Lernenden:** Die Videoliste der Firma wird vorerst nicht beachtet, weil er sie noch nicht kennt. Der Wochenplan gilt unverändert. Der Abgleich folgt, sobald die Liste bekannt ist.
+- **Folge:** Stufe 3 (Woche 17 bis 24) wird nach `docs/WOCHENPLAN_2027.md` gebaut, ohne vorherige Abstimmung mit der Videoliste.
