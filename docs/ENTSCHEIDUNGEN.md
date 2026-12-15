@@ -465,4 +465,4 @@ Grundlage: `docs/NEUPLANUNG_2027.md`. Sie ergänzt die `CLAUDE.md`. Wo beide sic
 - **Nicht aufgenommen, weil nicht belegt:** Ob eine Resource `$hidden`-Felder automatisch ausblendet, der Text bei Debug aus („Server Error“) und das Verhalten von `ModelNotFoundException`. Die Lektion sagt dazu nichts.
 - **Faustregeln gekennzeichnet:** Wenig Felder nach außen, Details ins Log statt in die Antwort, Rechte zusätzlich im eigenen Code prüfen, 500er bei `APP_DEBUG=false` nur mit allgemeiner Meldung.
 - **React-Aussage:** „Werte in JSX werden automatisch kodiert“ stammt aus MDN, die Warnung zu `dangerouslySetInnerHTML` aus der React-Doku. Beide Quellen stehen in der Liste.
-- **Prüfung:** `quellenpruefer`: FREIGABE, Feinschliff umgesetzt. `reviewer` Runde 1: ÜBERARBEITEN (`getFile` ohne Einführung ersetzt, Hinweise zu `use`, Route und Debug-Bildern), umgesetzt. Freigabe der erneuten Prüfung steht aus.
+- **Prüfung:** `quellenpruefer`: FREIGABE, Feinschliff umgesetzt. `reviewer` Runde 1: ÜBERARBEITEN (`getFile` ohne Einführung ersetzt, Hinweise zu `use`, Route und Debug-Bildern), umgesetzt. Runde 2: `reviewer` hat freigegeben.
