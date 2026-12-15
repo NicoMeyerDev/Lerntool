@@ -1,0 +1,722 @@
+titel: 'Woche 17: Authentifizierung mit Tokens'
+zusammenfassung: Die erste Woche der Stufe 3. Du baust einen Login mit Token, speicherst Passwörter sicher
+  und bremst Brute-Force-Angriffe mit Rate Limiting.
+woche: 17
+ziel: Du kannst erklären, wie ein Token-Login mit Sanctum abläuft, Passwörter mit Hash::make und Hash::check
+  behandeln, eine Login-Route mit einheitlicher Fehlermeldung bauen, Tokens eingrenzen und widerrufen
+  und einen Limiter an die Login-Route hängen.
+sinn: Der Login ist die Tür zu allen Daten. Eine Tür ohne Schloss, mit verratender Fehlermeldung oder
+  ohne Grenze für Versuche lädt zum Ausprobieren ein.
+zeit: 5 Kapitel à 20 bis 30 Minuten, dazu der Projekttag am Freitag
+quellen:
+- titel: Laravel – Sanctum
+  url: https://laravel.com/docs/13.x/sanctum
+- titel: Laravel – Hashing
+  url: https://laravel.com/docs/13.x/hashing
+- titel: Laravel – Authentifizierung
+  url: https://laravel.com/docs/13.x/authentication
+- titel: Laravel – Routing, Rate Limiting
+  url: https://laravel.com/docs/13.x/routing
+- titel: Laravel – Rate Limiting (RateLimiter)
+  url: https://laravel.com/docs/13.x/rate-limiting
+- titel: OWASP – Authentication Cheat Sheet
+  url: https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html
+- titel: OWASP – Password Storage Cheat Sheet
+  url: https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html
+- titel: OWASP – Blocking Brute Force Attacks
+  url: https://owasp.org/www-community/controls/Blocking_Brute_Force_Attacks
+- titel: OWASP – Brute Force Attack
+  url: https://owasp.org/www-community/attacks/Brute_force_attack
+projekttag:
+  titel: Brute Force und Rate Limiting
+  bauteil: login-rollen-queue-wochenbericht
+  beschreibung: |
+    Du baust einen Login mit Token und bringst ihn selbst an seine Grenze. Das gilt
+    **nur auf deinem eigenen Rechner** (`127.0.0.1`), mit erfundenen Konten und erfundenen
+    Passwörtern. Du testest nie fremde Server oder fremde Konten. Unter Windows PowerShell
+    schreibst du `curl.exe`.
+
+    **Aufgabe 1 – Login:** Baue die Route `POST /api/login` wie in Kapitel 3. Lege per
+    `php artisan tinker` einen Testnutzer mit erfundener E-Mail an und speichere das Passwort mit
+    `Hash::make`. Prüfe, dass ein Login mit richtigem Passwort ein Token liefert.
+
+    **Aufgabe 2 – Geschützte Route:** Schütze `GET /api/me` mit `auth:sanctum`. Rufe sie einmal
+    ohne Token und einmal mit `Authorization: Bearer ...` auf, zum Beispiel mit
+    `curl.exe -H "Accept: application/json" -H "Authorization: Bearer DEIN_TOKEN" http://127.0.0.1:8000/api/me`.
+
+    **Aufgabe 3 – Grenze setzen:** Definiere den Limiter `login` mit drei Versuchen pro Minute je
+    E-Mail und hänge ihn mit `throttle:login` an die Login-Route. Schicke danach fünf falsche
+    Logins hintereinander, zum Beispiel mit
+    `1..5 | ForEach-Object { curl.exe -s -w "%{http_code}\n" -o NUL -H "Accept: application/json" -d "email=test@example.test" -d "password=falsch" -d "device_name=test" http://127.0.0.1:8000/api/login }`.
+    Schreibe auf, ab dem wievielten Versuch die Antwort 429 kommt.
+
+    **Aufgabe 4 – Prüfliste:** Gehe diese Punkte durch und notiere Befunde in einer Tabelle mit
+    *Befund*, *Ort*, *Schwere* (hoch, mittel, niedrig) und *Maßnahme*:
+
+    - Gibt die Login-Route für „unbekannte E-Mail“ und „falsches Passwort“ dieselbe Antwort?
+    - Hängt `throttle` an der Login-Route?
+    - Ist ein Ablauf für Tokens gesetzt (`expiration` oder pro Token)?
+    - Widerruft die Abmelde-Route das benutzte Token?
+    - Steht irgendwo ein Passwort oder Token im Klartext (Code, Logs, Doku, Git)?
+
+    **Aufgabe 5 – Aufräumen:** Lösche den Testnutzer und seine Tokens, entferne Test-Routen und
+    prüfe mit `git status`, dass keine Token oder Zugangsdaten in Dateien stehen.
+abschnitte:
+- titel: Was ein Token ist
+  schwierigkeit: 1
+  inhalt: |
+    Ein **Login** beantwortet die Frage „Wer bist du?“. Bei einer API läuft das so ab: Du
+    meldest dich einmal an, der Server gibt dir ein **Token** (eine Art Zugangskarte), und bei
+    jedem weiteren Aufruf zeigst du dieses Token vor.
+
+    Laravel bringt dafür **Sanctum** mit (`php artisan install:api` hat es in Woche 4
+    installiert). Das sind die Bausteine:
+
+    * **Token ausstellen:** Das User-Modell bekommt das Trait `HasApiTokens`
+      (`use Laravel\Sanctum\HasApiTokens;`, im Modell `use HasApiTokens, HasFactory, Notifiable;`).
+      Dann erzeugt `$user->createToken('lernen')` ein Token.
+    * **Token mitschicken:** Der Client setzt den Header `Authorization: Bearer <Token>`. Laut
+      Sanctum-Doku läuft die Anmeldung der Anfragen über diesen Header.
+    * **Route schützen:** `->middleware('auth:sanctum')`. Ohne gültiges Token kommt die Anfrage
+      nicht durch.
+    * **Wer ruft an?** `$request->user()` liefert in einer geschützten Route den angemeldeten
+      User.
+
+    ```php
+    Route::get('/me', function (Request $request) {
+        return $request->user();
+    })->middleware('auth:sanctum');
+    ```
+
+    **Wo liegt das Token?** Sanctum speichert Tokens in einer eigenen Datenbanktabelle. Laut Doku
+    werden sie vorher mit SHA-256 gehasht. Den Klartext sollst du dem Nutzer laut Doku sofort
+    nach dem Erstellen zeigen. Daraus folgt: Später kannst du ihn nicht mehr anzeigen (eine
+    Folgerung, kein Doku-Zitat).
+
+    **Wichtiger Hinweis der Doku:** Für die eigene Single-Page-Anwendung (SPA) rät die Doku
+    nicht zu API-Tokens, sondern zur eingebauten SPA-Authentifizierung von Sanctum. Diese Woche
+    übst du Tokens trotzdem, weil Skripte, Apps und `curl.exe` sie nutzen. Das ist die Wahl
+    dieser Lektion.
+
+    **Bild:** Das Token ist wie ein Eintrittsband beim Festival. Das Band bekommst du einmal am
+    Eingang und zeigst es danach überall vor.
+  quiz:
+  - frage: Wie schickt ein Client sein Token an die API?
+    erklaerung: Im Header `Authorization` als Bearer-Token.
+    antworten:
+    - text: Als Teil der Adresse im Pfad `/api/token`
+      richtig: false
+    - text: Im Header `Authorization` als `Bearer`-Token
+      richtig: true
+    - text: Im Namen der Datei, die er hochlädt
+      richtig: false
+  - frage: Wie speichert Sanctum ein Token laut Doku in der Datenbank?
+    erklaerung: Tokens werden vor dem Speichern mit SHA-256 gehasht.
+    antworten:
+    - text: Gehasht, mit SHA-256
+      richtig: true
+    - text: Im Klartext
+      richtig: false
+    - text: Gar nicht, sie liegen nur im Browser
+      richtig: false
+  - frage: Mit welcher Middleware schützt du eine Route mit Sanctum?
+    erklaerung: '`auth:sanctum` verlangt ein gültiges Token.'
+    antworten:
+    - text: '`throttle:sanctum`'
+      richtig: false
+    - text: '`abilities:sanctum`'
+      richtig: false
+    - text: '`auth:sanctum`'
+      richtig: true
+  aufgaben:
+  - typ: begriff_finden
+    anweisung: Welches Wort ist gemeint?
+    erklaerung: Ein Token ist die Zugangskarte, die nach dem Login ausgestellt wird.
+    beschreibung: Eine Art Zugangskarte, die der Server nach dem Login ausstellt und die bei jedem Aufruf
+      mitgeschickt wird.
+    begriff: Token
+    modus: auswahl
+    optionen:
+    - Token
+    - Fremdschlüssel
+    - Resource
+  - typ: ausgabe_vorhersagen
+    anweisung: Was gibt dieser Code aus?
+    erklaerung: '`explode` teilt den Text an jedem Leerzeichen. Der Teil mit Index 1 ist das Token.'
+    code: |-
+      $header = 'Bearer abc123';
+      $teile = explode(' ', $header);
+      echo $teile[1];
+    optionen:
+    - Bearer
+    - abc123
+    - Bearer abc123
+    richtig: 1
+  - typ: fehler_finden
+    anweisung: Tippe die Zeile an, die in dieser Konfiguration falsch ist.
+    erklaerung: Die Login-Route holt erst das Token. Verlangt sie selbst schon ein Token, kommt niemand
+      mehr hinein.
+    code:
+    - Route::post('/login', [AuthController::class, 'login'])
+    - '    ->middleware(''auth:sanctum'');'
+    - Route::get('/me', [AuthController::class, 'me'])
+    - '    ->middleware(''auth:sanctum'');'
+    fehlerzeile: 2
+- titel: Passwörter speichern und prüfen
+  schwierigkeit: 1
+  inhalt: |
+    Ein Login braucht ein gespeichertes Passwort, aber **niemals im Klartext**. Die OWASP-
+    Anleitung zur Passwort-Speicherung sagt: Passwörter werden nie im Klartext gespeichert,
+    sondern mit einem starken, langsamen Verfahren wie Argon2id, bcrypt oder PBKDF2 gehasht.
+    SHA-256 ist dafür ungeeignet, weil es schnell ist.
+
+    Laravel erledigt das mit der Fassade `Hash`:
+
+    * `Hash::make($passwort)` erzeugt den Hash. Standardmäßig nutzt Laravel laut Doku den
+      Treiber `bcrypt`. Argon2 ist auswählbar.
+    * `Hash::check($eingabe, $gespeicherterHash)` prüft ein Klartext-Passwort gegen den Hash und
+      liefert `true` oder `false`.
+    * `Hash::needsRehash($hash)` sagt, ob ein Hash mit neueren Einstellungen neu berechnet werden
+      sollte.
+
+    **Langsam ist gut:** Die Laravel-Doku sagt es so: „When hashing passwords, slow is good.“
+    Ein Angreifer, der viele Passwörter durchprobiert, braucht dann pro Versuch länger
+    (Folgerung, kein Doku-Zitat).
+
+    **Salz:** Jeder Hash bekommt ein eigenes, zufälliges **Salz**. OWASP verlangt ein
+    einzigartiges Salz pro Passwort. Die üblichen Bibliotheken kümmern sich meist selbst darum,
+    du musst es nicht von Hand machen.
+
+    **Beachte:**
+
+    * Die Spalte für das Passwort muss laut Laravel-Doku mindestens 60 Zeichen lang sein.
+    * bcrypt verarbeitet laut OWASP höchstens 72 Byte vom Passwort. OWASP rät, diese Länge
+      vorab zu begrenzen.
+    * Bei `Auth::attempt` hashst du das Passwort **nicht** vorher selbst. Laut Doku macht das
+      Framework das.
+
+    **Bild:** Ein Hash ist wie ein Fingerabdruck. Du kannst ihn vergleichen, aber aus ihm das
+    ganze Passwort wiederherzustellen ist nicht der Zweck.
+  quiz:
+  - frage: Welche Funktion prüft ein Klartext-Passwort gegen einen gespeicherten Hash?
+    erklaerung: '`Hash::check` liefert `true` oder `false`.'
+    antworten:
+    - text: '`Hash::check`'
+      richtig: true
+    - text: '`Hash::make`'
+      richtig: false
+    - text: '`Hash::needsRehash`'
+      richtig: false
+  - frage: Wie lang muss die Passwortspalte laut Laravel-Doku mindestens sein?
+    erklaerung: Die Doku nennt mindestens 60 Zeichen für den Hash.
+    antworten:
+    - text: Mindestens 8 Zeichen
+      richtig: false
+    - text: Genau 255 Zeichen
+      richtig: false
+    - text: Mindestens 60 Zeichen
+      richtig: true
+  - frage: Warum nimmt man für Passwörter ein langsames Verfahren?
+    erklaerung: Laut Laravel-Doku ist langsam gut, weil jeder Versuch eines Angreifers dann länger dauert
+      (Folgerung).
+    antworten:
+    - text: Die Datenbank wird dadurch kleiner.
+      richtig: false
+    - text: Jeder Versuch eines Angreifers dauert dann länger.
+      richtig: true
+    - text: Der Nutzer kann sein Passwort dann nicht vergessen.
+      richtig: false
+  aufgaben:
+  - typ: begriff_finden
+    anweisung: Welches Wort ist gemeint?
+    erklaerung: Der Hash wird gespeichert, nicht das Passwort im Klartext.
+    beschreibung: Ein berechneter Wert, den man statt des Passworts speichert.
+    begriff: Hash
+    modus: auswahl
+    optionen:
+    - Hash
+    - Token
+    - Migration
+  - typ: ausgabe_vorhersagen
+    anweisung: Was gibt dieser Code aus?
+    erklaerung: Von fünf Versuchen sind zwei falsch (`false`).
+    code: |-
+      $versuche = [false, true, false, true, true];
+      $falsch = 0;
+      foreach ($versuche as $ok) {
+          if ($ok === false) {
+              $falsch++;
+          }
+      }
+      echo $falsch;
+    optionen:
+    - '3'
+    - '2'
+    - '5'
+    richtig: 1
+  - typ: fehler_finden
+    anweisung: Tippe die Zeile an, die das Passwort unsicher speichert.
+    erklaerung: Zeile 3 legt das Passwort im Klartext ab. Es gehört vorher durch `Hash::make`.
+    code:
+    - User::create([
+    - '    ''email'' => $daten[''email''],'
+    - '    ''password'' => $daten[''password''],'
+    - ']);'
+    fehlerzeile: 3
+- titel: Login-Route und Token ausstellen
+  schwierigkeit: 2
+  inhalt: |
+    Jetzt setzt du die Bausteine zusammen: eine Login-Route, die ein Token ausstellt.
+
+    ```php
+    use App\Models\User;
+    use Illuminate\Http\Request;
+    use Illuminate\Support\Facades\Hash;
+
+    Route::post('/login', function (Request $request) {
+        $daten = $request->validate([
+            'email' => ['required', 'email'],
+            'password' => ['required'],
+            'device_name' => ['required'],
+        ]);
+
+        $user = User::where('email', $daten['email'])->first();
+
+        if (! $user || ! Hash::check($daten['password'], $user->password)) {
+            return response()->json(['message' => 'Anmeldung fehlgeschlagen.'], 401);
+        }
+
+        return ['token' => $user->createToken($daten['device_name'])->plainTextToken];
+    });
+    ```
+
+    * `validate` prüft die Eingaben (Woche 13). Danach liest du nur die geprüften Werte.
+    * `Hash::check` vergleicht Eingabe und gespeicherten Hash. Das Beispiel der Sanctum-Doku für
+      mobile Apps nutzt genau diesen Weg.
+    * `createToken(...)` gibt ein Objekt zurück, `->plainTextToken` ist der Klartext. Er steht
+      nur in dieser einen Antwort.
+    * `device_name` benennt das Gerät. So erkennst du später, welches Token zu welchem Gerät
+      gehört.
+
+    **Eine Meldung für beide Fälle:** Ob die E-Mail unbekannt ist oder das Passwort falsch, der
+    Aufrufer sieht dieselbe Antwort. OWASP verlangt für alle Fehlerfälle beim Login (falsche
+    Kennung, unbekanntes Konto, gesperrtes Konto) dieselbe allgemeine Meldung. Sonst kann ein
+    Angreifer herausfinden, welche Konten es gibt. Der Statuscode 401 ist eine Wahl dieser
+    Lektion. Wichtig ist, dass er in beiden Fällen gleich ist.
+
+    **Grenze des Beispiels:** Findet `first()` keinen User, rechnet der Code gar keinen Hash. Die
+    Antwort kommt dadurch schneller. OWASP beschreibt solche Zeitunterschiede als Weg, Konten zu
+    erraten. Das Beispiel ist bewusst einfach gehalten.
+
+    **Bild:** Der Türsteher sagt immer denselben Satz, egal ob dein Name nicht auf der Liste steht
+    oder die Karte falsch ist.
+  quiz:
+  - frage: Wie kommst du an den Klartext eines neuen Tokens?
+    erklaerung: '`createToken(...)->plainTextToken` liefert ihn einmalig.'
+    antworten:
+    - text: Mit `$user->tokens()->first()->token`
+      richtig: false
+    - text: Mit `->plainTextToken` direkt nach `createToken`
+      richtig: true
+    - text: Mit `Hash::make($user->password)`
+      richtig: false
+  - frage: Welche Antwort gibt eine Login-Route bei unbekannter E-Mail und bei falschem Passwort?
+    erklaerung: Beide Fälle bekommen dieselbe allgemeine Meldung und denselben Statuscode, damit niemand
+      erfährt, welche Konten es gibt.
+    antworten:
+    - text: Dieselbe allgemeine Meldung
+      richtig: true
+    - text: Bei der E-Mail „unbekannt“, beim Passwort „falsch“
+      richtig: false
+    - text: Eine Liste aller E-Mail-Adressen
+      richtig: false
+  - frage: Was ist bei der Login-Route des Beispiels ein Risiko?
+    erklaerung: Ohne User rechnet der Code keinen Hash, die Antwort kommt schneller. OWASP beschreibt
+      solche Zeitunterschiede als Weg, Konten zu erraten.
+    antworten:
+    - text: Das Token wird im Klartext gespeichert.
+      richtig: false
+    - text: Das Passwort wird doppelt gehasht.
+      richtig: false
+    - text: Die Antwortzeit kann verraten, ob die E-Mail existiert.
+      richtig: true
+  aufgaben:
+  - typ: begriff_finden
+    anweisung: Welches Wort ist gemeint?
+    erklaerung: '`plainTextToken` enthält den Klartext des neuen Tokens.'
+    beschreibung: Die Eigenschaft eines neu erstellten Tokens, die den Klartext enthält.
+    begriff: plainTextToken
+    modus: auswahl
+    optionen:
+    - plainTextToken
+    - Fillable
+    - Fremdschlüssel
+  - typ: code_puzzle
+    anweisung: Ordne die Zeilen der Login-Route in der richtigen Reihenfolge.
+    erklaerung: Erst prüfen, dann den User suchen, dann Passwort prüfen und bei Fehler abbrechen, am Ende
+      das Token ausstellen.
+    zeilen:
+    - $daten = $request->validate(['email' => ['required', 'email'], 'password' => ['required']]);
+    - $user = User::where('email', $daten['email'])->first();
+    - if (! $user || ! Hash::check($daten['password'], $user->password)) {
+    - '    return response()->json([''message'' => ''Anmeldung fehlgeschlagen.''], 401);'
+    - '}'
+    - return ['token' => $user->createToken('lernen')->plainTextToken];
+    ablenker:
+    - $user->password = $daten['password'];
+  - typ: fehler_finden
+    anweisung: Tippe die Zeile an, die zu viel verrät.
+    erklaerung: Zeile 2 sagt, dass die E-Mail unbekannt ist. Damit verrät die Route, welche Konten es
+      gibt.
+    code:
+    - if (! $user) {
+    - '    return response()->json([''message'' => ''E-Mail unbekannt''], 404);'
+    - '}'
+    fehlerzeile: 2
+- titel: Tokens eingrenzen, widerrufen und ablaufen lassen
+  schwierigkeit: 2
+  inhalt: |
+    Ein Token ist ein Schlüssel. Schlüssel müssen sich eingrenzen und zurückholen lassen.
+
+    * **Abilities (Fähigkeiten):** `createToken('lernen', ['sessions:read'])` erlaubt dem Token
+      nur das Lesen (der Name ist frei wählbar). In der Anfrage prüfst du mit
+      `$request->user()->tokenCan('sessions:read')`. Die Doku nennt auch Middleware-Aliase
+      (`abilities`, `ability`), die du in `bootstrap/app.php` eintragen musst.
+    * **Widerrufen:** Dafür gibt es laut Doku drei Wege:
+      * `$request->user()->currentAccessToken()->delete();` löscht das gerade benutzte Token
+        (Abmelden auf diesem Gerät).
+      * `$user->tokens()->delete();` löscht alle Tokens des Users (Abmelden überall).
+      * `$user->tokens()->where('id', $tokenId)->delete();` löscht ein bestimmtes Token.
+    * **Ablauf:** Laut Doku laufen Sanctum-Tokens standardmäßig nie ab. In der Sanctum-
+      Konfiguration setzt `expiration` ein Ablaufzeitraum in Minuten (die Doku zeigt `525600`,
+      das ist ein Jahr). Pro Token geht es auch: Als dritten Parameter von `createToken` gibst du
+      ein Ablaufdatum an, die Doku zeigt `now()->plus(weeks: 1)`.
+    * **Aufräumen:** `php artisan sanctum:prune-expired --hours=24` löscht abgelaufene Tokens.
+      Die Doku plant ihn mit `Schedule::command(...)->daily()` täglich ein. Den Scheduler lernst
+      du in Woche 22.
+
+    **Faustregel (kein Doku-Beleg):** Je kürzer ein Token lebt und je weniger es darf, desto
+    weniger Schaden richtet ein gestohlenes Token an.
+
+    **Bild:** Ein Hotelschlüssel öffnet nur dein Zimmer (Ability), läuft am Abreisetag ab
+    (Ablauf) und wird an der Rezeption gesperrt, wenn du ihn verlierst (Widerruf).
+  quiz:
+  - frage: Wie lange gilt ein Sanctum-Token standardmäßig?
+    erklaerung: Laut Doku laufen Sanctum-Tokens standardmäßig nie ab.
+    antworten:
+    - text: Es läuft nie ab.
+      richtig: true
+    - text: Eine Stunde
+      richtig: false
+    - text: Einen Tag
+      richtig: false
+  - frage: Wie widerrufst du nur das gerade benutzte Token?
+    erklaerung: '`currentAccessToken()->delete()` löscht nur das aktuelle Token.'
+    antworten:
+    - text: '`$user->tokens()->delete();`'
+      richtig: false
+    - text: '`Hash::make($token);`'
+      richtig: false
+    - text: '`$request->user()->currentAccessToken()->delete();`'
+      richtig: true
+  - frage: Was macht `tokenCan('sessions:read')`?
+    erklaerung: Es prüft, ob das Token diese Ability besitzt.
+    antworten:
+    - text: Es erstellt ein neues Token.
+      richtig: false
+    - text: Es prüft, ob das Token diese Ability hat.
+      richtig: true
+    - text: Es löscht das Token.
+      richtig: false
+  aufgaben:
+  - typ: begriff_finden
+    anweisung: Welches Wort ist gemeint?
+    erklaerung: Abilities schränken ein, was ein Token darf.
+    beschreibung: Eine Fähigkeit, die ein Token besitzt, zum Beispiel nur zu lesen.
+    begriff: Ability
+    modus: auswahl
+    optionen:
+    - Ability
+    - Resource
+    - Transaktion
+  - typ: ausgabe_vorhersagen
+    anweisung: Was gibt dieser Code aus?
+    erklaerung: Das Array enthält zwei Einträge, das gesuchte steht nicht darunter.
+    code: |-
+      $abilities = ['sessions:read', 'sessions:write'];
+      $gefunden = false;
+      foreach ($abilities as $a) {
+          if ($a === 'sessions:delete') {
+              $gefunden = true;
+          }
+      }
+      echo $gefunden ? 'erlaubt' : 'verboten';
+    optionen:
+    - erlaubt
+    - 'true'
+    - verboten
+    richtig: 2
+  - typ: fehler_finden
+    anweisung: Die Route soll nur das benutzte Token widerrufen. Tippe die Zeile an, die zu viel löscht.
+    erklaerung: Zeile 3 löscht alle Tokens des Users, auch die auf anderen Geräten.
+    code:
+    - Route::post('/logout', function (Request $request) {
+    - '    // Abmelden auf diesem Gerät'
+    - '    $request->user()->tokens()->delete();'
+    - '    return [''ok'' => true];'
+    - '})->middleware(''auth:sanctum'');'
+    fehlerzeile: 3
+- titel: Brute Force und Rate Limiting
+  schwierigkeit: 3
+  inhalt: |
+    Bei einem **Brute-Force-Angriff** probiert jemand systematisch Passwörter durch, bis eins
+    passt (so beschreibt es OWASP). Eine Login-Route ohne Grenze ist dafür das Ziel Nummer eins.
+
+    **Die Gegenmaßnahme in Laravel ist das Rate Limiting.** Du legst einen Limiter fest und hängst
+    ihn an die Route:
+
+    ```php
+    use Illuminate\Cache\RateLimiting\Limit;
+    use Illuminate\Http\Request;
+    use Illuminate\Support\Facades\RateLimiter;
+
+    // in AppServiceProvider::boot()
+    RateLimiter::for('login', function (Request $request) {
+        return [
+            Limit::perMinute(500),
+            Limit::perMinute(3)->by($request->input('email')),
+        ];
+    });
+
+    Route::post('/login', $loginAktion)->middleware('throttle:login');
+    ```
+
+    * `RateLimiter::for('login', ...)` definiert einen Limiter mit einem frei wählbaren Namen.
+      Die Doku macht das in `boot()` des `AppServiceProvider`.
+    * `Limit::perMinute(3)` heißt höchstens drei Anfragen pro Minute. Mit `->by(...)` zählt
+      Laravel getrennt je Wert, hier je E-Mail. Mit `->by($request->ip())` zählt es je
+      IP-Adresse.
+    * Gibst du mehrere Limits als Liste zurück, prüft Laravel sie nacheinander. Das Beispiel ist
+      das der Routing-Doku.
+    * `throttle:login` hängt den Limiter an die Route.
+    * Ist das Limit überschritten, antwortet Laravel automatisch mit Status **429**.
+
+    **Warum zwei Limits?** Laut OWASP hat jede Variante eine Schwäche. Eine Sperre pro IP lässt
+    sich über Proxys umgehen. Eine Sperre pro Konto lässt sich missbrauchen: Ein Angreifer kann
+    viele Konten absichtlich sperren und so einen Denial of Service auslösen. Eine Sperre bremst
+    außerdem langsame Angriffe und Passwort-Spraying kaum. Beide Grenzen zu kombinieren, ist
+    eine Folgerung aus diesen Hinweisen.
+
+    **Weitere Hinweise von OWASP:**
+
+    * Die **Mehr-Faktor-Anmeldung** ist laut OWASP die beste Verteidigung, die du in einem
+      Übungsprojekt aber nicht baust.
+    * Zu kurze Passwörter sind ein Risiko. OWASP nennt mindestens 8 Zeichen mit
+      Mehr-Faktor-Anmeldung und mindestens 15 ohne. Erlaube mindestens 64 Zeichen.
+    * Beobachte deine Logdateien auf Angriffe.
+
+    **Bild:** Ein Fahrkartenautomat, der nach drei falschen PIN-Eingaben für eine Weile
+    blockiert, ohne dass jemand die ganze Stadt aussperrt.
+  quiz:
+  - frage: Welchen Status liefert Laravel, wenn ein Limit überschritten ist?
+    erklaerung: Ohne eigene Antwort liefert Laravel automatisch Status 429.
+    antworten:
+    - text: '200'
+      richtig: false
+    - text: '429'
+      richtig: true
+    - text: '404'
+      richtig: false
+  - frage: Welche Gefahr hat eine Sperre pro Konto?
+    erklaerung: Ein Angreifer kann viele Konten absichtlich sperren und so einen Denial of Service auslösen
+      (OWASP).
+    antworten:
+    - text: Ein Angreifer kann viele Konten absichtlich sperren.
+      richtig: true
+    - text: Die Passwörter werden im Klartext gespeichert.
+      richtig: false
+    - text: Die Token laufen nie ab.
+      richtig: false
+  - frage: Wie hängst du den Limiter `login` an eine Route?
+    erklaerung: '`throttle:login` ist die Middleware mit dem Namen des Limiters.'
+    antworten:
+    - text: '`->middleware(''auth:login'')`'
+      richtig: false
+    - text: '`->middleware(''limit:login'')`'
+      richtig: false
+    - text: '`->middleware(''throttle:login'')`'
+      richtig: true
+  aufgaben:
+  - typ: begriff_finden
+    anweisung: Welches Wort ist gemeint?
+    erklaerung: '`throttle` ist die Middleware für Rate Limits.'
+    beschreibung: Der Name der Middleware, die einen Limiter an eine Route hängt.
+    begriff: throttle
+    modus: auswahl
+    optionen:
+    - throttle
+    - abilities
+    - Fillable
+  - typ: ausgabe_vorhersagen
+    anweisung: Was gibt dieser Code aus?
+    erklaerung: Die Versuche 4 und 5 liegen über dem Limit von 3, also zwei Sperren.
+    code: |-
+      $limit = 3;
+      $gesperrt = 0;
+      foreach ([1, 2, 3, 4, 5] as $versuch) {
+          if ($versuch > $limit) {
+              $gesperrt++;
+          }
+      }
+      echo $gesperrt;
+    optionen:
+    - '3'
+    - '5'
+    - '2'
+    richtig: 2
+  - typ: fehler_finden
+    anweisung: Der Limiter `login` ist definiert. Tippe die Zeile an, bei der er fehlt.
+    erklaerung: Die Login-Route ist das Angriffsziel und hat kein `throttle:login`.
+    code:
+    - Route::post('/login', $loginAktion);
+    - Route::get('/me', $meAktion)
+    - '    ->middleware([''auth:sanctum'', ''throttle:login'']);'
+    fehlerzeile: 1
+test:
+  zeitlimit_minuten: 30
+  fragen:
+  - frage: Wie schickt ein Client sein Token mit?
+    erklaerung: Im Header `Authorization` als Bearer-Token.
+    antworten:
+    - text: Im Header `Authorization` als `Bearer`-Token
+      richtig: true
+    - text: In der Adresse als `/api/token`
+      richtig: false
+    - text: In einer Datei im Ordner `importe`
+      richtig: false
+  - frage: Welche Middleware schützt eine Route mit Sanctum?
+    erklaerung: '`auth:sanctum`.'
+    antworten:
+    - text: '`throttle:sanctum`'
+      richtig: false
+    - text: '`abilities:sanctum`'
+      richtig: false
+    - text: '`auth:sanctum`'
+      richtig: true
+  - frage: Wie speichert Sanctum Tokens in der Datenbank?
+    erklaerung: Gehasht mit SHA-256.
+    antworten:
+    - text: Im Klartext
+      richtig: false
+    - text: Gehasht, mit SHA-256
+      richtig: true
+    - text: Gar nicht
+      richtig: false
+  - frage: Was gilt für die eigene SPA laut Sanctum-Doku?
+    erklaerung: Die Doku rät für die eigene SPA zur SPA-Authentifizierung statt zu API-Tokens.
+    antworten:
+    - text: Sie sollte unbedingt API-Tokens nutzen.
+      richtig: false
+    - text: Sie sollte die SPA-Authentifizierung von Sanctum nutzen.
+      richtig: true
+    - text: Sie braucht keinerlei Anmeldung.
+      richtig: false
+  - frage: Welche Funktion macht aus einem Passwort einen Hash?
+    erklaerung: '`Hash::make`.'
+    antworten:
+    - text: '`Hash::make`'
+      richtig: true
+    - text: '`Hash::check`'
+      richtig: false
+    - text: '`Hash::needsRehash`'
+      richtig: false
+  - frage: Welchen Treiber nutzt Laravel standardmäßig zum Hashen?
+    erklaerung: Standardmäßig `bcrypt`.
+    antworten:
+    - text: '`md5`'
+      richtig: false
+    - text: Keinen, es wird nichts gehasht
+      richtig: false
+    - text: '`bcrypt`'
+      richtig: true
+  - frage: Warum ist SHA-256 für Passwörter nicht geeignet?
+    erklaerung: Laut OWASP ist es zu schnell, empfohlen sind langsame Verfahren.
+    antworten:
+    - text: Es ist zu schnell.
+      richtig: true
+    - text: Es ist zu langsam.
+      richtig: false
+    - text: Es erzeugt zu kurze Salze.
+      richtig: false
+  - frage: Wie lang muss die Passwortspalte laut Doku mindestens sein?
+    erklaerung: Mindestens 60 Zeichen.
+    antworten:
+    - text: Mindestens 8 Zeichen
+      richtig: false
+    - text: Genau 10 Zeichen
+      richtig: false
+    - text: Mindestens 60 Zeichen
+      richtig: true
+  - frage: Wie liest du den Klartext eines neuen Tokens?
+    erklaerung: Mit `plainTextToken`.
+    antworten:
+    - text: Mit `->hashedToken`
+      richtig: false
+    - text: Mit `->plainTextToken`
+      richtig: true
+    - text: Mit `->tokens()->first()`
+      richtig: false
+  - frage: Was gibt eine Login-Route bei falscher E-Mail und falschem Passwort zurück?
+    erklaerung: Dieselbe allgemeine Meldung, damit niemand erfährt, welche Konten es gibt.
+    antworten:
+    - text: Verschiedene Meldungen je Fall
+      richtig: false
+    - text: Dieselbe allgemeine Meldung
+      richtig: true
+    - text: Die gespeicherten Hashes
+      richtig: false
+  - frage: Wie lange gilt ein Sanctum-Token standardmäßig?
+    erklaerung: Standardmäßig läuft es nie ab.
+    antworten:
+    - text: Es läuft nie ab.
+      richtig: true
+    - text: Eine Woche
+      richtig: false
+    - text: Eine Stunde
+      richtig: false
+  - frage: Wie meldest du nur das aktuelle Gerät ab?
+    erklaerung: Mit `currentAccessToken()->delete()`.
+    antworten:
+    - text: '`$user->tokens()->delete();`'
+      richtig: false
+    - text: '`Hash::make($token);`'
+      richtig: false
+    - text: '`$request->user()->currentAccessToken()->delete();`'
+      richtig: true
+  - frage: Wo definierst du einen Limiter mit `RateLimiter::for`?
+    erklaerung: Die Doku macht es in `boot()` des `AppServiceProvider`.
+    antworten:
+    - text: In `boot()` des `AppServiceProvider`
+      richtig: true
+    - text: In der Migration der Tabelle
+      richtig: false
+    - text: In der Datei `composer.json`
+      richtig: false
+  - frage: Was liefert Laravel bei überschrittenem Limit?
+    erklaerung: Status 429.
+    antworten:
+    - text: Status 200
+      richtig: false
+    - text: Status 301
+      richtig: false
+    - text: Status 429
+      richtig: true
+  - frage: Welche Schwäche hat eine reine Sperre pro Konto?
+    erklaerung: Ein Angreifer kann viele Konten absichtlich sperren (Denial of Service).
+    antworten:
+    - text: Sie lässt sich über Proxys umgehen, aber nie missbrauchen.
+      richtig: false
+    - text: Ein Angreifer kann viele Konten absichtlich sperren.
+      richtig: true
+    - text: Sie gilt nur für Administratoren.
+      richtig: false
