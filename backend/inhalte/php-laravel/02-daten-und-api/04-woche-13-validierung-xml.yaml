@@ -20,6 +20,10 @@ quellen:
   url: https://www.php.net/manual/en/libxml.constants.php
 - titel: PHP-Handbuch – libxml_use_internal_errors
   url: https://www.php.net/manual/en/function.libxml-use-internal-errors.php
+- titel: PHP-Handbuch – libxml_disable_entity_loader
+  url: https://www.php.net/manual/en/function.libxml-disable-entity-loader.php
+- titel: W3C – XPath 1.0 (Namensräume bei Namenstests)
+  url: https://www.w3.org/TR/1999/REC-xpath-19991116/#node-tests
 - titel: PHP-Handbuch – SimpleXMLElement::registerXPathNamespace
   url: https://www.php.net/manual/en/simplexmlelement.registerxpathnamespace.php
 - titel: OWASP – XXE Prevention Cheat Sheet
@@ -199,9 +203,9 @@ abschnitte:
 
     **Was passiert bei einem Fehler?** Laravel wirft eine `ValidationException`. Bei einer
     normalen Formular-Anfrage leitet es zurück auf die vorige Seite. Erwartet die Anfrage eine
-    JSON-Antwort (so wie bei einem Endpunkt), antwortet Laravel mit dem Status **422** und einer
-    Liste der Fehler. Dein Code in `store` läuft dann nicht weiter (eine Folgerung aus dem
-    Wurf der Exception, kein eigener Doku-Satz).
+    JSON-Antwort (zum Beispiel mit dem Header `Accept: application/json`, so wie bei einem Endpunkt), antwortet Laravel mit dem Status **422** und einer
+    Liste der Fehler. Dein Code in `store` läuft dann nicht weiter, denn laut Doku läuft der Code nur
+    weiter, wenn die Prüfung besteht.
 
     **`validated()`:** Mit `$request->validated()` bekommst du ein Array mit genau den Feldern,
     die geprüft wurden. Nutze nur diese Werte weiter. So landet nichts Ungeprüftes in deinem
@@ -209,7 +213,8 @@ abschnitte:
 
     **Python-Brücke:** In DRF wäre das `serializer.is_valid(raise_exception=True)`.
   quiz:
-  - frage: Eine JSON-Anfrage besteht `validate()` nicht. Was antwortet Laravel?
+  - frage: 'Eine Anfrage, die JSON erwartet (`Accept: application/json`), besteht `validate()` nicht.
+      Was antwortet Laravel?'
     erklaerung: Bei einer Anfrage, die JSON erwartet, gibt es Status 422 mit einer Fehlerliste.
     antworten:
     - text: Status 200 mit leerem Körper
@@ -285,7 +290,8 @@ abschnitte:
       ausdrücklich, dich nie allein auf die vom Nutzer vergebene Endung zu verlassen.
     * `mimes:...`: Diese Regel liest den **Inhalt** der Datei und rät daraus den Typ. Sie prüft
       nicht, ob Typ und Endung zusammenpassen. Welchen Typ PHP für eine TCX-Datei erkennt, steht
-      nicht in der Doku. Das beobachtest du am Projekttag selbst.
+      nicht in der Doku. Das beobachtest du am Projekttag selbst. Die Doku empfiehlt, `extensions` mit `mimes`
+    oder `mimetypes` zu kombinieren.
 
     **Allowlist:** Eine Liste dessen, was erlaubt ist, alles andere wird abgelehnt. OWASP
     empfiehlt für Endungen eine Allowlist, eine Blocklist (Liste des Verbotenen) gilt als schwach,
@@ -411,8 +417,9 @@ abschnitte:
       auszugeben. Mit `libxml_get_errors()` holst du sie ab, mit `libxml_clear_errors()` leerst
       du die Sammlung.
     * Wegen des Namensraums brauchst du in XPath ein selbst gewähltes Kürzel (hier `t`). Ohne
-      Kürzel findest du bei Dateien mit `xmlns` oft nichts (eine Erfahrung, kein Doku-Satz,
-      beobachte es am Projekttag).
+      Kürzel findest du bei Dateien mit `xmlns` nichts: Laut XPath-1.0-Standard gehört ein Name
+      ohne Kürzel zu keinem Namensraum, der Standard-Namensraum der Datei zählt dort nicht.
+      Beobachte es am Projekttag selbst.
     * `(int)` macht aus dem XML-Knoten eine Zahl. Der Knoten ist ein Objekt, kein Text.
 
     **Nach dem Einlesen prüfst du wieder.** Das Schema erlaubt als Puls jede Zahl ab 1, nach oben
@@ -544,7 +551,8 @@ abschnitte:
     $tcx = simplexml_load_string($inhalt, 'SimpleXMLElement', LIBXML_NONET);
     ```
 
-    Mehrere Schichten zusammen schützen am besten: Größenlimit beim Upload, Endung prüfen,
+    Diese Sperre reicht allein nicht, zum Beispiel kann eine anders kodierte Datei sie umgehen
+    (eine Einschätzung, kein Doku-Beleg). Mehrere Schichten zusammen schützen am besten: Größenlimit beim Upload, Endung prüfen,
     Name neu vergeben, keine DTD, sichere Optionen, Werte nach dem Lesen prüfen.
   quiz:
   - frage: Was kann ein XXE-Angriff laut OWASP bewirken?
@@ -617,7 +625,7 @@ test:
       richtig: false
     - text: Anfragen lassen sich auch ohne das Formular an den Server schicken.
       richtig: true
-  - frage: Welcher Statuscode kommt bei fehlgeschlagener Validierung einer JSON-Anfrage?
+  - frage: Welcher Statuscode kommt bei fehlgeschlagener Validierung einer Anfrage, die JSON erwartet?
     erklaerung: Laravel antwortet mit 422 und der Liste der Fehler.
     antworten:
     - text: '200'

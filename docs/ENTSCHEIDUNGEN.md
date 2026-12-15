@@ -450,3 +450,11 @@ Grundlage: `docs/NEUPLANUNG_2027.md`. Sie ergänzt die `CLAUDE.md`. Wo beide sic
 - **Gekennzeichnete Folgerungen:** „Verschluckter Fehler schreibt fest“ gilt für PHP-Exceptions. Für abgefangene SQL-Fehler (zum Beispiel PostgreSQL) ist es nicht belegt und im Text so vermerkt. Faustregeln ohne Doku-Beleg sind markiert.
 - **curl-Beispiel:** Formularfelder mit doppelten Anführungszeichen, feste lokale Adresse und `curl.exe` (in Windows PowerShell ist `curl` ein Alias). Frühere Wochen nutzen noch `curl`, siehe OFFEN.md.
 - **Prüfung:** `quellenpruefer` hat freigegeben. Der `reviewer` hat in Runde 1 (Namensräume, curl, Doku) ÜBERARBEITEN verlangt. Runde 2: nur kleine Lücken (`curl.exe`, `use` für `Fillable`), umgesetzt. Runde 3: `reviewer` hat freigegeben.
+
+## 2026-12-15 – G13 Woche 13 (Stufe 2)
+
+- **Projekttag-Leitplanken:** Nur lokale Dateien mit erfundenen Inhalten. Die Angriffsdatei zeigt nur auf eine selbst angelegte, harmlose Textdatei, nie auf Systemdateien oder Adressen im Netz. `LIBXML_NOENT` und `LIBXML_DTDLOAD` werden nie gesetzt, eine Billion-Laughs-Datei wird nicht gebaut. Endpunkt und Test-Uploads werden danach entfernt.
+- **Nicht belegt, als Beobachtung formuliert:** Welchen Typ `mimes` für eine TCX-Datei erkennt, steht nicht in der Laravel-Doku. Der Projekttag lässt das beobachten.
+- **Faustregeln gekennzeichnet:** Die eigenen Grenzen (Puls 30 bis 250), die `<!DOCTYPE`-Sperre mit `str_contains` (eigene zusätzliche Schicht, OWASP empfiehlt DTDs abzuschalten) und der Hinweis, dass die Sperre allein nicht reicht, sind als Einschätzung ohne Doku-Beleg markiert.
+- **TCX-Pfad:** Pfad und Namensraum stammen aus dem offiziellen Garmin-Schema. Die Namensraum-Aussage zu XPath ist mit dem XPath-1.0-Standard (W3C) belegt.
+- **Prüfung:** `quellenpruefer`: keine fachlichen Fehler, Punkte zu Quellenliste und Formulierung umgesetzt. `reviewer` Runde 1: ÜBERARBEITEN (DTD-Vorlage, `use`-Zeilen), umgesetzt. Freigabe der erneuten Prüfung steht aus.

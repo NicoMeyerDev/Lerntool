@@ -25,6 +25,7 @@ QUELLEN_PRAEFIXE = (
     "https://docs.djangoproject.com/",
     "https://docs.python.org/",
     "https://www8.garmin.com/xmlschemas/",
+    "https://www.w3.org/TR/",
 )
 
 
