@@ -79,8 +79,8 @@ abschnitte:
     Programme können eine Tabelle nicht lesen. Dafür gibt es **OpenAPI**.
 
     **OpenAPI** ist ein Standard, mit dem du eine HTTP-API **unabhängig von der Programmiersprache**
-    beschreibst. Die Beschreibung ist eine Datei im Format **YAML** oder JSON. Die Spezifikation
-    empfiehlt YAML. Diese Datei nennt man „OpenAPI Description“.
+    beschreibst. Die Beschreibung ist eine Datei im Format **YAML** oder JSON. Die Lernseite der
+    OpenAPI-Initiative nennt YAML als meist bevorzugtes Format. Diese Datei nennt man „OpenAPI Description“.
 
     Was steht darin?
 
@@ -112,7 +112,7 @@ abschnitte:
     - text: Eine PHP-Bibliothek, die Seiten anzeigt.
       richtig: false
   - frage: In welchem Format wird eine OpenAPI-Beschreibung geschrieben?
-    erklaerung: Als YAML oder JSON. Die Spezifikation empfiehlt YAML.
+    erklaerung: Als YAML oder JSON. YAML wird meist bevorzugt.
     antworten:
     - text: Nur als PDF
       richtig: false
@@ -505,8 +505,8 @@ abschnitte:
 
     **Wo liegen API-Routen?** In `routes/api.php`. Laravel stellt diesen Routen automatisch das
     Präfix `/api` voran. Die Datei legst du mit `php artisan install:api` an. Routen ohne
-    `auth:sanctum` sind für jeden offen. Die Doku sagt, bei öffentlichen Routen darfst du es
-    weglassen.
+    `auth:sanctum` haben diesen Schutz nicht (eine Folgerung). Die Doku sagt, bei öffentlichen
+    Routen darfst du es weglassen.
 
     **Die Inventur in drei Schritten:**
 
