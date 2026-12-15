@@ -44,8 +44,9 @@ projekttag:
       Schlüssel oder Adressen im Netz.
     - Du setzt `LIBXML_NOENT` und `LIBXML_DTDLOAD` nie ein, auch nicht „nur zum Testen“. Eine
       Billion-Laughs-Datei baust du nicht. Sie ist nur Thema im Kapitel.
-    - In Dateien mit Namensraum brauchst du oben `use RuntimeException;` und `use Illuminate\Http\Request;`.
-      Unter Windows PowerShell schreibst du `curl.exe`.
+    - In Dateien mit Namensraum brauchst du oben `use RuntimeException;`, `use Illuminate\Http\Request;`
+      und, wenn du den Rückgabetyp angibst, `use Illuminate\Http\JsonResponse;`. Das gilt auch für
+      alle Codebeispiele in den Kapiteln. Unter Windows PowerShell schreibst du `curl.exe`.
 
     **Aufgabe 1 – Testdatei und Leser:** Lege eine erfundene TCX-Datei `lauf.tcx` mit zwei
     `Trackpoint`-Einträgen an (Puls 150 und 143, Datum `2000-01-01`). Schreibe in einem Service
@@ -63,8 +64,8 @@ projekttag:
     `=== false` reagieren, und der Controller antwortet mit Status 422 und einer kurzen Meldung ohne
     Dateipfade.
 
-    **Aufgabe 4 – Angriffsdatei ablehnen:** Lege `testdatei.txt` an. Baue `angriff.tcx` mit einer
-    DTD, die eine externe Entity auf diese Datei zeigen lässt, und einem Element, das sie benutzt.
+    **Aufgabe 4 – Angriffsdatei ablehnen:** Lege `testdatei.txt` an. Baue `angriff.tcx` nach der Vorlage
+    aus Kapitel 5 (DTD mit externer Entity auf `testdatei.txt`, dazu ein Element, das sie benutzt).
     Schicke sie zuerst **ohne** deine DOCTYPE-Sperre und notiere in einem Satz, was im Ergebnis
     steht (setze dabei keine unsicheren Optionen). Baue dann die Sperre
     `str_contains($inhalt, '<!DOCTYPE')` ein und prüfe, dass die Datei mit 422 abgelehnt wird.
@@ -72,8 +73,10 @@ projekttag:
     **Aufgabe 5 – Name und Größe:** Speichere gültige Dateien mit `store('importe')`. Vergleiche
     den gespeicherten Namen mit dem Originalnamen und schreibe in zwei Sätzen auf, warum du den
     Originalnamen nicht nutzt. Schicke eine Datei über 2 Megabyte (erfunden, zum Beispiel mit
-    Leerzeichen gefüllt) und beobachte die Antwort. Notiere außerdem, welchen Typ `mimes:xml`
-    für `lauf.tcx` ergibt (nur beobachten, nicht einbauen).
+    Leerzeichen gefüllt) und beobachte die Antwort. Sie kann je nach PHP-Einstellung anders
+    ausfallen, denn PHP hat ein eigenes Upload-Limit. Notiere außerdem, welchen Typ `mimes:xml`
+    für `lauf.tcx` ergibt (nur beobachten, nicht einbauen). Lösche am Ende die gespeicherten
+    Test-Uploads wieder.
 abschnitte:
 - titel: Warum Eingaben geprüft werden müssen
   schwierigkeit: 1
@@ -386,6 +389,8 @@ abschnitte:
     **Einlesen mit SimpleXML:**
 
     ```php
+    use RuntimeException;
+
     libxml_use_internal_errors(true);
     $tcx = simplexml_load_string($inhalt);
     if ($tcx === false) {
@@ -470,7 +475,8 @@ abschnitte:
     richtig: 0
   - typ: fehler_finden
     anweisung: Tippe die Zeile an, deren Prüfung verkehrt herum ist.
-    erklaerung: Zeile 3 wirft den Fehler, wenn das Einlesen geklappt hat. Richtig wäre `=== false`.
+    erklaerung: Zeile 3 wirft den Fehler, wenn das Einlesen geklappt hat. Richtig wäre `=== false`. (In
+      einer Datei mit Namensraum braucht `RuntimeException` oben ein `use`.)
     code:
     - libxml_use_internal_errors(true);
     - $xml = simplexml_load_string($inhalt);
@@ -489,6 +495,21 @@ abschnitte:
     Datei deines Servers zeigt. Löst dein Parser sie auf, steht der Inhalt der Datei plötzlich im
     Ergebnis. Laut OWASP kann das lokale Dateien offenlegen, Anfragen vom Server aus auslösen
     (SSRF) und Ressourcen erschöpfen.
+
+    So sieht der Aufbau aus. Das Beispiel ist harmlos, es zeigt nur auf eine Textdatei, die du
+    selbst neben die XML-Datei legst. Du brauchst es nur, um solche Dateien zu **erkennen und
+    abzulehnen**:
+
+    ```xml
+    <?xml version="1.0"?>
+    <!DOCTYPE daten [
+      <!ENTITY inhalt SYSTEM "testdatei.txt">
+    ]>
+    <daten>&inhalt;</daten>
+    ```
+
+    Zwischen `<!DOCTYPE` und `]>` steht die DTD. `<!ENTITY inhalt SYSTEM "...">` legt eine
+    externe Entity namens `inhalt` an. Mit `&inhalt;` benutzt die Datei sie.
 
     **Bild:** Du füllst ein Formular aus, und ein Zettel darauf sagt: „Hole den Inhalt des
     Schranks nebenan und schreibe ihn hier hinein.“ Ein gutgläubiger Sachbearbeiter tut es.
@@ -515,6 +536,8 @@ abschnitte:
     enthalten, ablehnen, noch bevor du sie einliest:
 
     ```php
+    use RuntimeException;
+
     if (str_contains($inhalt, '<!DOCTYPE')) {
         throw new RuntimeException('DOCTYPE nicht erlaubt');
     }
