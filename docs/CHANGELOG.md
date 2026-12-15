@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-15
+- feat: Inhalte Woche 16 „Phasenabschluss Monat 3 und 4“ (Rückblick auf Woche 9 bis 15, Zusammenspiel der Schritte eines Datei-Imports, Projekt-Review mit Prüfliste; 5 Kapitel, 15 Aufgaben, Test mit 15 Fragen, großer Projekttag mit Prüfliste, Bericht und Aufräumen). Stufe 2 ist damit vollständig.
 - feat: Inhalte Woche 15 „OpenAPI“ (Grundgerüst, Pfade, Parameter und Antworten, `components` und `$ref`, Sicherheitsschema, Inventur mit `route:list`; 5 Kapitel, 15 Aufgaben, Test mit 15 Fragen, Projekttag „Vergessene Endpunkte finden“ mit Leitplanken).
 - feat: Inhalte Woche 14 „API Resources und Fehlerbehandlung“ (Resource, bedingte Felder mit `whenLoaded`, saubere Fehlerantworten, Gespeichertes XSS und Blade-Escaping; 5 Kapitel, 15 Aufgaben, Test mit 15 Fragen, Projekttag „Fehlermeldungen, die zu viel verraten, und XSS“ mit Leitplanken).
 - feat: Inhalte Woche 13 „Validierung und XML einlesen“ (`validate()`, Datei-Uploads, TCX mit SimpleXML, XXE und gefährliche Uploads; 5 Kapitel, 15 Aufgaben, Test mit 15 Fragen, Projekttag „XML-Angriffe und gefährliche Uploads“ mit Leitplanken).

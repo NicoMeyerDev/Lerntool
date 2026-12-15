@@ -474,3 +474,12 @@ Grundlage: `docs/NEUPLANUNG_2027.md`. Sie ergänzt die `CLAUDE.md`. Wo beide sic
 - **Versionsangabe:** Die Beispiele nutzen `openapi: 3.1.0` aus der Lernseite der OpenAPI-Initiative. Welche Version die neueste ist, steht auf der Spezifikationsseite und wird nicht im Text festgeschrieben.
 - **Faustregeln gekennzeichnet:** Test- und Debug-Routen nach dem Üben löschen. Dass Werkzeuge aus der Datei Seiten oder Tests erzeugen können, ist als Folgerung markiert.
 - **Prüfung:** `quellenpruefer`: FREIGABE nach zwei Korrekturen (YAML-Aussage, Sanctum-Folgerung). `reviewer` Runde 1: ÜBERARBEITEN (geplanter Endpunkt, Aufräumregel, Inventar eingeführt), umgesetzt. Runde 2: FREIGABE.
+
+## 2026-12-15 – G13 Woche 16 (Stufe 2)
+
+- **Aufbau:** Woche 16 ist der Phasenabschluss, aufgebaut wie Woche 8. Drei Rückblick-Kapitel (Datenbank, Eingaben und Sicherheit, Antworten, Fehler und Beschreibung), ein Kapitel zum Zusammenspiel der Schritte eines Datei-Imports und ein Kapitel zum Projekt-Review mit Prüfliste für Monat 3 und 4.
+- **Nur Geprüftes wiederholt:** Der Rückblick nennt nur Aussagen, die in den Wochen 9 bis 15 schon vom `quellenpruefer` freigegeben wurden. Neue Fakten gibt es keine, deshalb stehen dieselben Quellen in der Liste.
+- **Projekttag:** Der große Projekttag ist eine Prüfliste über Woche 9 bis 15, ein Bericht (Befund, Ort, Schwere, Maßnahme), das Aufräumen der Befunde mit Schwere hoch und ein Durchlauf des ganzen Weges mit einer gültigen und einer kaputten Datei.
+- **Schwere:** Hoch, mittel und niedrig bleiben eine Lernkonvention dieser App, kein Standard (wie in Woche 8).
+- **Zwischenbewertung:** Der Wochenplan nennt „Zwischenbewertung nach Monat 4“, legt aber nicht fest, wer bewertet und was bewertet wird. Die Lektion erwähnt keine Bewertung. Die Frage steht in `docs/OFFEN.md`.
+- **Prüfung:** Die Freigaben von `quellenpruefer` und `reviewer` stehen noch aus.
