@@ -50,7 +50,7 @@ projekttag:
 
     **Aufgabe 6 – Bericht:** Schreibe eine Tabelle mit *Befund*, *Ort*, *Schwere* (hoch, mittel,
     niedrig) und *Maßnahme*. Prüfe auch: Läuft der Job nach dem Commit? Das Event aus Woche 19 ist
-    schon nach dem Commit ausgelöst worden, deshalb ist der `dispatch` im Listener abgesichert.
+    schon nach dem Commit ausgelöst worden, deshalb ist der `dispatch` im Listener abgesichert (Folgerung aus Woche 19).
     `afterCommit` brauchst du, wenn du einen Job direkt in `DB::transaction` auslöst. Ist
     `--timeout` kürzer als `retry_after`? Sieht jemand fehlgeschlagene Jobs?
 
