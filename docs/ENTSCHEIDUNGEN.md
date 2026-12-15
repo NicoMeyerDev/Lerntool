@@ -466,3 +466,11 @@ Grundlage: `docs/NEUPLANUNG_2027.md`. Sie ergänzt die `CLAUDE.md`. Wo beide sic
 - **Faustregeln gekennzeichnet:** Wenig Felder nach außen, Details ins Log statt in die Antwort, Rechte zusätzlich im eigenen Code prüfen, 500er bei `APP_DEBUG=false` nur mit allgemeiner Meldung.
 - **React-Aussage:** „Werte in JSX werden automatisch kodiert“ stammt aus MDN, die Warnung zu `dangerouslySetInnerHTML` aus der React-Doku. Beide Quellen stehen in der Liste.
 - **Prüfung:** `quellenpruefer`: FREIGABE, Feinschliff umgesetzt. `reviewer` Runde 1: ÜBERARBEITEN (`getFile` ohne Einführung ersetzt, Hinweise zu `use`, Route und Debug-Bildern), umgesetzt. Runde 2: `reviewer` hat freigegeben.
+
+## 2026-12-15 – G13 Woche 15 (Stufe 2)
+
+- **Projekttag-Leitplanken:** Nur lokales Übungsprojekt mit erfundenen Daten. Die OpenAPI-Datei wird von Hand geschrieben, ohne zusätzliche Pakete, und nicht in Online-Dienste hochgeladen (OWASP rät, die Dokumentation nur Berechtigten zugänglich zu machen). Test-Routen aus den Wochen 12 bis 14 werden bei der Inventur gefunden und entfernt.
+- **Nicht aufgenommen, weil nicht belegt:** Die Spaltennamen von `route:list`, ob `security: []` an einer Operation einen Endpunkt als öffentlich kennzeichnet, und wie eine hochgeladene Datei im Request Body beschrieben wird. Die Lektion verweist dafür auf die Spezifikation.
+- **Versionsangabe:** Die Beispiele nutzen `openapi: 3.1.0` aus der Lernseite der OpenAPI-Initiative. Welche Version die neueste ist, steht auf der Spezifikationsseite und wird nicht im Text festgeschrieben.
+- **Faustregeln gekennzeichnet:** Test- und Debug-Routen nach dem Üben löschen. Dass Werkzeuge aus der Datei Seiten oder Tests erzeugen können, ist als Folgerung markiert.
+- **Prüfung:** Die Freigaben von `quellenpruefer` und `reviewer` stehen noch aus.

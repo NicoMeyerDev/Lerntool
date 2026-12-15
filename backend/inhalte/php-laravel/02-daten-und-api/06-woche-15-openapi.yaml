@@ -1,0 +1,722 @@
+titel: 'Woche 15: OpenAPI'
+zusammenfassung: Die siebte Woche der Stufe 2. Du beschreibst deine API mit OpenAPI und lernst, wie du
+  mit einer Inventur vergessene Endpunkte findest.
+woche: 15
+ziel: Du kannst eine kleine OpenAPI-Datei von Hand schreiben, Pfade, Parameter und Antworten beschreiben
+  und mit `route:list` Endpunkte finden, die nirgends beschrieben sind.
+sinn: Eine beschriebene API versteht jeder, und du siehst, was sie alles anbietet. Ein Endpunkt, den niemand
+  mehr kennt, ist ein Einfallstor.
+zeit: 5 Kapitel à 20 bis 30 Minuten, dazu der Projekttag am Freitag
+quellen:
+- titel: OpenAPI Specification (aktuelle Version)
+  url: https://spec.openapis.org/oas/latest.html
+- titel: OpenAPI Learn – Struktur einer Beschreibung
+  url: https://learn.openapis.org/specification/structure.html
+- titel: OpenAPI Learn – Pfade und Antworten
+  url: https://learn.openapis.org/specification/paths.html
+- titel: OpenAPI Learn – Parameter und Request Body
+  url: https://learn.openapis.org/specification/parameters.html
+- titel: OpenAPI Learn – Komponenten und $ref
+  url: https://learn.openapis.org/specification/components.html
+- titel: OpenAPI Learn – Sicherheit
+  url: https://learn.openapis.org/specification/security.html
+- titel: OpenAPI Learn – Server
+  url: https://learn.openapis.org/specification/servers.html
+- titel: YAML 1.2 – Spezifikation (Einrückung)
+  url: https://yaml.org/spec/1.2.2/
+- titel: Laravel – Routing (route:list, API-Routen)
+  url: https://laravel.com/docs/13.x/routing
+- titel: OWASP API Security 2023 – API9 Improper Inventory Management
+  url: https://api-security.owasp.org/editions/2023/en/0xa9-improper-inventory-management/
+projekttag:
+  titel: Vergessene Endpunkte finden
+  bauteil: datenbank-import-openapi-tests
+  beschreibung: |
+    Du beschreibst deine API mit OpenAPI und suchst Endpunkte, die du vergessen hast. Feste Regeln
+    für die ganze Woche:
+
+    - Nur dein lokales Übungsprojekt mit erfundenen Daten. In die Beschreibung gehören keine
+      echten Adressen, Passwörter oder Zugangsdaten.
+    - Du schreibst die Datei von Hand. Zusätzliche Pakete installierst du dafür nicht.
+    - Du lädst die Datei in keinen Online-Dienst hoch. Eine Beschreibung verrät, welche Endpunkte
+      es gibt, und OWASP rät, sie nur Berechtigten zugänglich zu machen.
+    - Löschen und Entfernen von Routen machst du selbst, mit `git status` zur Kontrolle.
+    - Unter Windows PowerShell schreibst du `curl.exe`.
+
+    **Aufgabe 1 – Grundgerüst:** Lege `docs/openapi.yaml` an. Trage `openapi: 3.1.0`, `info` mit
+    `title` und `version` und `servers` mit `http://127.0.0.1:8000` ein. Beschreibe `GET /api/sessions`
+    (Woche 14) mit der Antwort `"200"`.
+
+    **Aufgabe 2 – Pfad mit Parameter:** Beschreibe `GET /api/sessions/{id}` mit dem Pfad-Parameter
+    `id` (`in: path`, `required: true`, Typ `integer`) und den Antworten `"200"` und `"404"`. Lege
+    unter `components/schemas` die Form `Einheit` mit `id`, `datum`, `minuten` und
+    `durchschnittspuls` an und verweise mit `$ref` darauf.
+
+    **Aufgabe 3 – Import beschreiben:** Beschreibe `POST /api/import-tcx` (Woche 13) mit den
+    Antworten `"200"` und `"422"`. Wie die Datei im Body beschrieben wird, schlägst du in der
+    Spezifikation nach. Eine Beschreibung der Antworten genügt heute.
+
+    **Aufgabe 4 – Inventur:** Führe `php artisan route:list --path=api` aus und schreibe eine
+    Tabelle mit zwei Spalten: „Route vorhanden“ und „in `paths` beschrieben“. Markiere jede Zeile,
+    die nur in einer der beiden Spalten steht. Achte besonders auf Test-Routen aus den Wochen 12
+    bis 14 (zum Beispiel `/api/import` oder eine Fehler-Route).
+
+    **Aufgabe 5 – Entscheiden:** Entscheide für jeden Fund, ob du ihn beschreibst oder die Route
+    entfernst. Entferne alles, was nur zum Üben da war, und prüfe danach mit `git status` und
+    nochmals mit `route:list`, dass die Liste nur noch gewollte Routen enthält. Schreibe in zwei
+    Sätzen auf, was ein vergessener Endpunkt im schlimmsten Fall anrichten kann. Schreibe außerdem
+    auf, welche Endpunkte später (Stufe 3) eine Anmeldung brauchen.
+abschnitte:
+- titel: Warum eine API beschrieben wird
+  schwierigkeit: 1
+  inhalt: |
+    In Woche 7 hast du deine Endpunkte in einer Tabelle beschrieben. Das hilft Menschen, aber
+    Programme können eine Tabelle nicht lesen. Dafür gibt es **OpenAPI**.
+
+    **OpenAPI** ist ein Standard, mit dem du eine HTTP-API **unabhängig von der Programmiersprache**
+    beschreibst. Die Beschreibung ist eine Datei im Format **YAML** oder JSON. Die Spezifikation
+    empfiehlt YAML. Diese Datei nennt man „OpenAPI Description“.
+
+    Was steht darin?
+
+    * welche Adressen (Pfade) es gibt,
+    * welche Methoden sie verstehen (`get`, `post` ...),
+    * welche Eingaben sie erwarten,
+    * welche Antworten mit welchem Statuscode zurückkommen.
+
+    **Warum lohnt sich das?**
+
+    * Menschen lesen die Beschreibung und wissen, wie sie deine API aufrufen.
+    * Werkzeuge können aus der Datei Seiten zum Ausprobieren, Beispielaufrufe oder Tests
+      erzeugen (Folgerung, die Details hängen vom Werkzeug ab).
+    * Du siehst auf einen Blick, was deine API **alles** anbietet. Dazu mehr im letzten Kapitel.
+
+    **Bild:** Eine Speisekarte. Sie sagt dem Gast, was es gibt, ohne dass er in die Küche gehen
+    muss. Und sie zeigt dem Wirt, ob er ein Gericht kocht, das gar nicht auf der Karte steht.
+
+    **Python-Brücke:** Auch Django-Projekte beschreiben ihre API oft mit OpenAPI. Das Format ist
+    dasselbe, egal ob PHP oder Python dahinter steckt.
+  quiz:
+  - frage: Was ist OpenAPI?
+    erklaerung: Ein Standard, mit dem man eine HTTP-API unabhängig von der Programmiersprache beschreibt.
+    antworten:
+    - text: Ein Standard, mit dem man eine HTTP-API sprachunabhängig beschreibt.
+      richtig: true
+    - text: Eine Datenbank für Trainingsdaten.
+      richtig: false
+    - text: Eine PHP-Bibliothek, die Seiten anzeigt.
+      richtig: false
+  - frage: In welchem Format wird eine OpenAPI-Beschreibung geschrieben?
+    erklaerung: Als YAML oder JSON. Die Spezifikation empfiehlt YAML.
+    antworten:
+    - text: Nur als PDF
+      richtig: false
+    - text: Nur als Excel-Tabelle
+      richtig: false
+    - text: YAML oder JSON
+      richtig: true
+  - frage: Warum reicht die Tabelle aus Woche 7 auf Dauer nicht?
+    erklaerung: Programme können eine Tabelle nicht lesen, eine OpenAPI-Datei schon.
+    antworten:
+    - text: Tabellen sind in Laravel verboten.
+      richtig: false
+    - text: Programme können sie nicht lesen, eine OpenAPI-Datei schon.
+      richtig: true
+    - text: Eine Tabelle kann keine Statuscodes enthalten.
+      richtig: false
+  aufgaben:
+  - typ: begriff_finden
+    anweisung: Welches Wort ist gemeint?
+    erklaerung: OpenAPI beschreibt HTTP-APIs.
+    beschreibung: Der Standard, mit dem eine HTTP-API unabhängig von der Programmiersprache beschrieben
+      wird.
+    begriff: OpenAPI
+    modus: auswahl
+    optionen:
+    - OpenAPI
+    - Eloquent
+    - Blade
+  - typ: ausgabe_vorhersagen
+    anweisung: Was gibt dieser Code aus?
+    erklaerung: Es gibt drei Endpunkte, aber nur zwei sind beschrieben. 3 minus 2 ergibt 1.
+    code: |-
+      $vorhanden = ['/api/sessions', '/api/players', '/api/debug'];
+      $dokumentiert = ['/api/sessions', '/api/players'];
+      echo count($vorhanden) - count($dokumentiert);
+    optionen:
+    - '2'
+    - '1'
+    - '3'
+    richtig: 1
+  - typ: fehler_finden
+    anweisung: Tippe die Zeile an, in der das Problem entsteht.
+    erklaerung: 'Zeile 2: Der Endpunkt wird nicht beschrieben. Alles Weitere folgt daraus.'
+    code:
+    - Ein neuer Endpunkt /api/debug wird gebaut
+    - Er wird nicht in die Beschreibung eingetragen
+    - Ein Jahr später kennt ihn niemand mehr
+    - Ein Fremder findet ihn und nutzt ihn
+    fehlerzeile: 2
+- titel: Das Grundgerüst einer OpenAPI-Datei
+  schwierigkeit: 1
+  inhalt: |
+    Eine OpenAPI-Datei hat ein festes Grundgerüst. Das kleinste gültige Beispiel aus der
+    Lernseite der OpenAPI-Initiative sieht so aus:
+
+    ```yaml
+    openapi: 3.1.0
+    info:
+      title: Eine kleine Beschreibung
+      version: 0.0.1
+    paths: {}
+    ```
+
+    * `openapi`: Die Version der **Spezifikation**, nach der die Datei geschrieben ist. Pflicht.
+      Welche Version die neueste ist, steht auf der Seite der Spezifikation.
+    * `info`: Angaben zur API. Pflicht. Darin sind `title` (Name) und `version` Pflicht. Die
+      `version` ist die Version **deiner Beschreibung**, nicht die der Spezifikation.
+    * `paths`: Die Adressen deiner API. Sie dürfen leer sein (`{}`).
+
+    Laut Spezifikation muss mindestens eines der drei Felder `components`, `paths` oder `webhooks`
+    vorhanden sein.
+
+    **YAML-Regeln:** Eingerückt wird mit Leerzeichen (nie mit Tabs, das ist eine YAML-Regel).
+    Ein Doppelpunkt trennt Name und Wert. Ein Bindestrich beginnt einen Eintrag in einer Liste.
+    Ein falscher Einzug ändert die Bedeutung, achte also genau darauf.
+
+    **Servers:** Mit `servers` nennst du die Adresse, unter der die API läuft:
+
+    ```yaml
+    servers:
+      - url: http://127.0.0.1:8000
+        description: Lokaler Entwicklungsserver
+    ```
+
+    Fehlt `servers`, gilt laut Spezifikation ein Server mit der Adresse `/`.
+  quiz:
+  - frage: Welche Felder sind auf oberster Ebene Pflicht?
+    erklaerung: '`openapi` und `info` sind Pflicht.'
+    antworten:
+    - text: '`servers` und `paths`'
+      richtig: false
+    - text: '`components` und `security`'
+      richtig: false
+    - text: '`openapi` und `info`'
+      richtig: true
+  - frage: Was ist die `version` in `info`?
+    erklaerung: Die Version deiner Beschreibung, nicht die der Spezifikation.
+    antworten:
+    - text: Die Version deiner Beschreibung
+      richtig: true
+    - text: Die Version von PHP
+      richtig: false
+    - text: Die Version der Datenbank
+      richtig: false
+  - frage: Womit rückst du in YAML ein?
+    erklaerung: Mit Leerzeichen. Tabs sind in YAML nicht erlaubt.
+    antworten:
+    - text: Mit Tabs
+      richtig: false
+    - text: Mit Leerzeichen
+      richtig: true
+    - text: Mit Kommas
+      richtig: false
+  aufgaben:
+  - typ: begriff_finden
+    anweisung: Welches Wort ist gemeint?
+    erklaerung: Im Abschnitt `info` stehen `title` und `version`.
+    beschreibung: Der Abschnitt einer OpenAPI-Datei mit `title` und `version` der Beschreibung.
+    begriff: info
+    modus: auswahl
+    optionen:
+    - info
+    - paths
+    - servers
+  - typ: code_puzzle
+    anweisung: Ordne die Zeilen zu einer kleinen OpenAPI-Datei.
+    erklaerung: Erst die Version der Spezifikation, dann `info` mit `title` und `version`, am Ende `paths`.
+    zeilen:
+    - 'openapi: 3.1.0'
+    - 'info:'
+    - '  title: Lernprojekt'
+    - '  version: 0.0.1'
+    - 'paths: {}'
+    ablenker:
+    - 'openapi-version: 3.1.0'
+  - typ: fehler_finden
+    anweisung: Tippe die Zeile an, die in `info` falsch heißt.
+    erklaerung: In `info` heißt das Feld `title`, nicht `titel`.
+    code:
+    - 'openapi: 3.1.0'
+    - 'info:'
+    - '  titel: Lernprojekt'
+    - '  version: 0.0.1'
+    fehlerzeile: 3
+- titel: Pfade, Parameter und Antworten
+  schwierigkeit: 2
+  inhalt: |
+    Unter `paths` beschreibst du jeden Endpunkt. Ein Pfad beginnt mit `/`. Darunter stehen die
+    Methoden. Eine Beschreibung für die Einheiten aus Woche 14:
+
+    ```yaml
+    paths:
+      /api/sessions/{id}:
+        get:
+          summary: Eine Trainingseinheit lesen
+          parameters:
+            - name: id
+              in: path
+              required: true
+              schema:
+                type: integer
+          responses:
+            "200":
+              description: Die Einheit
+            "404":
+              description: Die Einheit gibt es nicht
+    ```
+
+    * `summary`: Ein kurzer Satz, was der Endpunkt tut.
+    * `parameters`: Eingaben, die nicht im Body stehen. `name` und `in` sind Pflicht. `in` sagt,
+      wo der Wert steht: `path` (in der Adresse), `query` (nach dem Fragezeichen), `header` oder
+      `cookie`. Bei `in: path` muss `required: true` stehen. In `{id}` steckt der Name des
+      Parameters.
+    * `schema`: Welchen Typ der Wert hat (`integer`, `string` ...).
+    * `responses`: Mögliche Antworten. Der Statuscode steht als **Text** in Anführungszeichen
+      (`"200"`). Mindestens eine Antwort ist Pflicht. Jede Antwort bekommt eine `description`.
+    * `requestBody`: Was der Aufrufer im Body mitschickt. Pflichtfeld ist `content`.
+
+    Die Spezifikation erwartet, dass du die erfolgreiche Antwort und alle bekannten Fehler
+    beschreibst. Alle denkbaren Statuscodes musst du nicht aufzählen.
+
+    **Merke:** Jeder Pfad-Platzhalter in `{}` braucht einen passenden Parameter mit `in: path`.
+
+    **Wie du eine hochgeladene Datei im Body beschreibst**, schlägst du in der Spezifikation
+    nach (Abschnitt „Request Body Object“). Für heute reicht es, die Antworten zu beschreiben.
+  quiz:
+  - frage: Wie schreibst du den Statuscode 200 unter `responses`?
+    erklaerung: 'Als Text in Anführungszeichen: `"200"`.'
+    antworten:
+    - text: Als Text in Anführungszeichen, `"200"`
+      richtig: true
+    - text: Als Wort `ok`
+      richtig: false
+    - text: Als Zahl mit Komma
+      richtig: false
+  - frage: 'Was muss bei einem Parameter mit `in: path` gelten?'
+    erklaerung: 'Bei `in: path` muss `required: true` stehen.'
+    antworten:
+    - text: '`required: false` muss gesetzt sein.'
+      richtig: false
+    - text: Es darf kein `schema` angegeben werden.
+      richtig: false
+    - text: '`required: true` muss gesetzt sein.'
+      richtig: true
+  - frage: 'Wo steht der Wert eines Parameters mit `in: query`?'
+    erklaerung: Nach dem Fragezeichen in der Adresse.
+    antworten:
+    - text: Im Header der Antwort
+      richtig: false
+    - text: Nach dem Fragezeichen in der Adresse
+      richtig: true
+    - text: In der Datenbank
+      richtig: false
+  aufgaben:
+  - typ: begriff_finden
+    anweisung: Welches Wort ist gemeint?
+    erklaerung: Unter `responses` stehen die möglichen Antworten mit Statuscode.
+    beschreibung: Der Abschnitt, der beschreibt, welche Antworten ein Endpunkt liefern kann.
+    begriff: responses
+    modus: auswahl
+    optionen:
+    - responses
+    - parameters
+    - servers
+  - typ: ausgabe_vorhersagen
+    anweisung: Was gibt dieser Code aus?
+    erklaerung: Das Array hat drei Einträge, also gibt `count` 3 aus.
+    code: |-
+      $antworten = ['200' => 'OK', '404' => 'nicht gefunden', '422' => 'ungültig'];
+      echo count($antworten);
+    optionen:
+    - '2'
+    - '3'
+    - '4'
+    richtig: 1
+  - typ: fehler_finden
+    anweisung: Tippe die Zeile an, die für einen Pfad-Parameter falsch ist.
+    erklaerung: 'Ein Parameter mit `in: path` muss `required: true` haben. Zeile 6 sagt `false`.'
+    code:
+    - '/api/sessions/{id}:'
+    - '  get:'
+    - '    parameters:'
+    - '      - name: id'
+    - '        in: path'
+    - '        required: false'
+    fehlerzeile: 6
+- titel: Bausteine wiederverwenden und Anmeldung beschreiben
+  schwierigkeit: 2
+  inhalt: |
+    Manche Beschreibungen brauchst du an vielen Stellen, zum Beispiel die Form einer Einheit.
+    Statt sie zu kopieren, legst du sie einmal in `components` ab und verweist mit `$ref` darauf:
+
+    ```yaml
+    components:
+      schemas:
+        Einheit:
+          type: object
+          properties:
+            id:
+              type: integer
+            datum:
+              type: string
+            minuten:
+              type: integer
+    ```
+
+    Und an der Stelle, an der du sie brauchst:
+
+    ```yaml
+    responses:
+      "200":
+        description: Die Einheit
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Einheit'
+    ```
+
+    `$ref` ist ein Verweis. `#/components/schemas/Einheit` heißt: „Gehe in dieser Datei zu
+    `components`, dann `schemas`, dann `Einheit`.“ Ändert sich die Form einer Einheit, änderst du
+    sie an **einer** Stelle.
+
+    **Anmeldung beschreiben:** Wie sich Aufrufer anmelden, legst du unter `components` in
+    `securitySchemes` fest:
+
+    ```yaml
+    components:
+      securitySchemes:
+        bearerAuth:
+          type: http
+          scheme: bearer
+    ```
+
+    Mit `security` sagst du dann, wo das gilt. Auf der obersten Ebene gilt es für die ganze API:
+
+    ```yaml
+    security:
+      - bearerAuth: []
+    ```
+
+    Eine `security`-Angabe an einer einzelnen Operation hat laut Lernseite Vorrang vor der
+    globalen. Wie du einzelne Endpunkte ausdrücklich als „ohne Anmeldung“ kennzeichnest, steht im
+    Abschnitt „Operation Object“ der Spezifikation. Das schlägst du bei Bedarf selbst nach.
+
+    Die Anmeldung selbst baust du erst in Stufe 3. Heute beschreibst du nur, wie sie aussehen soll.
+  quiz:
+  - frage: Wofür nutzt du `$ref`?
+    erklaerung: Als Verweis auf einen Baustein, der an anderer Stelle (zum Beispiel in `components`) beschrieben
+      ist.
+    antworten:
+    - text: Um eine Antwort zu löschen
+      richtig: false
+    - text: Um einen Server zu starten
+      richtig: false
+    - text: Als Verweis auf einen Baustein, der an anderer Stelle beschrieben ist
+      richtig: true
+  - frage: Wo legst du `securitySchemes` ab?
+    erklaerung: Unter `components`.
+    antworten:
+    - text: Unter `components`
+      richtig: true
+    - text: Unter `info`
+      richtig: false
+    - text: Unter `servers`
+      richtig: false
+  - frage: Was bedeutet `security` auf der obersten Ebene?
+    erklaerung: Die angegebene Anmeldung gilt für die ganze API, sofern eine Operation sie nicht überschreibt.
+    antworten:
+    - text: Die API ist dann automatisch sicher.
+      richtig: false
+    - text: Die Anmeldung gilt für die ganze API, eine Operation kann sie überschreiben.
+      richtig: true
+    - text: Die API wird verschlüsselt gespeichert.
+      richtig: false
+  aufgaben:
+  - typ: begriff_finden
+    anweisung: Welches Wort ist gemeint?
+    erklaerung: In `components` liegen wiederverwendbare Bausteine wie Schemas.
+    beschreibung: Der Bereich einer OpenAPI-Datei für Bausteine, die an mehreren Stellen gebraucht werden.
+    begriff: components
+    modus: auswahl
+    optionen:
+    - components
+    - info
+    - paths
+  - typ: code_puzzle
+    anweisung: Ordne die Zeilen zu einem Verweis auf das Schema `Einheit`.
+    erklaerung: '`schema:` leitet den Verweis ein, darunter steht `$ref` mit dem Pfad in die Datei.'
+    zeilen:
+    - 'schema:'
+    - '  $ref: ''#/components/schemas/Einheit'''
+    ablenker:
+    - '  ref: ''#/components/schemas/Einheit'''
+  - typ: fehler_finden
+    anweisung: Tippe die Zeile an, die beim Sicherheitsschema falsch ist.
+    erklaerung: Der `type` heißt `http`. `bearer` gehört in `scheme`.
+    code:
+    - 'components:'
+    - '  securitySchemes:'
+    - '    bearerAuth:'
+    - '      type: bearer'
+    - '      scheme: bearer'
+    fehlerzeile: 4
+- titel: Vergessene Endpunkte finden
+  schwierigkeit: 3
+  inhalt: |
+    Ein Endpunkt, von dem niemand mehr weiß, ist ein Risiko. Niemand pflegt ihn, niemand prüft
+    ihn, und trotzdem ist er erreichbar. OWASP nennt das in den API-Sicherheitsrisiken 2023
+    **Improper Inventory Management** (fehlende Bestandsaufnahme). Angreifer nutzen laut OWASP oft
+    alte API-Versionen oder Endpunkte, die weiterlaufen und weniger geschützt sind. Ursachen sind
+    fehlende oder veraltete Dokumentation und keine Liste dessen, was es gibt.
+
+    **Dein Werkzeug dafür:** Laravel zeigt dir alle Routen mit einem Befehl:
+
+    ```shell
+    php artisan route:list
+    ```
+
+    Wichtige Optionen aus der Doku:
+
+    * `--path=api`: Nur Routen, deren Adresse `api` enthält.
+    * `-v`: Zeigt zusätzlich die Middleware jeder Route.
+    * `--except-vendor`: Blendet Routen aus Drittanbieter-Paketen aus.
+
+    **Wo liegen API-Routen?** In `routes/api.php`. Laravel stellt diesen Routen automatisch das
+    Präfix `/api` voran. Die Datei legst du mit `php artisan install:api` an. Routen ohne
+    `auth:sanctum` sind für jeden offen. Die Doku sagt, bei öffentlichen Routen darfst du es
+    weglassen.
+
+    **Die Inventur in drei Schritten:**
+
+    1. Liste alle Routen auf: `php artisan route:list --path=api`.
+    2. Liste alle Pfade deiner OpenAPI-Datei auf (`paths`).
+    3. Vergleiche in **beide Richtungen**:
+       * Route da, aber nicht in `paths`: ein **vergessener Endpunkt**. Beschreibe ihn oder
+         entferne ihn.
+       * Pfad in `paths`, aber keine Route: eine **veraltete Beschreibung**. Korrigiere sie.
+
+    **Weitere Empfehlungen von OWASP (paraphrasiert):** Dokumentiere die API vollständig und
+    erzeuge die Beschreibung möglichst automatisch aus einem offenen Standard, auch im
+    Build-Ablauf. Mache die Dokumentation nur Berechtigten zugänglich. Alte Versionen müssen
+    genauso geschützt oder abgeschaltet werden wie die aktuelle.
+
+    **Faustregel (kein Doku-Beleg):** Test- und Debug-Routen, die du beim Üben angelegt hast,
+    gehören nach dem Üben gelöscht. Sonst werden sie genau zu den vergessenen Endpunkten, um die
+    es hier geht.
+  quiz:
+  - frage: Was bewirkt `php artisan route:list`?
+    erklaerung: Es zeigt eine Übersicht aller Routen der Anwendung.
+    antworten:
+    - text: Es zeigt alle Routen der Anwendung.
+      richtig: true
+    - text: Es löscht alle Routen.
+      richtig: false
+    - text: Es erzeugt die OpenAPI-Datei.
+      richtig: false
+  - frage: Was ist ein vergessener Endpunkt?
+    erklaerung: Eine Route, die es gibt, die aber nirgends beschrieben ist.
+    antworten:
+    - text: Eine Route, die nur in der Beschreibung steht
+      richtig: false
+    - text: Eine Route mit sehr langem Namen
+      richtig: false
+    - text: Eine Route, die es gibt, aber nirgends beschrieben ist
+      richtig: true
+  - frage: Wie vergleichst du Routen und Beschreibung?
+    erklaerung: 'In beide Richtungen: Routen ohne Eintrag und Einträge ohne Route sind jeweils ein Fund.'
+    antworten:
+    - text: Nur Routen ohne Eintrag zählen
+      richtig: false
+    - text: In beide Richtungen, beide Arten von Lücken sind Funde
+      richtig: true
+    - text: Gar nicht, die Datei prüft sich selbst
+      richtig: false
+  aufgaben:
+  - typ: begriff_finden
+    anweisung: Welches Wort ist gemeint?
+    erklaerung: Ein Inventar ist die Bestandsaufnahme. Fehlt sie, entstehen vergessene Endpunkte.
+    beschreibung: Die vollständige Liste dessen, was es gibt, also alle Endpunkte, Versionen und Hosts.
+    begriff: Inventar
+    modus: auswahl
+    optionen:
+    - Inventar
+    - Migration
+    - Cache
+  - typ: ausgabe_vorhersagen
+    anweisung: Was gibt dieser Code aus?
+    erklaerung: Die Route `/api/debug` steht nicht in der Liste, also bleibt `$gefunden` auf `false` und
+      es erscheint `vergessen`.
+    code: |-
+      $route = '/api/debug';
+      $doku = ['/api/sessions', '/api/players'];
+      $gefunden = false;
+      foreach ($doku as $pfad) {
+          if ($pfad === $route) {
+              $gefunden = true;
+          }
+      }
+      echo $gefunden ? 'dokumentiert' : 'vergessen';
+    optionen:
+    - dokumentiert
+    - 'false'
+    - vergessen
+    richtig: 2
+  - typ: fehler_finden
+    anweisung: Tippe die Zeile an, die bei der Inventur falsch ist.
+    erklaerung: Eine Route ohne Eintrag ist ein vergessener Endpunkt. Man beschreibt oder entfernt ihn,
+      man übergeht ihn nicht.
+    code:
+    - 1. Alle Routen mit route:list auflisten
+    - 2. Die Liste mit den Pfaden in der Beschreibung vergleichen
+    - 3. Routen ohne Eintrag unbeachtet lassen
+    - 4. Beschreibung oder Route anpassen
+    fehlerzeile: 3
+test:
+  zeitlimit_minuten: 30
+  fragen:
+  - frage: Wofür ist OpenAPI gedacht?
+    erklaerung: Um eine HTTP-API sprachunabhängig zu beschreiben.
+    antworten:
+    - text: Um Tabellen in der Datenbank anzulegen
+      richtig: false
+    - text: Um Bilder zu verkleinern
+      richtig: false
+    - text: Um eine HTTP-API sprachunabhängig zu beschreiben
+      richtig: true
+  - frage: Welche beiden Felder sind in einer OpenAPI-Datei auf oberster Ebene Pflicht?
+    erklaerung: '`openapi` und `info`.'
+    antworten:
+    - text: '`openapi` und `info`'
+      richtig: true
+    - text: '`paths` und `servers`'
+      richtig: false
+    - text: '`info` und `security`'
+      richtig: false
+  - frage: Was steht in `info` als Pflicht?
+    erklaerung: '`title` und `version`.'
+    antworten:
+    - text: '`url` und `description`'
+      richtig: false
+    - text: '`title` und `version`'
+      richtig: true
+    - text: '`name` und `path`'
+      richtig: false
+  - frage: Wofür steht die `version` in `info`?
+    erklaerung: Für die Version der Beschreibung, nicht der Spezifikation.
+    antworten:
+    - text: Für die Version der eigenen Beschreibung
+      richtig: true
+    - text: Für die Version von Laravel
+      richtig: false
+    - text: Für die Version der Datenbank
+      richtig: false
+  - frage: Wie beginnt jeder Pfad unter `paths`?
+    erklaerung: Mit einem Schrägstrich `/`.
+    antworten:
+    - text: Mit `#`
+      richtig: false
+    - text: Mit `$`
+      richtig: false
+    - text: Mit `/`
+      richtig: true
+  - frage: Wie schreibst du Statuscodes unter `responses`?
+    erklaerung: Als Text in Anführungszeichen, zum Beispiel `"404"`.
+    antworten:
+    - text: Als Fließkommazahl
+      richtig: false
+    - text: Als Text in Anführungszeichen
+      richtig: true
+    - text: Als Hexadezimalzahl
+      richtig: false
+  - frage: 'Welchen Wert hat `required` bei einem Parameter mit `in: path`?'
+    erklaerung: Muss `true` sein.
+    antworten:
+    - text: '`false`'
+      richtig: false
+    - text: '`maybe`'
+      richtig: false
+    - text: '`true`'
+      richtig: true
+  - frage: 'Wo steht ein Parameter mit `in: query`?'
+    erklaerung: Nach dem Fragezeichen in der Adresse.
+    antworten:
+    - text: Nach dem Fragezeichen in der Adresse
+      richtig: true
+    - text: Im Pfad vor dem Fragezeichen
+      richtig: false
+    - text: Im Namen der Datei
+      richtig: false
+  - frage: Wofür nutzt du `$ref`?
+    erklaerung: Als Verweis auf einen wiederverwendbaren Baustein.
+    antworten:
+    - text: Um eine Route zu löschen
+      richtig: false
+    - text: Als Verweis auf einen wiederverwendbaren Baustein
+      richtig: true
+    - text: Um den Server neu zu starten
+      richtig: false
+  - frage: Wo liegt `securitySchemes`?
+    erklaerung: Unter `components`.
+    antworten:
+    - text: Unter `components`
+      richtig: true
+    - text: Unter `info`
+      richtig: false
+    - text: Unter `paths`
+      richtig: false
+  - frage: Was zeigt `php artisan route:list --path=api`?
+    erklaerung: Nur die Routen, deren Adresse `api` enthält.
+    antworten:
+    - text: Nur Routen aus Paketen
+      richtig: false
+    - text: Alle Tabellen der Datenbank
+      richtig: false
+    - text: Nur die Routen, deren Adresse `api` enthält
+      richtig: true
+  - frage: In welcher Datei liegen in Laravel die API-Routen?
+    erklaerung: In `routes/api.php`, mit automatischem Präfix `/api`.
+    antworten:
+    - text: In `config/api.php`
+      richtig: false
+    - text: In `routes/api.php`
+      richtig: true
+    - text: In `public/api.html`
+      richtig: false
+  - frage: Wie heißt das OWASP-Risiko zu vergessenen Endpunkten?
+    erklaerung: Improper Inventory Management, also fehlende Bestandsaufnahme.
+    antworten:
+    - text: Cross-Site Request Forgery
+      richtig: false
+    - text: Unrestricted Logging
+      richtig: false
+    - text: Improper Inventory Management
+      richtig: true
+  - frage: Was tust du mit einer Route, die in `paths` nicht beschrieben ist?
+    erklaerung: Du beschreibst sie oder entfernst sie.
+    antworten:
+    - text: Beschreiben oder entfernen
+      richtig: true
+    - text: Ignorieren, sie fällt nicht auf
+      richtig: false
+    - text: Umbenennen, damit sie niemand findet
+      richtig: false
+  - frage: Was empfiehlt OWASP für die Dokumentation einer API?
+    erklaerung: Sie nur Berechtigten zugänglich zu machen.
+    antworten:
+    - text: Sie auf jeder Seite öffentlich ausstellen
+      richtig: false
+    - text: Sie nur Berechtigten zugänglich machen
+      richtig: true
+    - text: Sie nur auf Papier ausdrucken
+      richtig: false

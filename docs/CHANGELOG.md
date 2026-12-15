@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-15
+- feat: Inhalte Woche 15 „OpenAPI“ (Grundgerüst, Pfade, Parameter und Antworten, `components` und `$ref`, Sicherheitsschema, Inventur mit `route:list`; 5 Kapitel, 15 Aufgaben, Test mit 15 Fragen, Projekttag „Vergessene Endpunkte finden“ mit Leitplanken).
 - feat: Inhalte Woche 14 „API Resources und Fehlerbehandlung“ (Resource, bedingte Felder mit `whenLoaded`, saubere Fehlerantworten, Gespeichertes XSS und Blade-Escaping; 5 Kapitel, 15 Aufgaben, Test mit 15 Fragen, Projekttag „Fehlermeldungen, die zu viel verraten, und XSS“ mit Leitplanken).
 - feat: Inhalte Woche 13 „Validierung und XML einlesen“ (`validate()`, Datei-Uploads, TCX mit SimpleXML, XXE und gefährliche Uploads; 5 Kapitel, 15 Aufgaben, Test mit 15 Fragen, Projekttag „XML-Angriffe und gefährliche Uploads“ mit Leitplanken).
 - feat: Inhalte Woche 12 „Transaktionen“ (`DB::transaction`, Rollback, Fehler außerhalb abfangen, Handsteuerung, Deadlock-Wiederholung; 5 Kapitel, 15 Aufgaben, Test mit 15 Fragen, Projekttag „Kaputte Daten nach Abbruch“ mit Leitplanken).
