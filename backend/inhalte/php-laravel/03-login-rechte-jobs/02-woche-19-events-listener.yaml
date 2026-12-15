@@ -1,0 +1,728 @@
+titel: 'Woche 19: Events und Listener'
+zusammenfassung: Die dritte Woche der Stufe 3. Du lässt den Import melden, was passiert ist, und andere
+  Klassen darauf reagieren, ohne den Import zu verändern.
+woche: 19
+ziel: Du kannst Event und Listener anlegen, das Event auslösen, es mit einer Transaktion richtig verbinden
+  und mit Event::fake testen.
+sinn: Mit Events bleibt der Import schlank. Neue Reaktionen kommen als neue Listener dazu. Die Reihenfolge
+  zur Transaktion entscheidet, ob ein Listener je mit Daten arbeitet, die es nie gab.
+zeit: 5 Kapitel à 20 bis 30 Minuten, dazu der Projekttag am Freitag (Wiederholung)
+quellen:
+- titel: Laravel – Events
+  url: https://laravel.com/docs/13.x/events
+- titel: Laravel – Logging
+  url: https://laravel.com/docs/13.x/logging
+- titel: Laravel – Datenbank, Transaktionen
+  url: https://laravel.com/docs/13.x/database
+- titel: Laravel – Service Container
+  url: https://laravel.com/docs/13.x/container
+- titel: PHP-Handbuch – Constructor Promotion
+  url: https://www.php.net/manual/en/language.oop5.decon.php
+projekttag:
+  titel: Wiederholung der schwächsten Themen
+  bauteil: login-rollen-queue-wochenbericht
+  beschreibung: |
+    Diese Woche gibt es keinen neuen Angriff. Du wiederholst die Themen, bei denen du am
+    unsichersten bist, und prüfst deinen Projektschritt. Alles läuft **nur auf deinem eigenen
+    Rechner** mit erfundenen Daten. Unter Windows PowerShell schreibst du `curl.exe`.
+
+    **Aufgabe 1 – Auswertung ansehen:** Öffne die Auswertung der App und sieh dir die
+    Trefferquote pro Thema an. Wähle die zwei bis drei Themen mit der niedrigsten Quote aus den
+    bisherigen Wochen.
+
+    **Aufgabe 2 – Wiederholen:** Lies zu diesen Themen die Kapitel noch einmal und starte die
+    Quizze neu. Schreibe in einem Satz pro Thema auf, was du vorher falsch verstanden hattest.
+
+    **Aufgabe 3 – Projektschritt prüfen:** Erzeuge Event und Listener wie in Kapitel 2 und löse das
+    Event nach einem erfolgreichen Import aus (Kapitel 3 und 4). Lasse den Listener einen kurzen
+    Eintrag ins Log schreiben, zum Beispiel
+    `Log::info('Einheit importiert: {id}', ['id' => $event->session->id]);` mit
+    `use Illuminate\Support\Facades\Log;`. Ob der Platzhalter `{id}` in deinem Projekt ersetzt wird, siehst du im Log. Wo deine Logdatei liegt, steht in
+    `config/logging.php`. Prüfe mit `php artisan event:list`, dass dein Listener erscheint, und
+    führe einen Import mit erfundenen, gültigen Daten aus. Das Event
+    `SessionImported` aus Kapitel 4 soll dabei `ShouldDispatchAfterCommit` implementieren. Führe
+    danach einen zweiten Import mit absichtlich ungültigen, erfundenen Daten aus. Er muss
+    scheitern, und im Log darf kein neuer Eintrag „Einheit importiert“ erscheinen.
+
+    **Aufgabe 4 – Prüfliste:** Beantworte und notiere Befunde (Befund, Ort, Schwere, Maßnahme):
+
+    - Wird das Event nach dem Festschreiben der Transaktion ausgelöst?
+    - Hat jeder Listener einen Typhinweis?
+    - Stehen im Event oder im Log keine Passwörter, Tokens oder anderen Geheimnisse?
+    - Löst ein fehlgeschlagener Import kein Event aus?
+
+    **Aufgabe 5 – Aufräumen:** Lösche die Testzeilen mit erfundenen Daten aus deiner Logdatei und
+    entferne die Testdatensätze aus der Datenbank. Prüfe mit `git status`, dass keine Zugangsdaten in
+    Dateien stehen.
+abschnitte:
+- titel: Warum Events und Listener?
+  schwierigkeit: 1
+  inhalt: |
+    Bisher hat dein Import alles selbst erledigt: speichern, antworten, und vielleicht noch etwas
+    dazu. Jede neue Folge („Belastung berechnen“, „Bericht erzeugen“) müsste im Import-Code
+    ergänzt werden. Das macht den Code unübersichtlich.
+
+    Laravel kennt dafür **Events** und **Listener**. Die Doku beschreibt sie als Umsetzung des
+    Beobachter-Musters (observer pattern):
+
+    * **Event:** Eine kleine Klasse, die meldet: „Das ist passiert.“ Laut Doku ist sie im Kern ein
+      Datenbehälter für die Informationen zum Ereignis.
+    * **Listener:** Eine Klasse, die auf ein Event reagiert. Ein Event kann mehrere Listener haben.
+    * **Ablauf:** Der Import löst das Event aus („Einheit importiert“). Laravel ruft danach alle
+      Listener auf, die sich für dieses Event interessieren.
+
+    Events liegen üblicherweise in `app/Events`, Listener in `app/Listeners`.
+
+    **Was du davon hast:** Der Import muss nicht wissen, wer alles reagiert. Er sagt nur, was
+    passiert ist. Neue Reaktionen kommen als neue Listener dazu, ohne den Import zu ändern. Das ist
+    eine Folgerung aus dem Prinzip, kein Doku-Zitat.
+
+    **Dein Projektschritt:** Das Ereignis „Einheit importiert“. In Woche 20 lässt du daraufhin die
+    Belastung im Hintergrund berechnen.
+
+    **Bild:** Eine Klingel am Haus. Wer klingelt, muss nicht wissen, wer im Haus öffnet. Mehrere
+    Leute können reagieren.
+  quiz:
+  - frage: Was ist ein Event laut Doku im Kern?
+    erklaerung: Ein Event ist im Kern ein Datenbehälter für die Informationen zum Ereignis.
+    antworten:
+    - text: Eine Tabelle in der Datenbank
+      richtig: false
+    - text: Ein Datenbehälter mit den Informationen zum Ereignis
+      richtig: true
+    - text: Eine Route in `routes/api.php`
+      richtig: false
+  - frage: Wie viele Listener kann ein Event haben?
+    erklaerung: Ein Event kann beliebig viele Listener haben, auch mehrere.
+    antworten:
+    - text: Beliebig viele
+      richtig: true
+    - text: Genau einen
+      richtig: false
+    - text: Keinen, nur Gates
+      richtig: false
+  - frage: In welchem Ordner liegen Listener üblicherweise?
+    erklaerung: Events in `app/Events`, Listener in `app/Listeners`.
+    antworten:
+    - text: '`app/Policies`'
+      richtig: false
+    - text: '`database/migrations`'
+      richtig: false
+    - text: '`app/Listeners`'
+      richtig: true
+  aufgaben:
+  - typ: begriff_finden
+    anweisung: Welches Wort ist gemeint?
+    erklaerung: Ein Event meldet ein Ereignis und trägt die Daten dazu.
+    beschreibung: Eine Klasse, die meldet, dass etwas passiert ist, und die nötigen Daten dazu trägt.
+    begriff: Event
+    modus: auswahl
+    optionen:
+    - Event
+    - Gate
+    - Token
+  - typ: ausgabe_vorhersagen
+    anweisung: Was gibt dieser Code aus?
+    erklaerung: Zwei Listener sind eingetragen, `count` zählt sie.
+    code: |-
+      $listener = ['berechnen', 'melden'];
+      echo count($listener);
+    optionen:
+    - '3'
+    - '2'
+    - '1'
+    richtig: 1
+  - typ: fehler_finden
+    anweisung: Der Import soll nur speichern und danach melden, was passiert ist. Tippe die Zeile an,
+      die nicht zum Import gehört.
+    erklaerung: Der Bericht ist eine Reaktion auf das Ereignis und gehört in einen Listener, nicht in
+      den Import.
+    code:
+    - 'function importiere(array $werte): void'
+    - '{'
+    - '    speichere($werte);'
+    - '    sendeBericht($werte);'
+    - '}'
+    fehlerzeile: 4
+- titel: Event und Listener anlegen
+  schwierigkeit: 1
+  inhalt: |
+    Beide Klassen erzeugst du mit Artisan-Befehlen:
+
+    ```
+    php artisan make:event SessionImported
+    php artisan make:listener CalculateLoad --event=SessionImported
+    ```
+
+    Mit `--event` importiert der Befehl das Event und trägt es in der Listener-Methode ein.
+
+    **Die Event-Klasse:**
+
+    ```php
+    namespace App\Events;
+
+    use App\Models\TrainingSession;
+    use Illuminate\Foundation\Events\Dispatchable;
+    use Illuminate\Queue\SerializesModels;
+
+    class SessionImported
+    {
+        use Dispatchable, SerializesModels;
+
+        public function __construct(public TrainingSession $session)
+        {
+        }
+    }
+    ```
+
+    * Das Trait `Dispatchable` stellt die Methode `dispatch` bereit (Kapitel 3).
+    * `SerializesModels` sorgt laut Doku dafür, dass Eloquent-Modelle im Event sauber
+      serialisiert werden. Wichtig wird das vermutlich erst ab Woche 20 (Folgerung).
+    * Das `public` im Konstruktor (Constructor Promotion, Woche 3) macht die Einheit zur
+      öffentlichen Eigenschaft `$event->session`.
+
+    **Die Listener-Klasse:**
+
+    ```php
+    namespace App\Listeners;
+
+    use App\Events\SessionImported;
+
+    class CalculateLoad
+    {
+        public function handle(SessionImported $event): void
+        {
+            // Hier steht später die Berechnung der Belastung.
+        }
+    }
+    ```
+
+    **Wie Laravel den Listener findet:** Laut Doku durchsucht Laravel standardmäßig den Ordner
+    `Listeners`. Eine Methode, deren Name mit `handle` oder `__invoke` beginnt, wird als
+    Listener registriert. Für welches Event, ergibt sich aus dem **Typhinweis** des Parameters (hier
+    `SessionImported`). Ohne Typhinweis weiß Laravel das nicht (Folgerung).
+
+    Mit `php artisan event:list` siehst du alle registrierten Listener.
+
+    **Bild:** Ein Aushang am Schwarzen Brett (Event) und die Leute, die sich für genau diesen
+    Aushang eingetragen haben (Listener, erkennbar am Typhinweis).
+  quiz:
+  - frage: Welcher Befehl erzeugt einen Listener, der zu einem Event passt?
+    erklaerung: '`make:listener` mit der Option `--event`.'
+    antworten:
+    - text: '`php artisan make:listener CalculateLoad --event=SessionImported`'
+      richtig: true
+    - text: '`php artisan make:policy CalculateLoad`'
+      richtig: false
+    - text: '`php artisan migrate:listener`'
+      richtig: false
+  - frage: Woran erkennt Laravel, auf welches Event ein Listener hört?
+    erklaerung: Am Typhinweis des Parameters der Methode `handle`.
+    antworten:
+    - text: Am Namen der Datei
+      richtig: false
+    - text: An der Reihenfolge im Ordner
+      richtig: false
+    - text: Am Typhinweis des Parameters von `handle`
+      richtig: true
+  - frage: Mit welchem Befehl siehst du alle registrierten Listener?
+    erklaerung: '`php artisan event:list`.'
+    antworten:
+    - text: '`php artisan route:list`'
+      richtig: false
+    - text: '`php artisan event:list`'
+      richtig: true
+    - text: '`php artisan migrate:status`'
+      richtig: false
+  aufgaben:
+  - typ: begriff_finden
+    anweisung: Welches Wort ist gemeint?
+    erklaerung: Ein Listener reagiert auf ein Event.
+    beschreibung: Eine Klasse, die auf ein Event reagiert.
+    begriff: Listener
+    modus: auswahl
+    optionen:
+    - Listener
+    - Policy
+    - Resource
+  - typ: ausgabe_vorhersagen
+    anweisung: Was gibt dieser Code aus?
+    erklaerung: Das Event `SessionImported` ist dem Listener `CalculateLoad` zugeordnet.
+    code: |-
+      $hoert = ['SessionImported' => 'CalculateLoad'];
+      $ereignis = 'SessionImported';
+      echo $hoert[$ereignis];
+    optionen:
+    - SessionImported
+    - CalculateLoad
+    - handle
+    richtig: 1
+  - typ: fehler_finden
+    anweisung: Tippe die Zeile an, bei der Laravel das Event nicht erkennt.
+    erklaerung: Ohne Typhinweis weiß Laravel nicht, auf welches Event der Listener hört.
+    code:
+    - class CalculateLoad
+    - '{'
+    - '    public function handle($event): void'
+    - '    {'
+    - '    }'
+    - '}'
+    fehlerzeile: 3
+- titel: Events auslösen
+  schwierigkeit: 2
+  inhalt: |
+    Ausgelöst wird das Event dort, wo es passiert, zum Beispiel im Import:
+
+    ```php
+    use App\Events\SessionImported;
+    use App\Models\TrainingSession;
+
+    $session = TrainingSession::create($werte);
+
+    SessionImported::dispatch($session);
+    ```
+
+    * `SessionImported::dispatch($session)` ruft laut Doku den Konstruktor des Events mit diesen
+      Argumenten auf und löst es aus. Möglich macht das das Trait `Dispatchable`.
+    * Es gibt auch `dispatchIf($bedingung, ...)` und `dispatchUnless($bedingung, ...)`. Dann wird
+      das Event nur unter dieser Bedingung ausgelöst.
+    * **Abhängigkeiten im Listener:** Listener werden laut Doku über den Service Container
+      (Woche 6) erzeugt. Abhängigkeiten im Konstruktor werden automatisch eingesetzt.
+    * **Weitergabe stoppen:** Gibt `handle` `false` zurück, wird das Event laut Doku nicht an die
+      weiteren Listener weitergegeben.
+
+    **Von Hand eintragen:** Falls die automatische Erkennung nicht passt, trägst du einen Listener
+    in `boot()` des `AppServiceProvider` ein:
+
+    ```php
+    use App\Events\SessionImported;
+    use App\Listeners\CalculateLoad;
+    use Illuminate\Support\Facades\Event;
+
+    Event::listen(SessionImported::class, CalculateLoad::class);
+    ```
+
+    **Nicht doppelt:** Findet Laravel einen Listener automatisch und du trägst ihn zusätzlich von
+    Hand ein, ist das unnötig. Ob der Listener dann doppelt läuft, beschreibt die Doku nicht.
+    Entscheide dich deshalb für einen Weg (Faustregel dieser Lektion, kein Doku-Beleg).
+
+    **Bild:** `dispatch` ist der Knopf an der Klingel. Wer den Knopf drückt, muss nicht
+    hinterhergehen.
+  quiz:
+  - frage: Wie löst du das Event `SessionImported` mit der Einheit `$session` aus?
+    erklaerung: Mit `SessionImported::dispatch($session)`, bereitgestellt durch das Trait `Dispatchable`.
+    antworten:
+    - text: '`Gate::authorize(SessionImported::class);`'
+      richtig: false
+    - text: '`SessionImported::dispatch($session);`'
+      richtig: true
+    - text: '`RateLimiter::for(''SessionImported'');`'
+      richtig: false
+  - frage: Was bewirkt `return false;` in der Methode `handle` eines Listeners?
+    erklaerung: Die Weitergabe an weitere Listener wird gestoppt.
+    antworten:
+    - text: Das Event wird nicht mehr an weitere Listener weitergegeben.
+      richtig: true
+    - text: Das Event wird gelöscht und neu gestartet.
+      richtig: false
+    - text: Die Datenbank wird zurückgerollt.
+      richtig: false
+  - frage: Wie bekommt ein Listener Abhängigkeiten, zum Beispiel einen Service?
+    erklaerung: Listener werden über den Service Container erzeugt, Abhängigkeiten im Konstruktor werden
+      eingesetzt.
+    antworten:
+    - text: Sie müssen in jeder Anfrage per Hand erzeugt werden.
+      richtig: false
+    - text: Gar nicht, Listener haben keine Abhängigkeiten.
+      richtig: false
+    - text: Über den Service Container, automatisch im Konstruktor
+      richtig: true
+  aufgaben:
+  - typ: begriff_finden
+    anweisung: Welches Wort ist gemeint?
+    erklaerung: '`dispatch` löst ein Event aus.'
+    beschreibung: Der Methodenname, mit dem ein Event ausgelöst wird.
+    begriff: dispatch
+    modus: auswahl
+    optionen:
+    - dispatch
+    - handle
+    - authorize
+  - typ: ausgabe_vorhersagen
+    anweisung: Was gibt dieser Code aus?
+    erklaerung: Die Bedingung ist `false`, also kommt der zweite Text.
+    code: |-
+      $bedingung = false;
+      echo $bedingung ? 'ausgelöst' : 'nicht ausgelöst';
+    optionen:
+    - ausgelöst
+    - nicht ausgelöst
+    - 'false'
+    richtig: 1
+  - typ: fehler_finden
+    anweisung: Tippe die Zeile an, die beim Auslösen etwas Wichtiges vergisst.
+    erklaerung: Der Konstruktor des Events verlangt die Einheit. `dispatch()` ohne Argument schlägt fehl.
+    code:
+    - $session = TrainingSession::create($werte);
+    - SessionImported::dispatch();
+    fehlerzeile: 2
+- titel: Events und Transaktionen
+  schwierigkeit: 2
+  inhalt: |
+    In Woche 12 hast du gelernt: Eine Transaktion speichert alles oder nichts. Jetzt kommt eine
+    Falle. Löst du ein Event **innerhalb** der Transaktion aus, laufen die Listener sofort, auch
+    wenn die Transaktion später zurückgerollt wird:
+
+    ```php
+    use App\Events\SessionImported;
+    use App\Models\TrainingSession;
+    use Illuminate\Support\Facades\DB;
+
+    DB::transaction(function () use ($werte) {
+        $session = TrainingSession::create($werte);
+        SessionImported::dispatch($session);   // Listener laufen jetzt schon
+        // ... hier könnte noch ein Fehler kommen
+    });
+    ```
+
+    Ein Listener würde dann mit einer Einheit arbeiten, die es nach dem Rollback gar nicht gibt.
+    Dass der Listener sofort läuft, ist eine Folgerung dieser Lektion. Die Doku beschreibt nur die
+    Lösung.
+
+    **Lösung der Doku:** Das Event implementiert das Interface `ShouldDispatchAfterCommit`. Laut
+    Doku wird es dann erst ausgelöst, wenn die aktuelle Datenbank-Transaktion festgeschrieben ist.
+    Schlägt die Transaktion fehl, wird das Event verworfen. Läuft gar keine Transaktion, wird es laut
+    Doku sofort ausgelöst.
+
+    ```php
+    namespace App\Events;
+
+    use App\Models\TrainingSession;
+    use Illuminate\Contracts\Events\ShouldDispatchAfterCommit;
+    use Illuminate\Foundation\Events\Dispatchable;
+    use Illuminate\Queue\SerializesModels;
+
+    class SessionImported implements ShouldDispatchAfterCommit
+    {
+        use Dispatchable, SerializesModels;
+
+        public function __construct(public TrainingSession $session)
+        {
+        }
+    }
+    ```
+
+    **Andere Lösung (Folgerung):** Du löst das Event einfach erst **nach** dem Ende von
+    `DB::transaction(...)` aus.
+
+    **Datensparsamkeit (Faustregel, kein Doku-Beleg):** Pack nur ins Event, was die Listener
+    brauchen. Passwörter, Tokens und andere Geheimnisse haben dort nichts verloren. Jeder Listener
+    kann sie lesen.
+
+    **Weiter in Woche 20:** Die Doku nennt auch Listener, die in einer Warteschlange laufen
+    (`ShouldQueue`). Das lernst du in der nächsten Woche.
+
+    **Bild:** Erst die Unterschrift unter den Vertrag, dann die Pressemitteilung. Eine Meldung
+    vorab kann man nicht zurückholen.
+  quiz:
+  - frage: Welches Interface löst ein Event erst nach dem Festschreiben der Transaktion aus?
+    erklaerung: '`ShouldDispatchAfterCommit`.'
+    antworten:
+    - text: '`ShouldDispatchAfterCommit`'
+      richtig: true
+    - text: '`ShouldQueue`'
+      richtig: false
+    - text: '`Dispatchable`'
+      richtig: false
+  - frage: Was passiert laut Doku mit so einem Event, wenn die Transaktion fehlschlägt?
+    erklaerung: Das Event wird verworfen.
+    antworten:
+    - text: Es wird trotzdem ausgelöst.
+      richtig: false
+    - text: Es wird doppelt ausgelöst.
+      richtig: false
+    - text: Es wird verworfen.
+      richtig: true
+  - frage: Was gehört (Faustregel) in ein Event?
+    erklaerung: Nur, was die Listener brauchen. Geheimnisse gehören nicht hinein.
+    antworten:
+    - text: Alle Daten, die es im System gibt
+      richtig: false
+    - text: Nur die Daten, die die Listener brauchen
+      richtig: true
+    - text: Möglichst Passwörter und Tokens
+      richtig: false
+  aufgaben:
+  - typ: begriff_finden
+    anweisung: Welches Wort ist gemeint?
+    erklaerung: Der Commit schreibt eine Transaktion endgültig fest.
+    beschreibung: Das endgültige Festschreiben einer Transaktion.
+    begriff: Commit
+    modus: auswahl
+    optionen:
+    - Commit
+    - Listener
+    - Policy
+  - typ: ausgabe_vorhersagen
+    anweisung: Was gibt dieser Code aus?
+    erklaerung: Die Transaktion ist fehlgeschlagen, das Event wird verworfen.
+    code: |-
+      $erfolg = false;
+      echo $erfolg ? 'Event ausgelöst' : 'verworfen';
+    optionen:
+    - verworfen
+    - Event ausgelöst
+    - 'false'
+    richtig: 0
+  - typ: fehler_finden
+    anweisung: Das Event hat kein `ShouldDispatchAfterCommit`. Tippe die Zeile an, die bei einem Rollback
+      trotzdem alle Listener startet.
+    erklaerung: Zeile 3 löst das Event schon innerhalb der Transaktion aus. Die Listener laufen sofort.
+    code:
+    - DB::transaction(function () use ($werte) {
+    - '    $session = TrainingSession::create($werte);'
+    - '    SessionImported::dispatch($session);'
+    - '});'
+    fehlerzeile: 3
+- titel: Events testen und Fallstricke
+  schwierigkeit: 3
+  inhalt: |
+    Wie prüfst du, ob dein Import das Event wirklich auslöst? Laravel bringt dafür `Event::fake()`
+    mit (vertieft in Woche 23):
+
+    ```php
+    use App\Events\SessionImported;
+    use Illuminate\Support\Facades\Event;
+
+    Event::fake();
+
+    // ... hier den Import ausführen ...
+
+    Event::assertDispatched(SessionImported::class);
+    ```
+
+    * `Event::fake()` verhindert laut Doku, dass Listener ausgeführt werden. Das Event wird nur
+      festgehalten.
+    * `Event::assertDispatched(...)` prüft, dass das Event ausgelöst wurde. Mit einer Zahl als
+      zweitem Argument prüfst du, wie oft.
+    * `Event::assertNotDispatched(...)` prüft, dass es **nicht** ausgelöst wurde, zum Beispiel
+      nach einem fehlgeschlagenen Import.
+    * `Event::assertListening(SessionImported::class, CalculateLoad::class)` prüft, dass der
+      Listener für das Event eingetragen ist.
+    * Einen Listener testest du laut Doku direkt, indem du seine Methode `handle` aufrufst.
+
+    **Typische Fehler:**
+
+    * Der Listener hat keinen Typhinweis, und Laravel kennt sein Event nicht. Mit `event:list`
+      prüfst du, ob dein Listener registriert ist.
+    * Das Event wird ausgelöst, bevor die Transaktion fertig ist (Kapitel 4).
+    * Im Event stehen Daten, die niemand braucht.
+    * Der Test prüft `assertNotDispatched`, obwohl der Import das Event auslösen soll.
+
+    **Zum Abschluss der Woche:** Der Projekttag ist diesmal kein neuer Angriff. Er dient der
+    **Wiederholung** der schwächsten Themen. Das steht so im Wochenplan.
+
+    **Bild:** Ein Fahrtenschreiber im Lieferwagen. Er zeigt, ob die Fahrt wirklich stattgefunden
+    hat.
+  quiz:
+  - frage: Was bewirkt `Event::fake()` laut Doku?
+    erklaerung: Es verhindert, dass Listener ausgeführt werden, und hält die Events fest.
+    antworten:
+    - text: Es löscht alle Events dauerhaft.
+      richtig: false
+    - text: Listener werden nicht ausgeführt, Events werden nur festgehalten.
+      richtig: true
+    - text: Es schreibt alle Events ins Log.
+      richtig: false
+  - frage: Wie prüfst du im Test, dass ein Event ausgelöst wurde?
+    erklaerung: Mit `Event::assertDispatched(...)`.
+    antworten:
+    - text: '`Event::assertDispatched(SessionImported::class);`'
+      richtig: true
+    - text: '`Event::assertNotDispatched(SessionImported::class);`'
+      richtig: false
+    - text: '`Event::listen(SessionImported::class);`'
+      richtig: false
+  - frage: Wie testest du einen Listener laut Doku direkt?
+    erklaerung: Indem du seine Methode `handle` aufrufst.
+    antworten:
+    - text: Indem du die Datenbank neu aufbaust
+      richtig: false
+    - text: Gar nicht, Listener sind nicht testbar
+      richtig: false
+    - text: Indem du seine Methode `handle` direkt aufrufst
+      richtig: true
+  aufgaben:
+  - typ: begriff_finden
+    anweisung: Welches Wort ist gemeint?
+    erklaerung: '`assertDispatched` prüft, dass ein Event ausgelöst wurde.'
+    beschreibung: Der Name der Prüfung im Test, dass ein Event ausgelöst wurde.
+    begriff: assertDispatched
+    modus: auswahl
+    optionen:
+    - assertDispatched
+    - dispatchIf
+    - authorize
+  - typ: ausgabe_vorhersagen
+    anweisung: Was gibt dieser Code aus?
+    erklaerung: Zwei der drei ausgelösten Events sind `SessionImported`.
+    code: |-
+      $ausgeloest = ['SessionImported', 'Anderes', 'SessionImported'];
+      $treffer = 0;
+      foreach ($ausgeloest as $name) {
+          if ($name === 'SessionImported') {
+              $treffer++;
+          }
+      }
+      echo $treffer;
+    optionen:
+    - '1'
+    - '3'
+    - '2'
+    richtig: 2
+  - typ: fehler_finden
+    anweisung: Der Test soll prüfen, dass der Import das Event auslöst. Tippe die falsche Zeile an.
+    erklaerung: Zeile 3 prüft das Gegenteil. Es muss `assertDispatched` heißen.
+    code:
+    - Event::fake();
+    - $importer->run($datei);
+    - Event::assertNotDispatched(SessionImported::class);
+    fehlerzeile: 3
+test:
+  zeitlimit_minuten: 30
+  fragen:
+  - frage: Was ist ein Event laut Doku im Kern?
+    erklaerung: Ein Datenbehälter für die Informationen zum Ereignis.
+    antworten:
+    - text: Ein Datenbehälter mit den Informationen zum Ereignis
+      richtig: true
+    - text: Eine Tabelle in der Datenbank
+      richtig: false
+    - text: Eine Route
+      richtig: false
+  - frage: Was macht ein Listener?
+    erklaerung: Er reagiert auf ein Event.
+    antworten:
+    - text: Er schützt eine Route mit einem Token.
+      richtig: false
+    - text: Er legt eine Spalte in der Tabelle an.
+      richtig: false
+    - text: Er reagiert auf ein Event.
+      richtig: true
+  - frage: Welcher Befehl erzeugt ein Event?
+    erklaerung: '`php artisan make:event`.'
+    antworten:
+    - text: '`php artisan make:policy SessionImported`'
+      richtig: false
+    - text: '`php artisan make:event SessionImported`'
+      richtig: true
+    - text: '`php artisan migrate:event`'
+      richtig: false
+  - frage: Welche Option verknüpft `make:listener` mit dem Event?
+    erklaerung: '`--event`.'
+    antworten:
+    - text: '`--model=SessionImported`'
+      richtig: false
+    - text: '`--event=SessionImported`'
+      richtig: true
+    - text: '`--table=SessionImported`'
+      richtig: false
+  - frage: Wo sucht Laravel standardmäßig nach Listenern?
+    erklaerung: Im Ordner `Listeners` der Anwendung.
+    antworten:
+    - text: Im Ordner `Listeners`
+      richtig: true
+    - text: Im Ordner `database`
+      richtig: false
+    - text: Im Ordner `public`
+      richtig: false
+  - frage: Welche Methodennamen erkennt Laravel in einem Listener?
+    erklaerung: Methoden, deren Name mit `handle` oder `__invoke` beginnt.
+    antworten:
+    - text: '`listen` oder `execute`'
+      richtig: false
+    - text: '`run` oder `start`'
+      richtig: false
+    - text: '`handle` oder `__invoke`'
+      richtig: true
+  - frage: Woher weiß Laravel, auf welches Event ein Listener hört?
+    erklaerung: Aus dem Typhinweis des Parameters.
+    antworten:
+    - text: Aus dem Typhinweis des Parameters
+      richtig: true
+    - text: Aus dem Dateinamen
+      richtig: false
+    - text: Aus der Reihenfolge in `composer.json`
+      richtig: false
+  - frage: Mit welchem Befehl zeigst du alle Listener an?
+    erklaerung: '`php artisan event:list`.'
+    antworten:
+    - text: '`php artisan route:list`'
+      richtig: false
+    - text: '`php artisan listener:show`'
+      richtig: false
+    - text: '`php artisan event:list`'
+      richtig: true
+  - frage: Wie löst du ein Event aus?
+    erklaerung: Mit `dispatch` direkt auf der Event-Klasse, hier `SessionImported::dispatch($session)`.
+    antworten:
+    - text: '`SessionImported::handle($session);`'
+      richtig: false
+    - text: '`SessionImported::dispatch($session);`'
+      richtig: true
+    - text: '`Gate::authorize($session);`'
+      richtig: false
+  - frage: Welches Trait stellt `dispatch` bereit?
+    erklaerung: '`Dispatchable`.'
+    antworten:
+    - text: '`SerializesModels`'
+      richtig: false
+    - text: '`Dispatchable`'
+      richtig: true
+    - text: '`HasApiTokens`'
+      richtig: false
+  - frage: Was bewirkt `return false;` in `handle`?
+    erklaerung: Weitere Listener bekommen das Event nicht mehr.
+    antworten:
+    - text: Weitere Listener bekommen das Event nicht mehr.
+      richtig: true
+    - text: Das Event wird zurückgerollt.
+      richtig: false
+    - text: Die Anfrage antwortet mit 403.
+      richtig: false
+  - frage: Welches Interface löst ein Event erst nach dem Commit aus?
+    erklaerung: '`ShouldDispatchAfterCommit`.'
+    antworten:
+    - text: '`ShouldQueue`'
+      richtig: false
+    - text: '`Dispatchable`'
+      richtig: false
+    - text: '`ShouldDispatchAfterCommit`'
+      richtig: true
+  - frage: Was passiert mit so einem Event bei fehlgeschlagener Transaktion?
+    erklaerung: Es wird verworfen.
+    antworten:
+    - text: Es wird verworfen.
+      richtig: true
+    - text: Es wird trotzdem ausgelöst.
+      richtig: false
+    - text: Es wird doppelt ausgelöst.
+      richtig: false
+  - frage: Wie prüfst du im Test, dass ein Event ausgelöst wurde?
+    erklaerung: Mit `Event::assertDispatched`.
+    antworten:
+    - text: '`Event::assertNotDispatched(SessionImported::class);`'
+      richtig: false
+    - text: '`Event::forget(SessionImported::class);`'
+      richtig: false
+    - text: '`Event::assertDispatched(SessionImported::class);`'
+      richtig: true
+  - frage: Was verhindert `Event::fake()`?
+    erklaerung: Es verhindert, dass Listener ausgeführt werden.
+    antworten:
+    - text: Dass Events ausgelöst werden können
+      richtig: false
+    - text: Dass Listener ausgeführt werden
+      richtig: true
+    - text: Dass Tests laufen
+      richtig: false
