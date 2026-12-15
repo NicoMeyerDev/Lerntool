@@ -30,6 +30,11 @@ projekttag:
     - Vor `php artisan migrate:fresh` prüfst du, dass deine Konfiguration auf die lokale
       Übungs-Datenbank zeigt. Der Befehl löscht alle Tabellen.
 
+    `RuntimeException` und `Exception` sind Klassen der globalen PHP-Ebene. In einer Datei mit
+    eigenem Namensraum (wie `App\Services`) brauchst du dafür oben `use RuntimeException;`
+    (oder du schreibst `\RuntimeException`), sonst sucht PHP die Klasse im eigenen Namensraum
+    und meldet „Class not found“. Die Fassade `DB` braucht `use Illuminate\Support\Facades\DB;`.
+
     **Aufgabe 1 – Import ohne Schutz:** Ergänze in den Modellen `TrainingSession` und
     `Measurement` je eine Liste erlaubter Felder, zum Beispiel
     `#[Fillable(['datum', 'minuten', 'durchschnittspuls'])]` und
@@ -37,7 +42,7 @@ projekttag:
     einen erfundenen Spieler an (Kürzel `AB`). Schreibe dann in einem Service eine Methode
     `importiere(int $playerId, string $datum, array $werte)`. Sie speichert eine Einheit mit dem
     Datum `2000-01-01` (Minuten und Durchschnittspuls erfindest du) und zu jedem Wert eine Zeile
-    in `measurements`. Wirf mit `throw new RuntimeException('Puls unmöglich');`, sobald ein Wert
+    in `measurements`. Wirf mit `throw new RuntimeException('Puls unmöglich');` (mit `use RuntimeException;` oben), sobald ein Wert
     über 250 liegt.
 
     **Aufgabe 2 – Abbruch auslösen:** Rufe die Methode in `php artisan tinker` mit der `id` des
@@ -46,14 +51,14 @@ projekttag:
     steht nach dem Fehler in den Tabellen? Schreibe es in einem Satz auf.
 
     **Aufgabe 3 – Ausfallsicher machen:** Räume lokal mit `php artisan migrate:fresh` auf und
-    lege den Spieler in tinker neu an. Packe die Schreibbefehle in
+    lege den Spieler in tinker neu an. Ergänze `use Illuminate\Support\Facades\DB;` und packe die Schreibbefehle in
     `DB::transaction(function () use ($playerId, $datum, $werte) { ... });` und wiederhole
     Aufgabe 2. Was zählst du jetzt?
 
     **Aufgabe 4 – Fehler abfangen:** Baue `POST /api/import`. Der Controller ruft den Service
-    auf und fängt die `RuntimeException` außerhalb der Transaktion ab. Er antwortet dann mit
+    auf und fängt die `RuntimeException` (auch hier mit `use RuntimeException;`) außerhalb der Transaktion ab. Er antwortet dann mit
     `response()->json(['fehler' => 'Import abgebrochen'], 422)`. Prüfe mit
-    `curl -X POST -H "Accept: application/json" -H "Content-Type: application/json" -d '{"player_id":1,"datum":"2000-01-01","werte":[150,300]}' <Adresse>`,
+    `curl -X POST -H "Accept: application/json" -d "player_id=1" -d "datum=2000-01-01" -d "werte[]=150" -d "werte[]=300" http://127.0.0.1:8000/api/import`,
     dass du diese Antwort bekommst und keine Exception-Meldung mit Dateipfaden. Entferne den
     Endpunkt danach wieder und prüfe mit `git status`, dass er nicht eingecheckt wird.
 
@@ -259,7 +264,8 @@ abschnitte:
 
       **Der Fallstrick:** Fängst du die Exception **innerhalb** der Funktion ab und wirfst sie
       nicht weiter, endet die Funktion normal. Laravel sieht dann keinen Fehler und schreibt die
-      bisherigen Zeilen fest. Das ist eine Folgerung aus der Regel oben, kein eigener Satz der
+      bisherigen Zeilen fest. Das gilt für Fehler aus PHP-Code wie `throw new RuntimeException`;
+      bei einem abgefangenen SQL-Fehler ist es nicht belegt. Das ist eine Folgerung aus der Regel oben, kein eigener Satz der
       Laravel-Doku. Die Django-Doku warnt vor demselben Fehler: Fange Fehler außerhalb des
       Blocks ab. Der halbe Import ist wieder da.
 
@@ -355,7 +361,7 @@ abschnitte:
       * `DB::rollBack()` nimmt alle Änderungen zurück.
 
       `Exception` ist die Oberklasse der Fehler dieser Art, `catch (Exception $e)` fängt also alle
-      ab. Nach dem Zurücknehmen reichst du den Fehler mit `throw $e;` weiter, damit der Aufrufer
+      Exceptions ab (mit `use Exception;` oder `\Exception` im Namensraum). Nach dem Zurücknehmen reichst du den Fehler mit `throw $e;` weiter, damit der Aufrufer
       ihn sieht. Das ist mehr Handarbeit. Vergisst du `commit` oder `rollBack`, bleibt die Transaktion
       offen (eine Folgerung, kein Satz der Doku). **Faustregel (kein Doku-Beleg):** Nimm für den Alltag `DB::transaction` mit Funktion.
       Dort kann dir das Zurücknehmen nicht durchrutschen.

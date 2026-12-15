@@ -442,3 +442,11 @@ Grundlage: `docs/NEUPLANUNG_2027.md`. Sie ergänzt die `CLAUDE.md`. Wo beide sic
 - **`constrained()`:** Die Lektion sagt, es lege eine Fremdschlüssel-Regel an. Dass die Datenbank sie durchsetzt, ist in der Laravel-Doku nicht ausdrücklich belegt.
 - **Faustregeln gekennzeichnet:** „Nie `$request->all()` an `create`“, „`with` meistens besser“ und „Rechte setzt nur eigener Code“ stehen als Faustregel ohne Doku-Beleg.
 - **Prüfung:** Drei Review-Runden, `quellenpruefer` und `reviewer` haben freigegeben.
+
+## 2026-12-15 – G13 Woche 12 (Stufe 2)
+
+- **Projekttag-Leitplanken:** Nur lokale Übungs-Datenbank mit erfundenen Daten. `migrate:fresh` erst nach Prüfung der Konfiguration. Der Endpunkt ohne Eingabeprüfung läuft nur lokal und wird danach entfernt (`git status` prüfen). Tests, die Tabellen leeren, laufen nur gegen eine eigene Test-Datenbank.
+- **Namensräume:** Aufgaben und Beispiele nennen die nötigen `use`-Zeilen (`RuntimeException`, `Exception`, `DB`) beziehungsweise `\RuntimeException`.
+- **Gekennzeichnete Folgerungen:** „Verschluckter Fehler schreibt fest“ gilt für PHP-Exceptions. Für abgefangene SQL-Fehler (zum Beispiel PostgreSQL) ist es nicht belegt und im Text so vermerkt. Faustregeln ohne Doku-Beleg sind markiert.
+- **curl-Beispiel:** Formularfelder mit doppelten Anführungszeichen und feste lokale Adresse, damit es unter Windows läuft.
+- **Prüfung:** `quellenpruefer` hat freigegeben. Der `reviewer` hat in Runde 1 (Namensräume, curl, Doku) ÜBERARBEITEN verlangt. Die Punkte sind umgesetzt, die erneute Prüfung steht aus.
