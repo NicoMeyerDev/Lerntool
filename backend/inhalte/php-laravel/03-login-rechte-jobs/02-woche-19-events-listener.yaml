@@ -37,9 +37,12 @@ projekttag:
     Event nach einem erfolgreichen Import aus (Kapitel 3 und 4). Lasse den Listener einen kurzen
     Eintrag ins Log schreiben, zum Beispiel
     `Log::info('Einheit importiert: {id}', ['id' => $event->session->id]);` mit
-    `use Illuminate\Support\Facades\Log;`. Wo deine Logdatei liegt, steht in
+    `use Illuminate\Support\Facades\Log;`. Ob der Platzhalter `{id}` in deinem Projekt ersetzt wird, siehst du im Log. Wo deine Logdatei liegt, steht in
     `config/logging.php`. Prüfe mit `php artisan event:list`, dass dein Listener erscheint, und
-    führe einen Import mit erfundenen Daten aus.
+    führe einen Import mit erfundenen, gültigen Daten aus. Das Event
+    `SessionImported` aus Kapitel 4 soll dabei `ShouldDispatchAfterCommit` implementieren. Führe
+    danach einen zweiten Import mit absichtlich ungültigen, erfundenen Daten aus. Er muss
+    scheitern, und im Log darf kein neuer Eintrag „Einheit importiert“ erscheinen.
 
     **Aufgabe 4 – Prüfliste:** Beantworte und notiere Befunde (Befund, Ort, Schwere, Maßnahme):
 
@@ -48,8 +51,8 @@ projekttag:
     - Stehen im Event oder im Log keine Passwörter, Tokens oder anderen Geheimnisse?
     - Löst ein fehlgeschlagener Import kein Event aus?
 
-    **Aufgabe 5 – Aufräumen:** Entferne Test-Logeinträge mit erfundenen Daten, die du nicht
-    brauchst, und lösche Testdatensätze. Prüfe mit `git status`, dass keine Zugangsdaten in
+    **Aufgabe 5 – Aufräumen:** Lösche die Testzeilen mit erfundenen Daten aus deiner Logdatei und
+    entferne die Testdatensätze aus der Datenbank. Prüfe mit `git status`, dass keine Zugangsdaten in
     Dateien stehen.
 abschnitte:
 - titel: Warum Events und Listener?
@@ -174,7 +177,7 @@ abschnitte:
 
     * Das Trait `Dispatchable` stellt die Methode `dispatch` bereit (Kapitel 3).
     * `SerializesModels` sorgt laut Doku dafür, dass Eloquent-Modelle im Event sauber
-      serialisiert werden.
+      serialisiert werden. Wichtig wird das vermutlich erst ab Woche 20 (Folgerung).
     * Das `public` im Konstruktor (Constructor Promotion, Woche 3) macht die Einheit zur
       öffentlichen Eigenschaft `$event->session`.
 
@@ -195,8 +198,8 @@ abschnitte:
     ```
 
     **Wie Laravel den Listener findet:** Laut Doku durchsucht Laravel standardmäßig den Ordner
-    `Listeners`. Eine Methode, die `handle` oder `__invoke` heißt, wird als Listener
-    registriert. Für welches Event, ergibt sich aus dem **Typhinweis** des Parameters (hier
+    `Listeners`. Eine Methode, deren Name mit `handle` oder `__invoke` beginnt, wird als
+    Listener registriert. Für welches Event, ergibt sich aus dem **Typhinweis** des Parameters (hier
     `SessionImported`). Ohne Typhinweis weiß Laravel das nicht (Folgerung).
 
     Mit `php artisan event:list` siehst du alle registrierten Listener.
@@ -300,8 +303,8 @@ abschnitte:
     ```
 
     **Nicht doppelt:** Findet Laravel einen Listener automatisch und du trägst ihn zusätzlich von
-    Hand ein, wäre das doppelte Arbeit. Entscheide dich für einen Weg (Faustregel dieser
-    Lektion, kein Doku-Beleg).
+    Hand ein, ist das unnötig. Ob der Listener dann doppelt läuft, beschreibt die Doku nicht.
+    Entscheide dich deshalb für einen Weg (Faustregel dieser Lektion, kein Doku-Beleg).
 
     **Bild:** `dispatch` ist der Knopf an der Klingel. Wer den Knopf drückt, muss nicht
     hinterhergehen.
@@ -371,6 +374,10 @@ abschnitte:
     wenn die Transaktion später zurückgerollt wird:
 
     ```php
+    use App\Events\SessionImported;
+    use App\Models\TrainingSession;
+    use Illuminate\Support\Facades\DB;
+
     DB::transaction(function () use ($werte) {
         $session = TrainingSession::create($werte);
         SessionImported::dispatch($session);   // Listener laufen jetzt schon
@@ -384,7 +391,8 @@ abschnitte:
 
     **Lösung der Doku:** Das Event implementiert das Interface `ShouldDispatchAfterCommit`. Laut
     Doku wird es dann erst ausgelöst, wenn die aktuelle Datenbank-Transaktion festgeschrieben ist.
-    Schlägt die Transaktion fehl, wird das Event verworfen.
+    Schlägt die Transaktion fehl, wird das Event verworfen. Läuft gar keine Transaktion, wird es laut
+    Doku sofort ausgelöst.
 
     ```php
     namespace App\Events;
@@ -499,14 +507,14 @@ abschnitte:
       zweitem Argument prüfst du, wie oft.
     * `Event::assertNotDispatched(...)` prüft, dass es **nicht** ausgelöst wurde, zum Beispiel
       nach einem fehlgeschlagenen Import.
-    * `Event::assertListening(Event::class, Listener::class)` prüft, dass ein Listener eingetragen
-      ist.
+    * `Event::assertListening(SessionImported::class, CalculateLoad::class)` prüft, dass der
+      Listener für das Event eingetragen ist.
     * Einen Listener testest du laut Doku direkt, indem du seine Methode `handle` aufrufst.
 
     **Typische Fehler:**
 
-    * Der Listener hat keinen Typhinweis, und Laravel kennt sein Event nicht. `event:list`
-      zeigt es sofort.
+    * Der Listener hat keinen Typhinweis, und Laravel kennt sein Event nicht. Mit `event:list`
+      prüfst du, ob dein Listener registriert ist.
     * Das Event wird ausgelöst, bevor die Transaktion fertig ist (Kapitel 4).
     * Im Event stehen Daten, die niemand braucht.
     * Der Test prüft `assertNotDispatched`, obwohl der Import das Event auslösen soll.
@@ -629,7 +637,7 @@ test:
     - text: Im Ordner `public`
       richtig: false
   - frage: Welche Methodennamen erkennt Laravel in einem Listener?
-    erklaerung: Methoden, die `handle` oder `__invoke` heißen.
+    erklaerung: Methoden, deren Name mit `handle` oder `__invoke` beginnt.
     antworten:
     - text: '`listen` oder `execute`'
       richtig: false

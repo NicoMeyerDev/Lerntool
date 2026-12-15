@@ -512,4 +512,4 @@ Grundlage: `docs/NEUPLANUNG_2027.md`. Sie ergänzt die `CLAUDE.md`. Wo beide sic
 - **Weggelassen, weil nicht belegt:** der Standardpfad der Logdatei (die Doku nennt `storage_path('logs/laravel.log')` nur für den Kanal `single`), `LOG_CHANNEL`, die Namen `ShouldHandleEventsAfterCommit` und `afterCommit` sowie der Helfer `event(...)`. Die Lektion verweist für die Logdatei auf `config/logging.php`.
 - **Queue:** `ShouldQueue` wird nur als Ausblick auf Woche 20 erwähnt.
 - **Projekttag:** Der Wochenplan nennt „Wiederholung“. Es gibt keinen neuen Angriff. Der Projekttag lässt die schwächsten Themen aus der Auswertung wiederholen und prüft den Projektschritt (Event nach dem Commit, Typhinweis, keine Geheimnisse im Event oder Log).
-- **Prüfung:** Die Freigaben von `quellenpruefer` und `reviewer` stehen noch aus.
+- **Prüfung Runde 1:** `quellenpruefer` FREIGABE (sechs kleine Präzisierungen umgesetzt, u. a. „beginnt mit `handle`“), `reviewer` ÜBERARBEITEN (use-Zeilen im Transaktionsbeispiel, Projekttag mit fehlgeschlagenem Import und `ShouldDispatchAfterCommit`, Test mit genauer Schwierigkeitsfolge). Umgesetzt. Runde 2 steht aus.

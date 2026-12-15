@@ -57,7 +57,7 @@ def test_woche_19_startmaske_und_kapitel(woche_19: m.Lektion) -> None:
         "Events testen und Fallstricke",
     ]
     stufen = [k.schwierigkeit for k in kapitel]
-    assert stufen == sorted(stufen)
+    assert stufen == [1, 1, 2, 2, 3]
     assert woche_19.quellen.count() >= 5
     assert all(q.url.startswith(QUELLEN_PRAEFIXE) for q in woche_19.quellen.all())
 
