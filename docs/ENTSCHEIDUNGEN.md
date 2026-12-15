@@ -497,3 +497,11 @@ Grundlage: `docs/NEUPLANUNG_2027.md`. Sie ergänzt die `CLAUDE.md`. Wo beide sic
 - **SPA-Hinweis:** Die Sanctum-Doku rät für die eigene SPA von API-Tokens ab. Die Lektion übt Tokens trotzdem, weil Skripte und `curl.exe` sie nutzen, und sagt das offen.
 - **Zeitunterschied:** Das Login-Beispiel rechnet ohne User keinen Hash. Die Lektion weist darauf hin, statt es zu verschweigen.
 - **Prüfung Runde 1:** `quellenpruefer` NACHBESSERN (Formulierungen zu Brute Force, Argon2id und 72 Byte, Limiter-Text), `reviewer` ÜBERARBEITEN (use-Zeilen, Beispiel lauffähig, Projekttag mit Abmelde-Route und Ablauf, Hash-Cast nicht behauptet). Umgesetzt. Die Seite `/rate-limiting` (nur die `RateLimiter`-Fassade) wurde aus der Quellenliste genommen. Runde 2: `quellenpruefer` und `reviewer` haben freigegeben.
+
+## 2026-12-15 – G14 Woche 18 (Stufe 3)
+
+- **Quellen:** Laravel 13.x Autorisierung (Gates, Policies, Antworten, `before`) und OWASP (IDOR Prevention, Authorization Cheat Sheet, API1:2023 BOLA, API5:2023 BFLA). Die Seiten wurden vor dem Schreiben gelesen.
+- **Weggelassen, weil nicht belegt:** `$this->authorize(...)` im Controller und `authorizeResource` (in den gelesenen Abschnitten nicht dokumentiert) sowie ein Laravel-Beispiel für „nur eigene Datensätze abfragen“. Die Übertragung des OWASP-Beispiels (Rails) auf Laravel ist im Text als Folgerung gekennzeichnet.
+- **Annahmen der Lektion:** Die Rollen `trainer` und `spieler` liegen in einer Spalte `role` am User, die Tabelle der Einheiten hat eine Spalte `user_id`. Beides ist im Text als Annahme gekennzeichnet und wird im Projekttag per Migration angelegt.
+- **Projekttag:** Die Lücke wird nur lokal und nur kurz mit einer unsicheren Route gezeigt, dann mit einer Policy geschlossen, die Route wieder entfernt und alles aufgeräumt.
+- **Prüfung:** Die Freigaben von `quellenpruefer` und `reviewer` stehen noch aus.
