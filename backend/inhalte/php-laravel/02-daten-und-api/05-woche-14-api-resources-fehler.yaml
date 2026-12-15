@@ -21,9 +21,11 @@ quellen:
 - titel: OWASP – Cross Site Scripting Prevention Cheat Sheet
   url: https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html
 - titel: OWASP – Cross Site Scripting (XSS)
-  url: https://owasp.org/www-community/attacks/xss/
+  url: https://community.owasp.org/attacks/xss
 - titel: MDN – Cross-site scripting (XSS)
   url: https://developer.mozilla.org/en-US/docs/Web/Security/Attacks/XSS
+- titel: Django REST Framework – Serializers
+  url: https://www.django-rest-framework.org/api-guide/serializers/
 - titel: React – dangerouslySetInnerHTML
   url: https://react.dev/reference/react-dom/components/common#dangerously-setting-the-inner-html
 projekttag:
@@ -38,6 +40,7 @@ projekttag:
       zurück. Auf einem erreichbaren Server nie. Die `.env` änderst du selbst, ich fasse sie nicht an.
     - Der Test-Text für XSS ist harmlos: `<b>fett</b>`. Kein Skript, keine fremden Adressen, nie
       gegen Seiten anderer Leute.
+    - Bei `APP_DEBUG=true` gibst du keine Bilder der Fehlerseite weiter, dort können Konfigurationswerte stehen.
     - Die Fehler-Route und die Blade-Seite sind nur zum Üben. Entferne sie danach und prüfe mit
       `git status`, dass sie nicht eingecheckt werden.
     - In Dateien mit Namensraum brauchst du die nötigen `use`-Zeilen (`Request`, `JsonResource`,
@@ -65,8 +68,8 @@ projekttag:
     Meldung mit Status 404 kommt.
 
     **Aufgabe 5 – Gespeichert und ausgegeben:** Lege in `php artisan tinker` einen erfundenen
-    Spieler mit dem Kürzel `<b>AB</b>` an. Baue eine kleine Blade-Seite, die das Kürzel einmal
-    mit `{{ }}` und einmal mit `{!! !!}` ausgibt. Beobachte im Browser, was jeweils zu sehen ist,
+    Spieler mit dem Kürzel `<b>AB</b>` an. Baue eine kleine Blade-Seite (eine Route in `routes/web.php`, die eine View zurückgibt), die
+    das Kürzel einmal mit `{{ }}` und einmal mit `{!! !!}` ausgibt. Beobachte im Browser, was jeweils zu sehen ist,
     und schreibe in zwei Sätzen auf, warum `{{ }}` hier schützt. Entferne die Seite und den
     Spieler danach.
 abschnitte:
@@ -291,8 +294,8 @@ abschnitte:
     * `whenLoaded('measurements')`: Die Beziehung steht nur in der Antwort, wenn sie schon
       geladen ist.
 
-    **Warum `whenLoaded`?** Laut Doku verhindert es, dass eine Beziehung ungewollt nachgeladen
-    wird. Der Controller entscheidet mit `with('measurements')` (Woche 11), was geladen wird. So
+    **Warum `whenLoaded`?** Laut Doku lädt `whenLoaded` nichts unnötig nach und macht es
+    leichter, N+1 zu vermeiden. Der Controller entscheidet mit `with('measurements')` (Woche 11), was geladen wird. So
     vermeidest du die vielen kleinen Abfragen des N+1-Problems. Ohne `with` fehlt der Schlüssel
     `messwerte` einfach in der Antwort.
 
@@ -379,6 +382,7 @@ abschnitte:
     `withExceptions` ein. Für eine unbekannte Adresse unter `api/` antwortest du mit JSON:
 
     ```php
+    use Illuminate\Foundation\Configuration\Exceptions;
     use Illuminate\Http\Request;
     use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -396,8 +400,8 @@ abschnitte:
     selbst einen Fehler aus.
 
     **Statuscodes:** Du kennst `422` (Eingabe ungültig, Woche 13). Dazu kommt `404` für „nicht
-    gefunden“. Ein `500` ist ein Fehler im Server selbst. Der Aufrufer bekommt dabei nur eine
-    allgemeine Meldung.
+    gefunden“. Ein `500` ist ein Fehler im Server selbst. Bei `APP_DEBUG=false` bekommt der Aufrufer
+    dabei nur eine allgemeine Meldung (Faustregel, kein genauer Doku-Satz).
 
     **Details gehören ins Log, nicht in die Antwort.** Laravel schreibt Exceptions laut Doku
     nach deiner Logging-Konfiguration in ein Protokoll. Dort suchst du als Entwickler, der
@@ -405,7 +409,8 @@ abschnitte:
     Doku-Beleg.
 
     **Was nie in eine Fehlermeldung gehört (Faustregel):** Dateipfade, SQL-Befehle, Namen von
-    Tabellen, Passwörter, Stacktraces.
+    Tabellen, Passwörter, Stacktraces. Auch die rohe Meldung einer Exception (`$e->getMessage()`, Woche 2) kann
+    solche Angaben enthalten.
   quiz:
   - frage: Welchen Wert hat `APP_DEBUG` in Produktion laut Laravel-Doku?
     erklaerung: In Produktion muss `APP_DEBUG` immer `false` sein.
@@ -447,7 +452,7 @@ abschnitte:
     - Cache
     - Seeder
   - typ: ausgabe_vorhersagen
-    anweisung: Welcher Statuscode ist gemeint?
+    anweisung: Was gibt dieser Code aus?
     erklaerung: 404 steht für „nicht gefunden“.
     code: |-
       $codes = [200 => 'ok', 404 => 'nicht gefunden', 422 => 'Eingabe ungültig'];
@@ -459,11 +464,12 @@ abschnitte:
     richtig: 0
   - typ: fehler_finden
     anweisung: Tippe die Zeile an, die zu viel verrät.
-    erklaerung: Zeile 3 gibt den Dateipfad der Exception an den Aufrufer. Die Details gehören ins Log.
+    erklaerung: Zeile 3 gibt die rohe Meldung der Exception an den Aufrufer. Sie kann Pfade oder SQL enthalten
+      und gehört ins Log.
     code:
     - try {
     - '} catch (RuntimeException $e) {'
-    - '    return response()->json([''fehler'' => $e->getFile()], 500);'
+    - '    return response()->json([''fehler'' => $e->getMessage()], 500);'
     - '}'
     fehlerzeile: 3
 - titel: Gespeicherte Eingaben und XSS
@@ -493,7 +499,9 @@ abschnitte:
     {!! $player->kuerzel !!}
     ```
 
-    * `{{ ... }}` kodiert automatisch mit PHPs `htmlspecialchars`. So schützt es vor XSS.
+    * `{{ ... }}` kodiert automatisch mit PHPs `htmlspecialchars`. So schützt es vor XSS, wenn
+      der Text im HTML einer Seite steht. Für andere Stellen (JavaScript, Adressen) gelten
+      eigene Regeln.
     * `{!! ... !!}` gibt **ungefiltert** aus. Die Doku warnt, bei Inhalten von Nutzern sehr
       vorsichtig zu sein und normalerweise die kodierende Schreibweise zu nehmen.
 

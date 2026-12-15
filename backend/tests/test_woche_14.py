@@ -27,6 +27,8 @@ QUELLEN_PRAEFIXE = (
     "https://www8.garmin.com/xmlschemas/",
     "https://www.w3.org/TR/",
     "https://react.dev/",
+    "https://community.owasp.org/",
+    "https://www.django-rest-framework.org/",
 )
 
 

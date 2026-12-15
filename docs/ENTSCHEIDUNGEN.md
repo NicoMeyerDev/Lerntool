@@ -458,3 +458,11 @@ Grundlage: `docs/NEUPLANUNG_2027.md`. Sie ergänzt die `CLAUDE.md`. Wo beide sic
 - **Faustregeln gekennzeichnet:** Die eigenen Grenzen (Puls 30 bis 250), die `<!DOCTYPE`-Sperre mit `str_contains` (eigene zusätzliche Schicht, OWASP empfiehlt DTDs abzuschalten) und der Hinweis, dass die Sperre allein nicht reicht, sind als Einschätzung ohne Doku-Beleg markiert.
 - **TCX-Pfad:** Pfad und Namensraum stammen aus dem offiziellen Garmin-Schema. Die Namensraum-Aussage zu XPath ist mit dem XPath-1.0-Standard (W3C) belegt.
 - **Prüfung:** `quellenpruefer`: keine fachlichen Fehler, Punkte zu Quellenliste und Formulierung umgesetzt. `reviewer` Runde 1: ÜBERARBEITEN (DTD-Vorlage, `use`-Zeilen), umgesetzt. Runde 2: `reviewer` und `quellenpruefer` haben freigegeben.
+
+## 2026-12-15 – G13 Woche 14 (Stufe 2)
+
+- **Projekttag-Leitplanken:** Nur lokale Übungs-Datenbank mit erfundenen Daten. `APP_DEBUG=true` nur lokal und nur zum Beobachten, danach zurücksetzen, die `.env` ändert der Lernende selbst. Der XSS-Teststring ist harmlos (`<b>fett</b>`). Fehler-Route und Blade-Seite werden danach entfernt.
+- **Nicht aufgenommen, weil nicht belegt:** Ob eine Resource `$hidden`-Felder automatisch ausblendet, der Text bei Debug aus („Server Error“) und das Verhalten von `ModelNotFoundException`. Die Lektion sagt dazu nichts.
+- **Faustregeln gekennzeichnet:** Wenig Felder nach außen, Details ins Log statt in die Antwort, Rechte zusätzlich im eigenen Code prüfen, 500er bei `APP_DEBUG=false` nur mit allgemeiner Meldung.
+- **React-Aussage:** „Werte in JSX werden automatisch kodiert“ stammt aus MDN, die Warnung zu `dangerouslySetInnerHTML` aus der React-Doku. Beide Quellen stehen in der Liste.
+- **Prüfung:** `quellenpruefer`: FREIGABE, Feinschliff umgesetzt. `reviewer` Runde 1: ÜBERARBEITEN (`getFile` ohne Einführung ersetzt, Hinweise zu `use`, Route und Debug-Bildern), umgesetzt. Freigabe der erneuten Prüfung steht aus.
