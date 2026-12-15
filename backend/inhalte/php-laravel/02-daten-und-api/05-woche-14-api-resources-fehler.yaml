@@ -1,0 +1,703 @@
+titel: 'Woche 14: API Resources und Fehlerbehandlung'
+zusammenfassung: Die sechste Woche der Stufe 2. Du baust saubere JSON-Antworten mit API Resources, meldest
+  Fehler, ohne etwas zu verraten, und lernst, wie gespeicherte Eingaben zu XSS führen können.
+woche: 14
+ziel: Du kannst eine API Resource schreiben, Beziehungen bedingt ausgeben, Fehler als kurze JSON-Antwort
+  melden und erklären, warum Ausgaben kodiert werden müssen.
+sinn: Deine API gibt Daten an andere Programme und Seiten weiter. Eine unsaubere Antwort oder Fehlermeldung
+  verrät schnell zu viel, und ungeprüfter Text kann beim Anzeigen Schaden anrichten.
+zeit: 5 Kapitel à 20 bis 30 Minuten, dazu der Projekttag am Freitag
+quellen:
+- titel: Laravel – Eloquent API Resources
+  url: https://laravel.com/docs/13.x/eloquent-resources
+- titel: Laravel – Fehlerbehandlung
+  url: https://laravel.com/docs/13.x/errors
+- titel: Laravel – Konfiguration (Debug-Modus)
+  url: https://laravel.com/docs/13.x/configuration
+- titel: Laravel – Blade, Daten ausgeben
+  url: https://laravel.com/docs/13.x/blade
+- titel: Laravel – Logging
+  url: https://laravel.com/docs/13.x/logging
+- titel: OWASP – Cross Site Scripting Prevention Cheat Sheet
+  url: https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html
+- titel: OWASP – Cross Site Scripting (XSS)
+  url: https://owasp.org/www-community/attacks/xss/
+- titel: MDN – Cross-site scripting (XSS)
+  url: https://developer.mozilla.org/en-US/docs/Web/Security/Attacks/XSS
+- titel: React – dangerouslySetInnerHTML
+  url: https://react.dev/reference/react-dom/components/common#dangerously-setting-the-inner-html
+projekttag:
+  titel: Fehlermeldungen, die zu viel verraten, und XSS durch gespeicherte Eingaben
+  bauteil: datenbank-import-openapi-tests
+  beschreibung: |
+    Du baust saubere API-Antworten und prüfst, was ein Fehler oder ein gespeicherter Text
+    verraten kann. Feste Regeln für die ganze Woche:
+
+    - Nur deine lokale Übungs-Datenbank mit erfundenen Daten, nie ein Server oder echte Daten.
+    - `APP_DEBUG=true` stellst du nur lokal und nur zum Beobachten ein und setzt es danach
+      zurück. Auf einem erreichbaren Server nie. Die `.env` änderst du selbst, ich fasse sie nicht an.
+    - Der Test-Text für XSS ist harmlos: `<b>fett</b>`. Kein Skript, keine fremden Adressen, nie
+      gegen Seiten anderer Leute.
+    - Die Fehler-Route und die Blade-Seite sind nur zum Üben. Entferne sie danach und prüfe mit
+      `git status`, dass sie nicht eingecheckt werden.
+    - In Dateien mit Namensraum brauchst du die nötigen `use`-Zeilen (`Request`, `JsonResource`,
+      `RuntimeException`). Das gilt auch für alle Codebeispiele in den Kapiteln. Unter Windows
+      PowerShell schreibst du `curl.exe`.
+
+    **Aufgabe 1 – Resource bauen:** Erzeuge `TrainingSessionResource` mit `id`, `datum`, `minuten`
+    und `durchschnittspuls`. Baue `GET /api/sessions`, der alle Einheiten mit
+    `TrainingSessionResource::collection(...)` zurückgibt. Prüfe mit
+    `curl.exe -H "Accept: application/json" http://127.0.0.1:8000/api/sessions`, dass die Antwort
+    nur diese Felder in `data` enthält.
+
+    **Aufgabe 2 – Beziehung bedingt:** Ergänze `messwerte` mit `whenLoaded('measurements')` und
+    eine `MeasurementResource` mit `id` und `puls`. Rufe den Endpunkt einmal ohne und einmal mit
+    `with('measurements')` auf und schreibe in einem Satz auf, was sich in der Antwort ändert.
+
+    **Aufgabe 3 – Fehler beobachten:** Lege lokal eine Route an, die absichtlich
+    `throw new RuntimeException('Test');` wirft. Rufe sie mit `curl.exe -H "Accept: application/json"`
+    auf, einmal mit `APP_DEBUG=true` und einmal mit `APP_DEBUG=false`. Notiere, welche Angaben
+    (Pfade, Zeilen, Namen) du jeweils in der Antwort siehst, und lies danach die Log-Datei
+    nach, die dein Logging anlegt.
+
+    **Aufgabe 4 – Eigene 404-Antwort:** Baue in `bootstrap/app.php` den Aufruf aus Kapitel 4 ein.
+    Rufe eine Adresse unter `/api/` auf, die es nicht gibt, und prüfe, dass nur deine kurze
+    Meldung mit Status 404 kommt.
+
+    **Aufgabe 5 – Gespeichert und ausgegeben:** Lege in `php artisan tinker` einen erfundenen
+    Spieler mit dem Kürzel `<b>AB</b>` an. Baue eine kleine Blade-Seite, die das Kürzel einmal
+    mit `{{ }}` und einmal mit `{!! !!}` ausgibt. Beobachte im Browser, was jeweils zu sehen ist,
+    und schreibe in zwei Sätzen auf, warum `{{ }}` hier schützt. Entferne die Seite und den
+    Spieler danach.
+abschnitte:
+- titel: Warum die Form der Antwort wichtig ist
+  schwierigkeit: 1
+  inhalt: |
+    Dein Endpunkt schickt JSON an andere Programme. Die **Form dieser Antwort** ist wie ein
+    Vertrag: Wer deine API aufruft, verlässt sich auf die Namen und die Felder.
+
+    Gibst du ein Modell einfach so zurück, hängt die Antwort davon ab, was das Modell gerade
+    hergibt. Fügst du später eine Spalte hinzu, taucht sie vielleicht plötzlich in der Antwort
+    auf, auch wenn sie nie nach außen sollte (eine Folgerung, kein Doku-Satz). Besser ist es,
+    die Felder **selbst aufzuschreiben**, die du nach außen geben willst.
+
+    Genau dafür gibt es in Laravel die **API Resource**. Eine Resource ist eine Klasse, die
+    beschreibt, wie ein Modell als JSON aussieht. Du bestimmst:
+
+    * welche Felder in der Antwort stehen,
+    * wie sie heißen,
+    * ob Beziehungen und optionale Felder dabei sind.
+
+    **Bild:** Ein Schaufenster. Im Lager steht viel, aber im Fenster liegt nur, was du
+    absichtlich hineinlegst.
+
+    **Faustregel (kein Doku-Beleg):** Gib nach außen so wenig Felder wie möglich. Was nicht in
+    der Antwort steht, kann auch nicht versehentlich verraten werden.
+
+    **Python-Brücke:** In DRF übernimmt der Serializer diese Aufgabe.
+  quiz:
+  - frage: Was ist eine API Resource in Laravel?
+    erklaerung: Eine Klasse, die beschreibt, wie ein Modell als JSON aussieht.
+    antworten:
+    - text: Eine Datei, in der die Datenbankverbindung steht.
+      richtig: false
+    - text: Eine Tabelle, die alle Endpunkte auflistet.
+      richtig: false
+    - text: Eine Klasse, die beschreibt, wie ein Modell als JSON aussieht.
+      richtig: true
+  - frage: Warum schreibst du die Felder einer Antwort selbst auf?
+    erklaerung: Dann steht nur drin, was du absichtlich nach außen gibst (Folgerung).
+    antworten:
+    - text: Damit nur die Felder in der Antwort stehen, die du absichtlich nach außen gibst
+      richtig: true
+    - text: Damit die Antwort länger wird
+      richtig: false
+    - text: Damit der Server schneller startet
+      richtig: false
+  - frage: Was bedeutet „die Antwortform ist ein Vertrag“?
+    erklaerung: Aufrufer verlassen sich auf die Namen und Felder der Antwort.
+    antworten:
+    - text: Der Aufrufer muss vor jedem Aufruf unterschreiben.
+      richtig: false
+    - text: Aufrufer verlassen sich auf die Namen und Felder der Antwort.
+      richtig: true
+    - text: Die Antwort darf nie länger als eine Zeile sein.
+      richtig: false
+  aufgaben:
+  - typ: begriff_finden
+    anweisung: Welches Wort ist gemeint?
+    erklaerung: Eine Resource beschreibt die JSON-Form eines Modells.
+    beschreibung: Die Klasse, die festlegt, wie ein Modell als JSON ausgegeben wird.
+    begriff: Resource
+    modus: auswahl
+    optionen:
+    - Resource
+    - Migration
+    - Transaktion
+  - typ: ausgabe_vorhersagen
+    anweisung: Welche Felder landen in der Antwort?
+    erklaerung: Nur `id` und `minuten` stehen im Array, also nur diese beiden Schlüssel.
+    code: |-
+      $antwort = ['id' => 1, 'minuten' => 45];
+      echo count($antwort);
+    optionen:
+    - '3'
+    - '1'
+    - '2'
+    richtig: 2
+  - typ: fehler_finden
+    anweisung: Tippe die Zeile an, die ein internes Feld nach außen gibt.
+    erklaerung: Zeile 3 gibt das interne Feld `intern_notiz` mit aus. Es sollte nicht nach außen.
+    code:
+    - '''id'' => $this->id,'
+    - '''datum'' => $this->datum,'
+    - '''intern_notiz'' => $this->intern_notiz,'
+    - '''minuten'' => $this->minuten,'
+    fehlerzeile: 3
+- titel: Eine Resource schreiben und zurückgeben
+  schwierigkeit: 1
+  inhalt: |
+    Eine Resource erzeugst du mit einem Artisan-Befehl:
+
+    ```shell
+    php artisan make:resource TrainingSessionResource
+    ```
+
+    Die Klasse liegt danach in `app/Http/Resources`. Du beschreibst in `toArray`, was ausgegeben
+    wird:
+
+    ```php
+    namespace App\Http\Resources;
+
+    use Illuminate\Http\Request;
+    use Illuminate\Http\Resources\Json\JsonResource;
+
+    class TrainingSessionResource extends JsonResource
+    {
+        public function toArray(Request $request): array
+        {
+            return [
+                'id' => $this->id,
+                'datum' => $this->datum,
+                'minuten' => $this->minuten,
+                'durchschnittspuls' => $this->durchschnittspuls,
+            ];
+        }
+    }
+    ```
+
+    Mit `$this->id` greifst du auf die Felder des Modells zu. Im Controller gibst du die Resource
+    zurück:
+
+    ```php
+    // eine einzelne Einheit
+    return new TrainingSessionResource($session);
+
+    // eine Liste von Einheiten
+    return TrainingSessionResource::collection($sessions);
+    ```
+
+    **Das Paket `data`:** Laravel packt die Antwort standardmäßig in einen Schlüssel `data`. Aus
+    `{"id": 1}` wird `{"data": {"id": 1}}`. Willst du das nicht, rufst du in der Methode `boot()`
+    des `AppServiceProvider` einmal `JsonResource::withoutWrapping();` auf. Bei seitenweisen
+    Listen (Pagination) bleibt `data` laut Doku trotzdem, weil dort noch `links` und `meta`
+    stehen.
+
+    **Seitenweise Listen:** `TrainingSessionResource::collection(TrainingSession::paginate())`
+    liefert die Einträge in `data` und dazu `links` (Adressen der Seiten) und `meta` (zum
+    Beispiel `current_page` und `total`).
+
+    **Python-Brücke:** `Serializer(many=True)` entspricht ungefähr `Resource::collection(...)`.
+  quiz:
+  - frage: Wie erzeugst du eine Resource?
+    erklaerung: Mit dem Artisan-Befehl `make:resource`.
+    antworten:
+    - text: '`php artisan new:resource TrainingSessionResource`'
+      richtig: false
+    - text: '`php artisan make:resource TrainingSessionResource`'
+      richtig: true
+    - text: '`php artisan serve:resource TrainingSessionResource`'
+      richtig: false
+  - frage: In welchem Schlüssel steht eine Resource-Antwort standardmäßig?
+    erklaerung: Laravel packt die Antwort standardmäßig in den Schlüssel `data`.
+    antworten:
+    - text: In `result`
+      richtig: false
+    - text: In `body`
+      richtig: false
+    - text: In `data`
+      richtig: true
+  - frage: Wie gibst du eine Liste von Einheiten als Resource zurück?
+    erklaerung: Mit `Resource::collection(...)`.
+    antworten:
+    - text: '`TrainingSessionResource::collection($sessions)`'
+      richtig: true
+    - text: '`new TrainingSessionResource::list($sessions)`'
+      richtig: false
+    - text: '`TrainingSessionResource::all($sessions)`'
+      richtig: false
+  aufgaben:
+  - typ: begriff_finden
+    anweisung: Welches Wort ist gemeint?
+    erklaerung: Der Standardschlüssel heißt `data`.
+    beschreibung: Der Schlüssel, in den Laravel eine Resource-Antwort standardmäßig packt.
+    begriff: data
+    modus: auswahl
+    optionen:
+    - data
+    - meta
+    - links
+  - typ: code_puzzle
+    anweisung: Ordne die Zeilen zu einer Resource-Methode.
+    erklaerung: Die Methode `toArray` gibt ein Array mit den Feldern zurück.
+    zeilen:
+    - 'public function toArray(Request $request): array'
+    - '{'
+    - '    return [''id'' => $this->id];'
+    - '}'
+    ablenker:
+    - 'public function toJson(Request $request): array'
+  - typ: fehler_finden
+    anweisung: Tippe die Zeile an, in der etwas für die Listen-Ausgabe fehlt.
+    erklaerung: Für eine Liste gehört `::collection(...)` an die Resource. `new` ist für eine einzelne
+      Einheit.
+    code:
+    - $sessions = TrainingSession::all();
+    - // Liste von Einheiten als JSON
+    - return new TrainingSessionResource($sessions);
+    fehlerzeile: 3
+- titel: Beziehungen und bedingte Felder
+  schwierigkeit: 2
+  inhalt: |
+    Nicht jedes Feld soll immer in der Antwort stehen. Eine Resource kann Felder **bedingt**
+    ausgeben:
+
+    ```php
+    public function toArray(Request $request): array
+    {
+        return [
+            'id' => $this->id,
+            'datum' => $this->datum,
+            'notiz' => $this->whenNotNull($this->notiz),
+            'messwerte' => MeasurementResource::collection($this->whenLoaded('measurements')),
+        ];
+    }
+    ```
+
+    * `whenNotNull(...)`: Das Feld steht nur in der Antwort, wenn es nicht `null` ist.
+    * `when(Bedingung, Wert)`: Das Feld steht nur, wenn die Bedingung stimmt. Bei `false` fehlt
+      der Schlüssel ganz.
+    * `mergeWhen(Bedingung, [...])`: Mehrere Felder unter derselben Bedingung.
+    * `whenLoaded('measurements')`: Die Beziehung steht nur in der Antwort, wenn sie schon
+      geladen ist.
+
+    **Warum `whenLoaded`?** Laut Doku verhindert es, dass eine Beziehung ungewollt nachgeladen
+    wird. Der Controller entscheidet mit `with('measurements')` (Woche 11), was geladen wird. So
+    vermeidest du die vielen kleinen Abfragen des N+1-Problems. Ohne `with` fehlt der Schlüssel
+    `messwerte` einfach in der Antwort.
+
+    **Zusatzdaten:** Mit `->additional(['meta' => [...]])` hängst du am Aufruf zusätzliche Felder
+    an die Antwort.
+
+    **Faustregel (kein Doku-Beleg):** Gib Felder bedingt aus, die nur bestimmte Aufrufer sehen
+    dürfen, aber verlasse dich nie allein darauf. Rechte prüfst du zusätzlich im eigenen Code.
+  quiz:
+  - frage: Was bewirkt `whenLoaded('measurements')`?
+    erklaerung: Die Beziehung steht nur in der Antwort, wenn sie schon geladen ist.
+    antworten:
+    - text: Die Beziehung wird bei jedem Aufruf neu aus der Datenbank geladen.
+      richtig: false
+    - text: Die Beziehung wird gelöscht, sobald sie geladen wurde.
+      richtig: false
+    - text: Die Beziehung steht nur in der Antwort, wenn sie schon geladen ist.
+      richtig: true
+  - frage: Was gilt für `whenNotNull($this->notiz)`, wenn `notiz` `null` ist?
+    erklaerung: Das Feld steht dann nicht in der Antwort.
+    antworten:
+    - text: Das Feld fehlt in der Antwort.
+      richtig: true
+    - text: Das Feld steht mit dem Wert `0` in der Antwort.
+      richtig: false
+    - text: Die Antwort bricht mit einem Fehler ab.
+      richtig: false
+  - frage: Warum hilft `whenLoaded` gegen das N+1-Problem?
+    erklaerung: Der Controller entscheidet mit `with`, was geladen wird, die Resource lädt nichts nach.
+    antworten:
+    - text: Es speichert jede Antwort für immer im Cache.
+      richtig: false
+    - text: Die Resource lädt nichts nach, der Controller lädt mit `with` gebündelt.
+      richtig: true
+    - text: Es verbietet den Zugriff auf Beziehungen.
+      richtig: false
+  aufgaben:
+  - typ: begriff_finden
+    anweisung: Welches Wort ist gemeint?
+    erklaerung: Das N+1-Problem entsteht, wenn Beziehungen für jede Zeile einzeln geladen werden.
+    beschreibung: Das Problem, dass für jede Zeile einer Liste eine eigene kleine Abfrage entsteht.
+    begriff: N+1-Problem
+    modus: auswahl
+    optionen:
+    - N+1-Problem
+    - Deadlock
+    - Rollback
+  - typ: ausgabe_vorhersagen
+    anweisung: Was gibt dieser Code aus?
+    erklaerung: Das Feld `notiz` ist `null`, also wird es nicht mit aufgenommen. Es bleiben `id` und `datum`.
+    code: |-
+      $notiz = null;
+      $antwort = ['id' => 1, 'datum' => '2000-01-01'];
+      if ($notiz !== null) {
+          $antwort['notiz'] = $notiz;
+      }
+      echo count($antwort);
+    optionen:
+    - '3'
+    - '1'
+    - '2'
+    richtig: 2
+  - typ: fehler_finden
+    anweisung: Tippe die Zeile an, die die Beziehung ohne Prüfung einbaut.
+    erklaerung: Zeile 3 baut `measurements` immer ein. Mit `whenLoaded` würde nur Geladenes erscheinen.
+    code:
+    - return [
+    - '    ''id'' => $this->id,'
+    - '    ''messwerte'' => MeasurementResource::collection($this->measurements),'
+    - '];'
+    fehlerzeile: 3
+- titel: Fehler sauber melden
+  schwierigkeit: 2
+  inhalt: |
+    Auch Fehler brauchen eine saubere Antwort. Ein Aufrufer will wissen: Was ist schiefgelaufen,
+    und was kann ich tun? Er soll aber **nicht** erfahren, wie dein Server innen aussieht.
+
+    **Der Debug-Schalter:** In `.env` steht `APP_DEBUG`. Die Laravel-Doku sagt: In Produktion
+    muss der Wert immer `false` sein. Bei `true` riskierst du, vertrauliche Konfigurationswerte
+    an Nutzer auszugeben. Auf deinem eigenen Rechner zum Üben darfst du `true` nutzen, auf einem
+    Server nie (Woche 5).
+
+    **Fehler selbst gestalten:** Die Fehlerbehandlung stellst du in `bootstrap/app.php` mit
+    `withExceptions` ein. Für eine unbekannte Adresse unter `api/` antwortest du mit JSON:
+
+    ```php
+    use Illuminate\Http\Request;
+    use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+
+    ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->render(function (NotFoundHttpException $e, Request $request) {
+            if ($request->is('api/*')) {
+                return response()->json(['message' => 'Nicht gefunden.'], 404);
+            }
+        });
+    })
+    ```
+
+    Gibt die Funktion nichts zurück, greift die normale Darstellung. Ob eine Antwort als HTML
+    oder JSON kommt, entscheidet Laravel laut Doku am `Accept`-Header. Mit `abort(404);` löst du
+    selbst einen Fehler aus.
+
+    **Statuscodes:** Du kennst `422` (Eingabe ungültig, Woche 13). Dazu kommt `404` für „nicht
+    gefunden“. Ein `500` ist ein Fehler im Server selbst. Der Aufrufer bekommt dabei nur eine
+    allgemeine Meldung.
+
+    **Details gehören ins Log, nicht in die Antwort.** Laravel schreibt Exceptions laut Doku
+    nach deiner Logging-Konfiguration in ein Protokoll. Dort suchst du als Entwickler, der
+    Aufrufer sieht es nicht. Dass diese Trennung sinnvoll ist, ist eine Faustregel ohne
+    Doku-Beleg.
+
+    **Was nie in eine Fehlermeldung gehört (Faustregel):** Dateipfade, SQL-Befehle, Namen von
+    Tabellen, Passwörter, Stacktraces.
+  quiz:
+  - frage: Welchen Wert hat `APP_DEBUG` in Produktion laut Laravel-Doku?
+    erklaerung: In Produktion muss `APP_DEBUG` immer `false` sein.
+    antworten:
+    - text: '`true`'
+      richtig: false
+    - text: '`false`'
+      richtig: true
+    - text: '`debug`'
+      richtig: false
+  - frage: Wo stellst du in Laravel 13 die Fehlerbehandlung ein?
+    erklaerung: In `bootstrap/app.php` mit `withExceptions`.
+    antworten:
+    - text: In der Migration der Tabelle
+      richtig: false
+    - text: In der Datei `composer.json`
+      richtig: false
+    - text: In `bootstrap/app.php` mit `withExceptions`
+      richtig: true
+  - frage: Wohin gehören die Details eines Fehlers (Pfade, Zeilen, Namen)?
+    erklaerung: Ins Log. Die Antwort bekommt nur eine allgemeine Meldung (Faustregel).
+    antworten:
+    - text: Ins Log, nicht in die Antwort
+      richtig: true
+    - text: In die Antwort an jeden Aufrufer
+      richtig: false
+    - text: In den Titel der Webseite
+      richtig: false
+  aufgaben:
+  - typ: begriff_finden
+    anweisung: Welches Wort ist gemeint?
+    erklaerung: Das Log ist das Protokoll, in dem Fehler nachzulesen sind.
+    beschreibung: Die Datei, in der Laravel Fehler und Meldungen aufzeichnet, damit du später nachlesen
+      kannst.
+    begriff: Log
+    modus: auswahl
+    optionen:
+    - Log
+    - Cache
+    - Seeder
+  - typ: ausgabe_vorhersagen
+    anweisung: Welcher Statuscode ist gemeint?
+    erklaerung: 404 steht für „nicht gefunden“.
+    code: |-
+      $codes = [200 => 'ok', 404 => 'nicht gefunden', 422 => 'Eingabe ungültig'];
+      echo $codes[404];
+    optionen:
+    - nicht gefunden
+    - ok
+    - Eingabe ungültig
+    richtig: 0
+  - typ: fehler_finden
+    anweisung: Tippe die Zeile an, die zu viel verrät.
+    erklaerung: Zeile 3 gibt den Dateipfad der Exception an den Aufrufer. Die Details gehören ins Log.
+    code:
+    - try {
+    - '} catch (RuntimeException $e) {'
+    - '    return response()->json([''fehler'' => $e->getFile()], 500);'
+    - '}'
+    fehlerzeile: 3
+- titel: Gespeicherte Eingaben und XSS
+  schwierigkeit: 3
+  inhalt: |
+    Ein Nutzer gibt Text ein, du speicherst ihn, und später zeigt eine Seite ihn jedem Besucher.
+    Steht darin `<script>...</script>`, führt der Browser des Besuchers den Code aus. Das heißt
+    **Cross-Site Scripting (XSS)**. Es gibt zwei Arten, die du kennen musst (OWASP):
+
+    * **Gespeichertes XSS (Stored):** Der Schadcode liegt dauerhaft auf dem Server, zum Beispiel
+      in der Datenbank, und wird jedem ausgeliefert, der die Seite lädt.
+    * **Reflektiertes XSS (Reflected):** Der Server spiegelt den Schadcode in einer Antwort
+      zurück, zum Beispiel in einer Fehlermeldung. Das Opfer löst es über eine Anfrage aus, etwa
+      über einen manipulierten Link.
+
+    **Die Kernregel (OWASP):** Kodiere Daten **bei der Ausgabe**, passend zur Stelle, an der sie
+    erscheinen (im Text einer Seite, in einem Attribut, in JavaScript, in einer Adresse).
+    Eingaben zu prüfen hilft zusätzlich, ersetzt die Kodierung aber nicht.
+
+    **Kodieren heißt:** Sonderzeichen wie `<` werden so umgeschrieben, dass der Browser sie als
+    Text zeigt und nicht als Tag ausführt.
+
+    **In Laravel mit Blade:**
+
+    ```blade
+    {{ $player->kuerzel }}
+    {!! $player->kuerzel !!}
+    ```
+
+    * `{{ ... }}` kodiert automatisch mit PHPs `htmlspecialchars`. So schützt es vor XSS.
+    * `{!! ... !!}` gibt **ungefiltert** aus. Die Doku warnt, bei Inhalten von Nutzern sehr
+      vorsichtig zu sein und normalerweise die kodierende Schreibweise zu nehmen.
+
+    **Und eine API, die nur JSON ausgibt?** Sie schickt Daten, keine Seite. OWASP verlangt für
+    JSON den Header `Content-Type: application/json` und nicht `text/html`. Die Stelle, an der der
+    Text später in eine Seite gesetzt wird, muss ihn kodieren. Bei Texten gilt: Setze sie mit
+    `textContent` ein, nicht mit `innerHTML` (OWASP, „Safe Sinks“). Die Frontend-Bibliothek React
+    kodiert Werte in JSX laut MDN automatisch. `dangerouslySetInnerHTML` setzt HTML ungeprüft ein,
+    und React warnt, dass das bei Nutzerdaten ein XSS-Risiko ist.
+
+    **Eine zusätzliche Schicht:** Eine Content Security Policy (CSP) kann Schaden begrenzen. Laut
+    MDN ist sie eine Absicherung im Hintergrund, laut OWASP nicht die wichtigste Schutzmaßnahme.
+  quiz:
+  - frage: Was kennzeichnet gespeichertes XSS (Stored)?
+    erklaerung: Der Schadcode liegt dauerhaft auf dem Server und wird jedem ausgeliefert, der die Seite
+      lädt.
+    antworten:
+    - text: Der Schadcode steckt nur in einer einzigen Anfrage.
+      richtig: false
+    - text: Der Schadcode liegt nur auf dem Rechner des Angreifers.
+      richtig: false
+    - text: Der Schadcode liegt dauerhaft auf dem Server und trifft jeden Besucher.
+      richtig: true
+  - frage: Was macht `{{ $text }}` in Blade?
+    erklaerung: Es kodiert den Text mit `htmlspecialchars` und schützt so vor XSS.
+    antworten:
+    - text: Es kodiert den Text automatisch und schützt vor XSS.
+      richtig: true
+    - text: Es gibt den Text ungefiltert aus.
+      richtig: false
+    - text: Es löscht den Text aus der Datenbank.
+      richtig: false
+  - frage: Welche Schreibweise gibt Text ungefiltert aus?
+    erklaerung: '`{!! ... !!}` gibt ohne Kodieren aus. Die Doku warnt davor bei Nutzerinhalten.'
+    antworten:
+    - text: '`{{ $text }}`'
+      richtig: false
+    - text: '`{!! $text !!}`'
+      richtig: true
+    - text: '`{# $text #}`'
+      richtig: false
+  aufgaben:
+  - typ: begriff_finden
+    anweisung: Welches Wort ist gemeint?
+    erklaerung: Beim Kodieren werden Sonderzeichen so umgeschrieben, dass sie als Text erscheinen.
+    beschreibung: Das Umschreiben von Sonderzeichen wie `<`, damit der Browser sie als Text zeigt.
+    begriff: Kodieren
+    modus: auswahl
+    optionen:
+    - Kodieren
+    - Migrieren
+    - Deployen
+  - typ: ausgabe_vorhersagen
+    anweisung: Was gibt dieser Code aus?
+    erklaerung: Kodiert wird `<` zu `&lt;`. Der Browser zeigt den Tag als Text.
+    code: echo htmlspecialchars('<b>');
+    optionen:
+    - <b>
+    - b
+    - '&lt;b&gt;'
+    richtig: 2
+  - typ: fehler_finden
+    anweisung: Tippe die Zeile an, die Nutzerinhalt ungefiltert ausgibt.
+    erklaerung: Zeile 2 nutzt `{!! !!}` und gibt den Text unkodiert aus.
+    code:
+    - <p>{{ $player->kuerzel }}</p>
+    - <p>{!! $player->bemerkung !!}</p>
+    - <p>{{ $player->position }}</p>
+    fehlerzeile: 2
+test:
+  zeitlimit_minuten: 30
+  fragen:
+  - frage: Wozu dient eine API Resource?
+    erklaerung: Sie legt fest, wie ein Modell als JSON ausgegeben wird.
+    antworten:
+    - text: Sie legt fest, wie eine Tabelle in der Datenbank heißt.
+      richtig: false
+    - text: Sie legt fest, wie ein Modell als JSON ausgegeben wird.
+      richtig: true
+    - text: Sie legt fest, welche Nutzer sich anmelden dürfen.
+      richtig: false
+  - frage: Welche Methode einer Resource beschreibt die Felder?
+    erklaerung: '`toArray` gibt das Array mit den Feldern zurück.'
+    antworten:
+    - text: '`toTable`'
+      richtig: false
+    - text: '`toModel`'
+      richtig: false
+    - text: '`toArray`'
+      richtig: true
+  - frage: Eine Resource-Antwort steht standardmäßig in welchem Schlüssel?
+    erklaerung: Standardmäßig in `data`.
+    antworten:
+    - text: '`data`'
+      richtig: true
+    - text: '`items`'
+      richtig: false
+    - text: '`payload`'
+      richtig: false
+  - frage: Wie gibst du eine Liste als Resource zurück?
+    erklaerung: Mit `Resource::collection(...)`.
+    antworten:
+    - text: '`TrainingSessionResource::each($sessions)`'
+      richtig: false
+    - text: '`TrainingSessionResource::lines($sessions)`'
+      richtig: false
+    - text: '`TrainingSessionResource::collection($sessions)`'
+      richtig: true
+  - frage: Wann steht `messwerte` bei `whenLoaded('measurements')` in der Antwort?
+    erklaerung: Nur, wenn die Beziehung schon geladen ist.
+    antworten:
+    - text: Nur, wenn die Beziehung vorher geladen wurde.
+      richtig: true
+    - text: Immer, auch ohne Laden.
+      richtig: false
+    - text: Nie.
+      richtig: false
+  - frage: Was liefert `whenNotNull($this->notiz)` bei `null`?
+    erklaerung: Das Feld fehlt in der Antwort.
+    antworten:
+    - text: Das Feld steht mit dem Text `null`.
+      richtig: false
+    - text: Das Feld fehlt in der Antwort.
+      richtig: true
+    - text: Eine Fehlermeldung mit Status 500.
+      richtig: false
+  - frage: Welcher Statuscode bedeutet „nicht gefunden“?
+    erklaerung: 404 steht für „nicht gefunden“.
+    antworten:
+    - text: '422'
+      richtig: false
+    - text: '404'
+      richtig: true
+    - text: '200'
+      richtig: false
+  - frage: Welchen Wert hat `APP_DEBUG` auf einem Server, der von außen erreichbar ist?
+    erklaerung: In Produktion immer `false`.
+    antworten:
+    - text: '`true`'
+      richtig: false
+    - text: Das ist egal.
+      richtig: false
+    - text: '`false`'
+      richtig: true
+  - frage: Was gehört nicht in eine Fehlermeldung an den Aufrufer (Faustregel)?
+    erklaerung: Dateipfade, SQL-Befehle, Tabellennamen, Passwörter und Stacktraces gehören ins Log.
+    antworten:
+    - text: Dateipfade und Namen von Tabellen
+      richtig: true
+    - text: Eine kurze, allgemeine Meldung
+      richtig: false
+    - text: Ein passender Statuscode
+      richtig: false
+  - frage: Wo stellst du in Laravel 13 eine eigene Fehlerantwort ein?
+    erklaerung: In `bootstrap/app.php` in der Funktion von `withExceptions`.
+    antworten:
+    - text: In der Datei `.gitignore`
+      richtig: false
+    - text: In der Migration der Tabelle
+      richtig: false
+    - text: In `bootstrap/app.php` mit `withExceptions`
+      richtig: true
+  - frage: Woran entscheidet Laravel laut Doku, ob ein Fehler als HTML oder JSON kommt?
+    erklaerung: Standardmäßig am `Accept`-Header der Anfrage.
+    antworten:
+    - text: Am `Accept`-Header der Anfrage
+      richtig: true
+    - text: Am Namen der Datenbank
+      richtig: false
+    - text: An der Uhrzeit auf dem Server
+      richtig: false
+  - frage: Was ist gespeichertes XSS?
+    erklaerung: Der Schadcode liegt dauerhaft auf dem Server und trifft jeden Besucher.
+    antworten:
+    - text: Der Schadcode steckt nur in einer einzigen Anfrage.
+      richtig: false
+    - text: Der Schadcode liegt dauerhaft auf dem Server und wird jedem ausgeliefert.
+      richtig: true
+    - text: Der Schadcode wird nur im Browser des Angreifers ausgeführt.
+      richtig: false
+  - frage: Wann kodierst du Text laut OWASP?
+    erklaerung: Bei der Ausgabe, passend zur Stelle, an der er erscheint.
+    antworten:
+    - text: Nie, Eingaben prüfen reicht immer aus
+      richtig: false
+    - text: Bei der Ausgabe, passend zur Stelle der Ausgabe
+      richtig: true
+    - text: Nur beim Speichern, einmal für alle Stellen
+      richtig: false
+  - frage: Welche Blade-Schreibweise schützt vor XSS?
+    erklaerung: '`{{ ... }}` kodiert automatisch.'
+    antworten:
+    - text: '`{!! $text !!}`'
+      richtig: false
+    - text: '`{# $text #}`'
+      richtig: false
+    - text: '`{{ $text }}`'
+      richtig: true
+  - frage: Welchen Header sollte eine JSON-Antwort laut OWASP haben?
+    erklaerung: '`Content-Type: application/json`, nicht `text/html`.'
+    antworten:
+    - text: '`Content-Type: application/json`'
+      richtig: true
+    - text: '`Content-Type: text/html`'
+      richtig: false
+    - text: '`Content-Type: text/plain`'
+      richtig: false
