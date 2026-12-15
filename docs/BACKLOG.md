@@ -36,7 +36,7 @@ Regeln: Immer die oberste offene Aufgabe aus „Jetzt“ bearbeiten. Aufgaben au
 - [x] **G9 Auswertung:** Wochenzusammenfassung, Trefferquote, Lernprotokoll-PDF pro Monat.
 - [x] **G10 Inhalte Stufe 1, Wochen 1 bis 8** (Woche 1 bis 8 gebaut nach `docs/WOCHENPLAN_2027.md`, Stufe 1 fertig) mit Fragenpool, Security-Einheiten der Stufe 1 (zunächst mit Untertiteln), Projekttagen. Jede Woche einzeln mit `quellenpruefer`.
 - [x] **G13 Inhalte Stufe 2, Wochen 9 bis 16** (Woche 9 bis 16 gebaut, Stufe 2 fertig, Stufe 3 folgt) nach `docs/WOCHENPLAN_2027.md`, Phase `02-daten-und-api`. Jede Woche einzeln mit `quellenpruefer` und `reviewer`.
-- [~] **G14 Inhalte Stufe 3, Wochen 17 bis 24** (Woche 17 gebaut, Woche 18 folgt) nach `docs/WOCHENPLAN_2027.md`, Phase `03-login-rechte-jobs`. Jede Woche einzeln mit `quellenpruefer` und `reviewer`.
+- [~] **G14 Inhalte Stufe 3, Wochen 17 bis 24** (Woche 17 und 18 gebaut, Woche 19 folgt) nach `docs/WOCHENPLAN_2027.md`, Phase `03-login-rechte-jobs`. Jede Woche einzeln mit `quellenpruefer` und `reviewer`.
 - [x] **G11 Rollen-Durchläufe:** automatisierte Durchläufe (neuer Lernender, Lernender mit Rückstand, Handy und PC), z. B. mit Playwright.
 - [ ] **G12 Hosting:** erst nach Entscheidung des Lernenden (siehe `docs/OFFEN.md`).
 

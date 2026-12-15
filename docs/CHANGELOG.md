@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-15
+- feat: Inhalte Woche 18 „Policies und Gates“ (Autorisierung statt Authentifizierung, Gates, Policies, IDOR und BOLA, BFLA und der Policy-Filter `before`; 5 Kapitel, 15 Aufgaben, Test mit 15 Fragen, Projekttag „Fremde Daten abrufen (IDOR)“).
 - feat: Inhalte Woche 17 „Authentifizierung mit Tokens“ (Sanctum, Passwörter hashen, Login-Route, Tokens eingrenzen und widerrufen, Rate Limiting gegen Brute Force; 5 Kapitel, 15 Aufgaben, Test mit 15 Fragen, Projekttag „Brute Force und Rate Limiting“). Erste Woche der neuen Phase „Login, Rechte und Hintergrundjobs“ (Stufe 3).
 - feat: Inhalte Woche 16 „Phasenabschluss Monat 3 und 4“ (Rückblick auf Woche 9 bis 15, Zusammenspiel der Schritte eines Datei-Imports, Projekt-Review mit Prüfliste; 5 Kapitel, 15 Aufgaben, Test mit 15 Fragen, großer Projekttag mit Prüfliste, Bericht und Aufräumen). Stufe 2 ist damit vollständig.
 - feat: Inhalte Woche 15 „OpenAPI“ (Grundgerüst, Pfade, Parameter und Antworten, `components` und `$ref`, Sicherheitsschema, Inventur mit `route:list`; 5 Kapitel, 15 Aufgaben, Test mit 15 Fragen, Projekttag „Vergessene Endpunkte finden“ mit Leitplanken).

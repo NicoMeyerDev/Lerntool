@@ -1,0 +1,729 @@
+titel: 'Woche 18: Policies und Gates'
+zusammenfassung: Die zweite Woche der Stufe 3. Du trennst Login und Rechte, schreibst Gates und Policies
+  und schließt die Lücke, durch die man fremde Daten abrufen kann.
+woche: 18
+ziel: Du kannst Authentifizierung und Autorisierung unterscheiden, ein Gate und eine Policy schreiben,
+  eine Route mit einer ID gegen IDOR absichern und den Policy-Filter before richtig einsetzen.
+sinn: Ein Login allein schützt keine Daten. Erst die Prüfung pro Objekt und pro Funktion sorgt dafür,
+  dass ein Spieler nur seine eigenen Werte sieht und ein Trainer das Team.
+zeit: 5 Kapitel à 20 bis 30 Minuten, dazu der Projekttag am Freitag
+quellen:
+- titel: Laravel – Autorisierung
+  url: https://laravel.com/docs/13.x/authorization
+- titel: OWASP – Insecure Direct Object Reference Prevention Cheat Sheet
+  url: https://cheatsheetseries.owasp.org/cheatsheets/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html
+- titel: OWASP – Authorization Cheat Sheet
+  url: https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html
+- titel: OWASP API Security – API1:2023 Broken Object Level Authorization
+  url: https://api-security.owasp.org/editions/2023/en/0xa1-broken-object-level-authorization/
+- titel: OWASP API Security – API5:2023 Broken Function Level Authorization
+  url: https://api-security.owasp.org/editions/2023/en/0xa5-broken-function-level-authorization/
+projekttag:
+  titel: Fremde Daten abrufen (IDOR)
+  bauteil: login-rollen-queue-wochenbericht
+  beschreibung: |
+    Du suchst eine Lücke in deiner eigenen API und schließt sie. Das gilt **nur auf deinem eigenen
+    Rechner** (`127.0.0.1`), mit erfundenen Konten. Die unsichere Route baust du nur kurz und
+    nur lokal, und du entfernst sie am Ende. Unter Windows PowerShell schreibst du `curl.exe`.
+
+    **Aufgabe 1 – Vorbereiten:** Lege per Migration eine Spalte `role` am User an (Wert `trainer` oder
+    `spieler`, Standard `spieler`) und eine Spalte `user_id` an `training_sessions`
+    (`foreignId('user_id')->nullable()->constrained()`; `nullable`, damit vorhandene Zeilen die
+    Migration nicht stoppen, das ist eine Folgerung dieser Lektion). Lege drei erfundene Konten an: Spieler A, Spieler B und einen
+    Trainer. Melde dich mit jedem Konto an (Woche 17) und notiere die Tokens nur für diese Sitzung.
+    Lege für A und B je eine Einheit an und setze `user_id` auf die ID des jeweiligen Kontos (denk
+    an die erlaubten Felder aus Woche 11).
+
+    **Aufgabe 2 – Lücke zeigen:** Baue die unsichere Route aus Kapitel 4 nach
+    (`TrainingSession::findOrFail($id)` ohne Prüfung). Rufe die Einheit von B mit dem Token von A
+    auf, zum Beispiel mit
+    `curl.exe -H "Accept: application/json" -H "Authorization: Bearer TOKEN_A" http://127.0.0.1:8000/api/sessions/ID_VON_B`.
+    Schreibe auf, was zurückkommt.
+
+    **Aufgabe 3 – Lücke schließen:** Schreibe die `TrainingSessionPolicy` mit der Methode `view`
+    aus Kapitel 3 und rufe in der Route `Gate::authorize('view', $session)` auf. Die Policy muss, wie in Kapitel 3 gezeigt, im Ordner `app/Policies` liegen und
+    `use Illuminate\Support\Facades\Gate;` ist nötig. Wiederhole den
+    Aufruf von A auf die Einheit von B, am besten mit `-i` oder `-w "%{http_code}"` bei
+    `curl.exe`. Die Antwort soll nun 403 sein. Rufe auch die eigene Einheit
+    von A auf (muss klappen) und die Einheit von B mit dem Token des Trainers (muss klappen).
+
+    **Aufgabe 4 – Trainerfunktion:** Definiere zuerst das Gate `view-team` aus Kapitel 2 in
+    `AppServiceProvider::boot()`. Lege dann in `routes/api.php` eine Route `GET /team` (ergibt
+    `/api/team`) mit `auth:sanctum` an und rufe darin `Gate::authorize('view-team')` auf. Als Rückgabewert genügt
+    `return ['ok' => true];`. Rufe sie mit dem Token von A und dem Token des Trainers auf.
+
+    **Aufgabe 5 – Bericht:** Schreibe eine Tabelle mit *Befund*, *Ort*, *Schwere* (hoch, mittel,
+    niedrig) und *Maßnahme*. Prüfe auch: Hat jede Route, die eine ID annimmt, eine
+    Objektprüfung? Wird bei jeder Trainer-Funktion geprüft?
+
+    **Aufgabe 6 – Aufräumen:** Entferne die unsichere Route, lösche die Testkonten, ihre Tokens und
+    die Testeinheiten und prüfe mit `git status`, dass keine Tokens oder Zugangsdaten in Dateien
+    stehen.
+abschnitte:
+- titel: Wer bist du, was darfst du?
+  schwierigkeit: 1
+  inhalt: |
+    Diese Woche trennst du zwei Fragen, die man leicht verwechselt:
+
+    * **Authentifizierung:** „Wer bist du?“ Das hast du in Woche 17 gelöst (Login, Token).
+    * **Autorisierung:** „Was darfst du?“ Das ist das Thema dieser Woche.
+
+    Ein gültiges Token beweist nur, wer anruft. Es sagt noch nicht, welche Daten er sehen darf.
+    In deinem Projekt gibt es zwei Rollen: Ein **Trainer** sieht das ganze Team, ein **Spieler**
+    sieht nur sich selbst. Diese Rollen sind eine Annahme der Lektion. Im Projekt legst du dafür
+    eine Spalte `role` am User an (so wie in Woche 9 gelernt).
+
+    **Drei Grundregeln aus dem OWASP-Cheat-Sheet zur Autorisierung:**
+
+    * **Geringste Rechte:** Jeder bekommt nur die Rechte, die er wirklich braucht.
+    * **Standardmäßig verbieten:** Die Anwendung soll Zugriff grundsätzlich verweigern und nur
+      ausdrücklich erlauben. Jede Freigabe sollte sich begründen lassen.
+    * **Bei jeder Anfrage prüfen:** Die Berechtigung wird bei jeder einzelnen Anfrage geprüft.
+      OWASP merkt an, dass ein Angreifer nur einen Weg hinein finden muss.
+
+    **Was Laravel bei einem Verbot tut:** Wird eine Anfrage nicht erlaubt, wandelt Laravel die
+    `AuthorizationException` laut Doku automatisch in eine Antwort mit Status **403** um.
+
+    **Bild:** Der Login ist der Eingang zum Gebäude. Die Autorisierung entscheidet, welche Türen
+    innen für dich aufgehen.
+  quiz:
+  - frage: Welche Frage beantwortet die Autorisierung?
+    erklaerung: Autorisierung klärt, was ein angemeldeter Nutzer darf.
+    antworten:
+    - text: Wer ist der Nutzer?
+      richtig: false
+    - text: Was darf der angemeldete Nutzer?
+      richtig: true
+    - text: Wie lang ist das Passwort?
+      richtig: false
+  - frage: Welchen Status liefert Laravel, wenn `Gate::authorize` oder eine Policy mit `authorize` etwas
+      verbietet?
+    erklaerung: Die `AuthorizationException` wird laut Doku in eine 403-Antwort umgewandelt.
+    antworten:
+    - text: '403'
+      richtig: true
+    - text: '200'
+      richtig: false
+    - text: '429'
+      richtig: false
+  - frage: Was bedeutet „standardmäßig verbieten“?
+    erklaerung: Ohne ausdrückliche Erlaubnis wird der Zugriff verweigert.
+    antworten:
+    - text: Alle Nutzer dürfen alles, bis ein Verbot kommt.
+      richtig: false
+    - text: Nur der Administrator wird geprüft.
+      richtig: false
+    - text: Ohne ausdrückliche Erlaubnis wird der Zugriff verweigert.
+      richtig: true
+  aufgaben:
+  - typ: begriff_finden
+    anweisung: Welches Wort ist gemeint?
+    erklaerung: Autorisierung beantwortet, was ein Nutzer darf.
+    beschreibung: Die Frage, was ein angemeldeter Nutzer tun darf.
+    begriff: Autorisierung
+    modus: auswahl
+    optionen:
+    - Autorisierung
+    - Migration
+    - Transaktion
+  - typ: ausgabe_vorhersagen
+    anweisung: Was gibt dieser Code aus?
+    erklaerung: Die Rolle ist `spieler`, nicht `trainer`, also kommt der zweite Text.
+    code: |-
+      $rolle = 'spieler';
+      echo $rolle === 'trainer' ? 'darf' : 'darf nicht';
+    optionen:
+    - darf
+    - darf nicht
+    - trainer
+    richtig: 1
+  - typ: fehler_finden
+    anweisung: Tippe die Zeile an, die gegen „standardmäßig verbieten“ verstößt.
+    erklaerung: Zeile 6 erlaubt alles andere, auch unbekannte Rollen. Besser erlaubst du nur ausdrücklich
+      den Trainer.
+    code:
+    - 'function darfTeamSehen(string $rolle): bool'
+    - '{'
+    - '    if ($rolle === ''spieler'') {'
+    - '        return false;'
+    - '    }'
+    - '    return true;'
+    - '}'
+    fehlerzeile: 6
+- titel: 'Gates: eine Regel mit ja oder nein'
+  schwierigkeit: 1
+  inhalt: |
+    Ein **Gate** ist eine kleine Regel, die ja oder nein sagt. Du definierst es in der Methode
+    `boot()` des `App\Providers\AppServiceProvider`:
+
+    ```php
+    use App\Models\User;
+    use Illuminate\Support\Facades\Gate;
+
+    public function boot(): void
+    {
+        Gate::define('view-team', function (User $user) {
+            return $user->role === 'trainer';
+        });
+    }
+    ```
+
+    Der erste Parameter ist immer der angemeldete User, Laravel übergibt ihn automatisch. Benutzen
+    kannst du das Gate so:
+
+    * `Gate::allows('view-team')` ist `true`, wenn die Regel erlaubt. `Gate::denies(...)` ist das
+      Gegenteil.
+    * `Gate::authorize('view-team')` wirft bei einem Verbot die `AuthorizationException`. Laravel
+      macht daraus eine **403**-Antwort.
+    * `Gate::forUser($anderer)->allows(...)` prüft für einen anderen User als den angemeldeten.
+
+    **Wichtig bei Gates:** Standardmäßig liefern Gates und Policies `false`, wenn gar kein User
+    angemeldet ist (so steht es in der Doku). Das passt zu „standardmäßig verbieten“.
+
+    **Gate oder Policy?** Ein Gate eignet sich für Regeln ohne ein bestimmtes Datenobjekt, zum
+    Beispiel „Darf dieser User das Team sehen?“. Sobald die Regel ein Modell betrifft („Darf er
+    *diese* Einheit sehen?“), nimmst du eine Policy. Das ist eine Faustregel dieser Lektion, die
+    Doku zeigt beides.
+
+    **Achtung beim Schreiben:** Vergleiche mit `===`. Ein einzelnes `=` weist zu. Dann wird jeder
+    zum Trainer.
+
+    **Bild:** Ein Gate ist der Wächter an einer Tür. Er schaut auf deinen Ausweis und sagt ja
+    oder nein.
+  quiz:
+  - frage: Wo definierst du ein Gate laut Doku?
+    erklaerung: In der Methode `boot()` des `AppServiceProvider`.
+    antworten:
+    - text: In `boot()` des `AppServiceProvider`
+      richtig: true
+    - text: In der Migration der Tabelle
+      richtig: false
+    - text: In der Datei `composer.json`
+      richtig: false
+  - frage: Was passiert bei `Gate::authorize(...)`, wenn die Regel verbietet?
+    erklaerung: Es wirft eine `AuthorizationException`, die zu 403 wird.
+    antworten:
+    - text: Es wird still `false` zurückgegeben.
+      richtig: false
+    - text: Die Datenbank wird neu angelegt.
+      richtig: false
+    - text: Es wird eine Exception geworfen, die zu 403 wird.
+      richtig: true
+  - frage: Was liefert ein Gate laut Doku, wenn kein User angemeldet ist?
+    erklaerung: Standardmäßig liefern Gates und Policies dann `false`.
+    antworten:
+    - text: Immer `true`
+      richtig: false
+    - text: Standardmäßig `false`
+      richtig: true
+    - text: Einen Fehler 500
+      richtig: false
+  aufgaben:
+  - typ: begriff_finden
+    anweisung: Welches Wort ist gemeint?
+    erklaerung: Ein Gate ist eine Regel mit ja oder nein.
+    beschreibung: Eine kleine Regel, die für den angemeldeten User ja oder nein sagt.
+    begriff: Gate
+    modus: auswahl
+    optionen:
+    - Gate
+    - Hash
+    - Token
+  - typ: ausgabe_vorhersagen
+    anweisung: Was gibt dieser Code aus?
+    erklaerung: Das Gate erlaubt nur `trainer`. Der User ist `spieler`, also wird abgelehnt (403).
+    code: |-
+      $erlaubt = 'trainer';
+      $rolle = 'spieler';
+      echo $erlaubt === $rolle ? 'erlaubt' : '403';
+    optionen:
+    - erlaubt
+    - '403'
+    - trainer
+    richtig: 1
+  - typ: fehler_finden
+    anweisung: Tippe die Zeile an, die jeden zum Trainer macht.
+    erklaerung: Ein einzelnes `=` weist zu und ergibt einen wahren Wert. Du brauchst `===`.
+    code:
+    - Gate::define('view-team', function (User $user) {
+    - '    return $user->role = ''trainer'';'
+    - '});'
+    fehlerzeile: 2
+- titel: 'Policies: Regeln für ein Modell'
+  schwierigkeit: 2
+  inhalt: |
+    Eine **Policy** bündelt alle Regeln für ein Modell in einer Klasse. Du erzeugst sie mit:
+
+    ```
+    php artisan make:policy TrainingSessionPolicy --model=TrainingSession
+    ```
+
+    Der Befehl legt die Klasse im Ordner `app/Policies` an. Mit `--model` enthält sie fertige
+    Methoden: `viewAny`, `view`, `create`, `update`, `delete`, `restore` und `forceDelete`.
+
+    **Wie Laravel die Policy findet:** Laut Doku erkennt Laravel Policies automatisch, wenn sie im
+    Ordner `Policies` liegen und `Modellname` plus `Policy` heißen. Zu `TrainingSession` passt also
+    `TrainingSessionPolicy`.
+
+    **Beispiel:** Ein Trainer darf jede Einheit sehen, ein Spieler nur seine eigene. In dieser
+    Lektion nehmen wir an, dass die Tabelle der Einheiten eine Spalte `user_id` hat.
+
+    ```php
+    namespace App\Policies;
+
+    use App\Models\TrainingSession;
+    use App\Models\User;
+
+    class TrainingSessionPolicy
+    {
+        public function view(User $user, TrainingSession $session): bool
+        {
+            return $user->role === 'trainer' || $session->user_id === $user->id;
+        }
+    }
+    ```
+
+    **Benutzen im Controller (Ausschnitt einer Controller-Methode):**
+
+    ```php
+    use App\Models\TrainingSession;
+    use Illuminate\Support\Facades\Gate;
+
+    $session = TrainingSession::findOrFail($id);
+    Gate::authorize('view', $session);
+
+    return $session;
+    ```
+
+    * `Gate::authorize('view', $session)` ruft die Methode `view` der passenden Policy auf. Bei
+      einem Verbot kommt **403**.
+    * Alternativ gibt es `$request->user()->cannot('view', $session)` mit `abort(403)`. Das
+      zeigt die Doku ebenfalls.
+    * Eine Methode ohne Modell, etwa `create`, bekommt nur den User. Beim Aufruf übergibst du dann
+      den Klassennamen: `Gate::authorize('create', TrainingSession::class)`.
+    * Die Policy kann die Antwort auch als „nicht gefunden“ ausgeben: `Response::denyAsNotFound()`
+      liefert 404. Dazu mehr im nächsten Kapitel.
+
+    **Bild:** Eine Policy ist die Hausordnung für eine Art von Raum. Für jede Tür steht darin, wer
+    hinein darf.
+  quiz:
+  - frage: Wie heißt die Policy zum Modell `TrainingSession` laut Namensregel?
+    erklaerung: Laravel erkennt Policies mit `Modellname` plus `Policy` im Ordner `Policies`.
+    antworten:
+    - text: '`PolicyTrainingSession`'
+      richtig: false
+    - text: '`TrainingSessionPolicy`'
+      richtig: true
+    - text: '`SessionRule`'
+      richtig: false
+  - frage: Welcher Befehl erzeugt eine Policy mit fertigen Methoden?
+    erklaerung: '`make:policy` mit der Option `--model`.'
+    antworten:
+    - text: '`php artisan make:policy TrainingSessionPolicy --model=TrainingSession`'
+      richtig: true
+    - text: '`php artisan migrate:policy`'
+      richtig: false
+    - text: '`php artisan make:gate TrainingSession`'
+      richtig: false
+  - frage: Welche Policy-Methode bekommt nur den User und kein Modell?
+    erklaerung: Methoden wie `create` brauchen kein Modell. Beim Aufruf gibst du den Klassennamen an.
+    antworten:
+    - text: '`view`'
+      richtig: false
+    - text: '`update`'
+      richtig: false
+    - text: '`create`'
+      richtig: true
+  aufgaben:
+  - typ: begriff_finden
+    anweisung: Welches Wort ist gemeint?
+    erklaerung: Eine Policy bündelt die Regeln für ein Modell.
+    beschreibung: Eine Klasse, die alle Zugriffsregeln für ein Modell bündelt.
+    begriff: Policy
+    modus: auswahl
+    optionen:
+    - Policy
+    - Resource
+    - Migration
+  - typ: code_puzzle
+    anweisung: Ordne die Zeilen des Controllers in der richtigen Reihenfolge.
+    erklaerung: Erst das Objekt laden, dann prüfen, dann zurückgeben.
+    zeilen:
+    - $session = TrainingSession::findOrFail($id);
+    - Gate::authorize('view', $session);
+    - return $session;
+    ablenker:
+    - abort(404);
+  - typ: fehler_finden
+    anweisung: Tippe die Zeile an, der der Parameter für das Modell fehlt.
+    erklaerung: Zeile 1 nimmt kein Modell entgegen, der Rumpf benutzt aber `$session`.
+    code:
+    - 'public function view(User $user): bool'
+    - '{'
+    - '    return $session->user_id === $user->id;'
+    - '}'
+    fehlerzeile: 1
+- titel: Fremde Daten abrufen (IDOR)
+  schwierigkeit: 2
+  inhalt: |
+    **IDOR** steht für „Insecure Direct Object Reference“. Gemeint ist: Ein Angreifer ändert eine
+    Kennung (zum Beispiel die Zahl in `/api/sessions/7`) und sieht dadurch Daten, die ihm nicht
+    gehören. Die Ursache beschreibt OWASP so: Die Zugriffsprüfung für das einzelne Objekt fehlt.
+
+    Auf API-Ebene heißt dasselbe bei OWASP **Broken Object Level Authorization (BOLA)**, Platz 1
+    der API-Risiken 2023. OWASP nennt es leicht auszunutzen und weit verbreitet.
+
+    **Das typische Muster:**
+
+    ```php
+    use App\Models\TrainingSession;
+    use Illuminate\Http\Request;
+    use Illuminate\Support\Facades\Route;
+
+    Route::get('/sessions/{id}', function (Request $request, $id) {
+        $session = TrainingSession::findOrFail($id);   // holt jede Einheit, egal wem sie gehört
+        return $session;
+    })->middleware('auth:sanctum');
+    ```
+
+    Die Route verlangt ein Token. Aber sie fragt nie, ob die Einheit zu diesem User gehört. Wer
+    angemeldet ist, kann alle Nummern durchprobieren.
+
+    **Was OWASP dagegen empfiehlt:**
+
+    * **Bei jedem Zugriff prüfen,** ob dieser Nutzer das Objekt sehen darf.
+    * **Nur eigene Datensätze abfragen.** OWASP zeigt für Rails `@current_user.projects.find(...)`
+      statt `Project.find(...)`. Die Übertragung auf Laravel ist eine Folgerung dieser Lektion:
+      `TrainingSession::where('user_id', $request->user()->id)->findOrFail($id)`.
+    * **Unvorhersehbare IDs** (zum Beispiel UUIDs) helfen zusätzlich. Sie ersetzen die Prüfung nicht.
+    * **Gleich antworten:** In einem OWASP-Beispiel antwortet die Anwendung bei „nicht
+      gefunden“ und „nicht erlaubt“ gleich mit 404. Dann verrät die Antwort nicht, ob die Nummer
+      existiert. In Laravel gibt es dafür `Response::denyAsNotFound()`.
+    * **Mit zwei Konten testen:** OWASP rät, zwei Testkonten A und B anzulegen und mit A auf
+      Objekte von B zuzugreifen. Die Anwendung muss das ablehnen.
+
+    OWASP warnt außerdem: Der Vergleich der User-ID aus dem Token mit der ID in der Adresse
+    reicht nicht aus, weil er nur wenige Fälle abdeckt.
+
+    **Bild:** Ein Hotel, bei dem die Zimmerkarte jede Tür öffnet, wenn man nur die Zimmernummer
+    kennt.
+  quiz:
+  - frage: Was ist bei einem IDOR der Kern des Fehlers?
+    erklaerung: Für das einzelne Objekt fehlt die Zugriffsprüfung.
+    antworten:
+    - text: Die Prüfung, ob der Nutzer genau dieses Objekt sehen darf, fehlt.
+      richtig: true
+    - text: Das Passwort ist zu kurz.
+      richtig: false
+    - text: Die Datenbank ist zu groß.
+      richtig: false
+  - frage: Reicht ein Token allein, um ein einzelnes Objekt zu schützen?
+    erklaerung: Nein. Das Token zeigt nur, wer anruft. OWASP verlangt eine Prüfung pro Objekt.
+    antworten:
+    - text: Ja, jedes Token darf alles sehen.
+      richtig: false
+    - text: Ja, wenn die ID lang genug ist.
+      richtig: false
+    - text: Nein, es braucht eine Prüfung pro Objekt.
+      richtig: true
+  - frage: Welche Rolle spielen zufällige IDs (UUIDs) laut OWASP?
+    erklaerung: Sie helfen zusätzlich, ersetzen die Zugriffsprüfung aber nicht.
+    antworten:
+    - text: Sie ersetzen die Prüfung vollständig.
+      richtig: false
+    - text: Sie helfen zusätzlich, ersetzen aber die Prüfung nicht.
+      richtig: true
+    - text: Sie sind verboten.
+      richtig: false
+  aufgaben:
+  - typ: begriff_finden
+    anweisung: Welches Wort ist gemeint?
+    erklaerung: IDOR steht für Insecure Direct Object Reference.
+    beschreibung: Die Abkürzung für den Fehler, bei dem man durch eine geänderte Kennung fremde Daten
+      sieht.
+    begriff: IDOR
+    modus: auswahl
+    optionen:
+    - IDOR
+    - Rollback
+    - Fillable
+  - typ: ausgabe_vorhersagen
+    anweisung: Was gibt dieser Code aus?
+    erklaerung: Die angefragte Nummer 5 steht nicht in der Liste der eigenen Einheiten.
+    code: |-
+      $eigene = [3, 7];
+      $angefragt = 5;
+      $ok = false;
+      foreach ($eigene as $id) {
+          if ($id === $angefragt) {
+              $ok = true;
+          }
+      }
+      echo $ok ? 'Daten' : '403';
+    optionen:
+    - '403'
+    - Daten
+    - '5'
+    richtig: 0
+  - typ: fehler_finden
+    anweisung: Tippe die Zeile an, die jede Einheit herausgibt, egal wem sie gehört.
+    erklaerung: Zeile 2 lädt die Einheit nur über die ID. Eine Prüfung, ob sie dem User gehört, fehlt.
+    code:
+    - Route::get('/sessions/{id}', function (Request $request, $id) {
+    - '    $session = TrainingSession::findOrFail($id);'
+    - '    return $session;'
+    - '})->middleware(''auth:sanctum'');'
+    fehlerzeile: 2
+- titel: Rollen, Funktionen und der Filter before
+  schwierigkeit: 3
+  inhalt: |
+    Neben einzelnen Objekten gibt es Funktionen, die nur bestimmte Rollen aufrufen dürfen. Fehlt
+    die Prüfung dort, nennt OWASP das **Broken Function Level Authorization (BFLA)**, Platz 5 der
+    API-Risiken 2023. Typische Prüffragen von OWASP:
+
+    * Kann ein normaler Nutzer Verwaltungs-Endpunkte aufrufen?
+    * Kann ein Nutzer eine Aktion auslösen, indem er die HTTP-Methode wechselt, etwa von GET auf
+      DELETE?
+    * Kann er Adressen erraten, die zu einer anderen Rolle gehören?
+
+    OWASP warnt davor, allein aus dem URL-Pfad zu schließen, ob ein Endpunkt normal oder
+    administrativ ist.
+
+    **Gegenmittel:** Eine zentrale Prüfung, die jede Funktion nutzt, und die im Zweifel
+    **standardmäßig verweigert**. Für das Projekt heißt das: `Gate::authorize('view-team')` am
+    Anfang jeder Trainer-Route.
+
+    **Policy-Filter `before`:** Mit einer Methode `before(User $user, string $ability)` in der
+    Policy kannst du vorab entscheiden. Gibst du `true` zurück, ist alles erlaubt. Gibst du
+    `false` zurück, ist alles verboten. Bei `null` entscheidet danach die normale Methode. Laut
+    Doku wird `before` nicht aufgerufen, wenn es keine Methode mit dem Namen der geprüften
+    Fähigkeit gibt.
+
+    Ausschnitt aus der Klasse `TrainingSessionPolicy` (mit `use App\Models\User;` oben):
+
+    ```php
+    public function before(User $user, string $ability): bool|null
+    {
+        if ($user->role === 'trainer') {
+            return true;
+        }
+
+        return null;
+    }
+    ```
+
+    **Typischer Fehler:** `return $user->role === 'trainer';` in `before`. Für jeden Spieler wäre
+    das `false`, und damit wären auch seine eigenen Daten verboten.
+
+    **Tests:** OWASP rät, die Zugriffslogik mit automatisierten Unit- und Integrationstests
+    abzusichern. Wie du Tests schreibst, lernst du in Woche 23. Bis dahin prüfst du von Hand mit
+    `curl.exe` und zwei Konten.
+
+    **Bild:** Eine Tür mit Schild „Nur für Personal“. Das Schild allein nützt nichts, wenn die Tür
+    nicht abgeschlossen ist.
+  quiz:
+  - frage: Wofür steht BFLA bei OWASP?
+    erklaerung: 'Broken Function Level Authorization: Es fehlt die Prüfung, ob eine Rolle eine Funktion
+      aufrufen darf.'
+    antworten:
+    - text: Fehlende Prüfung eines einzelnen Objekts
+      richtig: false
+    - text: Fehlende Prüfung, welche Rolle eine Funktion aufrufen darf
+      richtig: true
+    - text: Ein zu schwaches Passwort
+      richtig: false
+  - frage: Was bewirkt `return null;` in der Methode `before` einer Policy?
+    erklaerung: Bei `null` entscheidet danach die normale Methode der Policy.
+    antworten:
+    - text: Die normale Policy-Methode entscheidet weiter.
+      richtig: true
+    - text: Alles wird erlaubt.
+      richtig: false
+    - text: Alles wird verboten.
+      richtig: false
+  - frage: Welches Risiko hat `return $user->role === 'trainer';` in `before`?
+    erklaerung: Für Spieler wäre das `false`, damit wären auch ihre eigenen Daten verboten.
+    antworten:
+    - text: Trainer verlieren alle Rechte.
+      richtig: false
+    - text: Es gibt keinen Unterschied.
+      richtig: false
+    - text: Für Spieler wird alles verboten, auch ihre eigenen Daten.
+      richtig: true
+  aufgaben:
+  - typ: begriff_finden
+    anweisung: Welches Wort ist gemeint?
+    erklaerung: BFLA steht für Broken Function Level Authorization.
+    beschreibung: Die Abkürzung für das Risiko, dass die Prüfung fehlt, welche Rolle eine Funktion aufrufen
+      darf.
+    begriff: BFLA
+    modus: auswahl
+    optionen:
+    - BFLA
+    - BOLA
+    - IDOR
+  - typ: ausgabe_vorhersagen
+    anweisung: Was gibt dieser Code aus?
+    erklaerung: Zwei der drei Anfragen sind `false` und werden abgelehnt.
+    code: |-
+      $anfragen = [true, false, false];
+      $abgelehnt = 0;
+      foreach ($anfragen as $darf) {
+          if (! $darf) {
+              $abgelehnt++;
+          }
+      }
+      echo $abgelehnt;
+    optionen:
+    - '1'
+    - '3'
+    - '2'
+    richtig: 2
+  - typ: fehler_finden
+    anweisung: Tippe die Zeile an, die allen Spielern ihre eigenen Daten verbietet.
+    erklaerung: Zeile 3 gibt für Nicht-Trainer `false` zurück. Für sie sollte `null` zurückkommen, damit
+      die Policy entscheidet.
+    code:
+    - 'public function before(User $user, string $ability): bool|null'
+    - '{'
+    - '    return $user->role === ''trainer'';'
+    - '}'
+    fehlerzeile: 3
+test:
+  zeitlimit_minuten: 30
+  fragen:
+  - frage: Welche Frage beantwortet die Autorisierung?
+    erklaerung: Was ein angemeldeter Nutzer darf.
+    antworten:
+    - text: Was darf der Nutzer?
+      richtig: true
+    - text: Wer ist der Nutzer?
+      richtig: false
+    - text: Wie sicher ist das Passwort?
+      richtig: false
+  - frage: Welchen Status liefert Laravel, wenn `Gate::authorize` etwas verbietet?
+    erklaerung: Eine `AuthorizationException` wird zu 403.
+    antworten:
+    - text: '200'
+      richtig: false
+    - text: '301'
+      richtig: false
+    - text: '403'
+      richtig: true
+  - frage: Wo definierst du ein Gate?
+    erklaerung: In `boot()` des `AppServiceProvider`.
+    antworten:
+    - text: In der Migration
+      richtig: false
+    - text: In `boot()` des `AppServiceProvider`
+      richtig: true
+    - text: In `composer.json`
+      richtig: false
+  - frage: Was liefert ein Gate laut Doku ohne angemeldeten User?
+    erklaerung: Standardmäßig `false`.
+    antworten:
+    - text: Immer `true`
+      richtig: false
+    - text: Standardmäßig `false`
+      richtig: true
+    - text: Einen Fehler 500
+      richtig: false
+  - frage: Welcher Operator gehört in eine Rollenprüfung?
+    erklaerung: '`===` vergleicht, `=` weist zu.'
+    antworten:
+    - text: '`===`'
+      richtig: true
+    - text: '`=`'
+      richtig: false
+    - text: '`.`'
+      richtig: false
+  - frage: Wie heißt die Policy zum Modell `TrainingSession`?
+    erklaerung: Modellname plus `Policy`.
+    antworten:
+    - text: '`PolicyTrainingSession`'
+      richtig: false
+    - text: '`SessionRule`'
+      richtig: false
+    - text: '`TrainingSessionPolicy`'
+      richtig: true
+  - frage: Welcher Befehl erzeugt eine Policy mit Methoden?
+    erklaerung: '`make:policy` mit `--model`.'
+    antworten:
+    - text: '`php artisan make:policy TrainingSessionPolicy --model=TrainingSession`'
+      richtig: true
+    - text: '`php artisan make:gate TrainingSession`'
+      richtig: false
+    - text: '`php artisan migrate:policy`'
+      richtig: false
+  - frage: Wie rufst du die Policy-Methode `view` im Controller auf?
+    erklaerung: Mit `Gate::authorize('view', $session)`.
+    antworten:
+    - text: '`Hash::check(''view'', $session);`'
+      richtig: false
+    - text: '`RateLimiter::for(''view'');`'
+      richtig: false
+    - text: '`Gate::authorize(''view'', $session);`'
+      richtig: true
+  - frage: Was ist ein IDOR?
+    erklaerung: Eine fehlende Zugriffsprüfung pro Objekt, die durch geänderte Kennungen ausnutzbar ist.
+    antworten:
+    - text: Ein zu langes Passwort
+      richtig: false
+    - text: Eine fehlende Zugriffsprüfung pro Objekt
+      richtig: true
+    - text: Ein abgelaufenes Token
+      richtig: false
+  - frage: Was nennt OWASP für API-Schnittstellen BOLA?
+    erklaerung: Broken Object Level Authorization (API1:2023).
+    antworten:
+    - text: Broken Option Limit Access
+      richtig: false
+    - text: Broken Object Level Authorization
+      richtig: true
+    - text: Binary Object Loading Attack
+      richtig: false
+  - frage: Wie schützt du eine Route mit einer ID vor IDOR?
+    erklaerung: Mit einer Prüfung pro Objekt, zum Beispiel mit einer Policy.
+    antworten:
+    - text: Mit einer Prüfung, ob der User das Objekt sehen darf
+      richtig: true
+    - text: Mit einer längeren Adresse
+      richtig: false
+    - text: Mit einem zweiten Token
+      richtig: false
+  - frage: Welche Rolle spielen UUIDs als IDs laut OWASP?
+    erklaerung: Sie helfen zusätzlich, ersetzen die Prüfung nicht.
+    antworten:
+    - text: Sie ersetzen die Prüfung.
+      richtig: false
+    - text: Sie sind verboten.
+      richtig: false
+    - text: Sie helfen zusätzlich, ersetzen die Prüfung aber nicht.
+      richtig: true
+  - frage: Was bedeutet BFLA bei OWASP?
+    erklaerung: Fehlende Prüfung auf Funktionsebene, also welche Rolle was aufrufen darf.
+    antworten:
+    - text: Fehlende Prüfung, welche Rolle eine Funktion aufrufen darf
+      richtig: true
+    - text: Fehlende Prüfung eines einzelnen Objekts
+      richtig: false
+    - text: Zu viele Anfragen pro Minute
+      richtig: false
+  - frage: Was bewirkt `null` in der Methode `before`?
+    erklaerung: Die normale Policy-Methode entscheidet weiter.
+    antworten:
+    - text: Alles wird erlaubt.
+      richtig: false
+    - text: Alles wird verboten.
+      richtig: false
+    - text: Die normale Policy-Methode entscheidet.
+      richtig: true
+  - frage: Wie testest du laut OWASP einen IDOR von Hand?
+    erklaerung: 'Mit zwei Testkonten A und B: A greift auf Objekte von B zu und muss abgelehnt werden.'
+    antworten:
+    - text: Mit einem einzigen Administratorkonto
+      richtig: false
+    - text: 'Mit zwei Konten: A ruft Objekte von B ab'
+      richtig: true
+    - text: Gar nicht, das erkennt Laravel selbst
+      richtig: false
