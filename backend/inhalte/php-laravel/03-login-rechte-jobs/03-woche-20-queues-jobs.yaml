@@ -1,0 +1,726 @@
+titel: 'Woche 20: Queues und Jobs'
+zusammenfassung: Die vierte Woche der Stufe 3. Du lagerst die Berechnung der Belastung in die Warteschlange
+  aus und lernst, fehlgeschlagene Jobs sicher zu behandeln.
+woche: 20
+ziel: Du kannst einen Job anlegen und auslösen, einen Worker starten, Versuche und Zeitlimits setzen,
+  Jobs mit Transaktionen verbinden und fehlgeschlagene Jobs prüfen und aufräumen.
+sinn: Lange Aufgaben dürfen die Anfrage nicht blockieren. Dafür musst du wissen, was passiert, wenn ein
+  Job scheitert, und dass dabei keine Geheimnisse in Tabellen oder Logs landen.
+zeit: 5 Kapitel à 20 bis 30 Minuten, dazu der Projekttag am Freitag
+quellen:
+- titel: Laravel – Queues
+  url: https://laravel.com/docs/13.x/queues
+- titel: Laravel – Events
+  url: https://laravel.com/docs/13.x/events
+- titel: Laravel – Datenbank, Transaktionen
+  url: https://laravel.com/docs/13.x/database
+- titel: Laravel – Service Container
+  url: https://laravel.com/docs/13.x/container
+- titel: Laravel – Konfiguration (Umgebungsvariablen)
+  url: https://laravel.com/docs/13.x/configuration
+projekttag:
+  titel: Fehlgeschlagene Jobs sicher behandeln
+  bauteil: login-rollen-queue-wochenbericht
+  beschreibung: |
+    Du behandelst einen fehlgeschlagenen Job sicher und räumst danach auf. Alles läuft **nur auf
+    deinem eigenen Rechner** mit erfundenen Daten. Unter Windows PowerShell schreibst du `curl.exe`.
+
+    **Aufgabe 1 – Tabellen prüfen:** Stelle sicher, dass die Tabellen `jobs` und `failed_jobs`
+    existieren (`php artisan migrate:status`). Fehlt eine, erzeuge sie wie in Kapitel 1 und 5 und
+    führe `php artisan migrate` aus. Prüfe in deiner Umgebung, dass `QUEUE_CONNECTION` auf
+    `database` steht.
+
+    **Aufgabe 2 – Job bauen:** Lege `CalculateLoadJob` an (Kapitel 2) mit `#[Tries(2)]`. Der Listener
+    `CalculateLoad` aus Woche 19 ruft in `handle` `CalculateLoadJob::dispatch($event->session)` auf.
+    Der Listener selbst bleibt ohne `ShouldQueue`. Baue **vorübergehend** einen absichtlichen Fehler ein, zum
+    Beispiel `throw new \RuntimeException('Test');` in `handle`.
+
+    **Aufgabe 3 – Scheitern lassen:** Löse einen Import mit erfundenen Daten aus. Starte den Worker mit
+    `php artisan queue:work --stop-when-empty`. Der Job scheitert zweimal und landet dann in
+    `failed_jobs`. Prüfe mit `php artisan queue:failed`.
+
+    **Aufgabe 4 – Inhalt prüfen:** Sieh dir den Eintrag in der Tabelle `failed_jobs` an. Steht
+    dort etwas, das nicht dorthin gehört (Passwörter, Tokens, andere Geheimnisse)? Schreibe die
+    Methode `failed` so, dass sie nichts Geheimes in eine Meldung oder ins Log schreibt.
+
+    **Aufgabe 5 – Reparieren:** Entferne den absichtlichen Fehler. Führe `php artisan queue:retry all` aus
+    und starte danach den Worker neu mit `php artisan queue:work --stop-when-empty` (ein laufender
+    Worker bemerkt Code-Änderungen nicht). Prüfe mit `php artisan queue:failed`, dass die Liste nun
+    leer ist.
+
+    **Aufgabe 6 – Bericht:** Schreibe eine Tabelle mit *Befund*, *Ort*, *Schwere* (hoch, mittel,
+    niedrig) und *Maßnahme*. Prüfe auch: Läuft der Job nach dem Commit? Das Event aus Woche 19 ist
+    schon nach dem Commit ausgelöst worden, deshalb ist der `dispatch` im Listener abgesichert (Folgerung aus Woche 19).
+    `afterCommit` brauchst du, wenn du einen Job direkt in `DB::transaction` auslöst. Ist
+    `--timeout` kürzer als `retry_after`? Sieht jemand fehlgeschlagene Jobs?
+
+    **Aufgabe 7 – Aufräumen:** Läuft dein Worker noch, beende ihn mit Strg+C. Sieh dir mit
+    `php artisan queue:failed` an, was in `failed_jobs` steht. Das ist deine lokale, eigene
+    Datenbank. Lösche einzelne Test-Einträge mit `php artisan queue:forget <id>` oder alle mit
+    `php artisan queue:flush`. Prüfe mit `git status`, dass keine Zugangsdaten in Dateien stehen.
+abschnitte:
+- titel: Warum eine Warteschlange?
+  schwierigkeit: 1
+  inhalt: |
+    Manche Aufgaben dauern lange: eine Datei auswerten, Belastungswerte für ein ganzes Team
+    berechnen. Läuft das mitten in der Anfrage, wartet der Aufrufer. Laut Laravel-Doku
+    kann die Anwendung auf Anfragen schnell antworten, wenn du zeitintensive Aufgaben in eine
+    **Queue** (Warteschlange) verlagerst.
+
+    **Der Ablauf:**
+
+    1. Die Anfrage legt einen **Job** in die Warteschlange und antwortet sofort.
+    2. Ein **Worker** (ein Prozess im Hintergrund) holt die Jobs nacheinander ab und führt sie aus.
+
+    **Begriffe aus der Doku:**
+
+    * **Connection:** Die Verbindung zum Speicher der Jobs. Sie steht in `config/queue.php`. Die Doku
+      nennt Treiber wie `database`, `redis`, `sqs`, `beanstalkd`, `sync` und `null`.
+    * **Queue:** Eine Connection kann mehrere benannte Queues haben, zum Beispiel `emails`.
+    * **Welche Connection gilt:** Das legt die Umgebungsvariable `QUEUE_CONNECTION` fest. Neue
+      Anwendungen nutzen laut Doku standardmäßig `database`.
+
+    **Der Treiber `database`:** Die Jobs liegen in einer Datenbanktabelle. Laut Doku liegt dafür
+    standardmäßig die Migration `0001_01_01_000002_create_jobs_table.php` bei. Fehlt sie, erzeugst du
+    sie mit `php artisan make:queue-table` und führst danach `php artisan migrate` aus.
+
+    **Dein Projektschritt:** Die Belastung wird im Hintergrund berechnet, ausgelöst durch das
+    Ereignis „Einheit importiert“ aus Woche 19.
+
+    **Bild:** Ein Restaurant. Der Kellner nimmt die Bestellung auf und gibt den Zettel in die Küche,
+    statt selbst zu kochen. Die Küche arbeitet die Zettel der Reihe nach ab.
+  quiz:
+  - frage: Wofür ist eine Queue laut Doku gedacht?
+    erklaerung: Zeitintensive Aufgaben laufen im Hintergrund, damit die Anwendung schnell antworten kann.
+    antworten:
+    - text: Passwörter sicher speichern
+      richtig: false
+    - text: Zeitintensive Aufgaben im Hintergrund erledigen
+      richtig: true
+    - text: Routen mit einem Token schützen
+      richtig: false
+  - frage: Was ist ein Worker?
+    erklaerung: Ein Prozess im Hintergrund, der Jobs aus der Warteschlange abholt und ausführt.
+    antworten:
+    - text: Ein Prozess, der Jobs abholt und ausführt
+      richtig: true
+    - text: Eine Tabelle für fehlgeschlagene Jobs
+      richtig: false
+    - text: Ein Middleware-Alias
+      richtig: false
+  - frage: Welche Umgebungsvariable legt die Connection fest?
+    erklaerung: '`QUEUE_CONNECTION` legt fest, welche Connection gilt.'
+    antworten:
+    - text: '`APP_DEBUG`'
+      richtig: false
+    - text: '`HASH_DRIVER`'
+      richtig: false
+    - text: '`QUEUE_CONNECTION`'
+      richtig: true
+  aufgaben:
+  - typ: begriff_finden
+    anweisung: Welches Wort ist gemeint?
+    erklaerung: Eine Queue ist die Warteschlange für Jobs.
+    beschreibung: Eine Warteschlange, in der Jobs auf ihre Ausführung warten.
+    begriff: Queue
+    modus: auswahl
+    optionen:
+    - Queue
+    - Token
+    - Gate
+  - typ: ausgabe_vorhersagen
+    anweisung: Was gibt dieser Code aus?
+    erklaerung: Das erste Element der Liste ist 'A'.
+    code: |-
+      $warteschlange = ['A', 'B', 'C'];
+      echo $warteschlange[0];
+    optionen:
+    - C
+    - A
+    - B
+    richtig: 1
+  - typ: ausgabe_vorhersagen
+    anweisung: Was gibt dieser Code aus?
+    erklaerung: 'Fünf Jobs, zwei verarbeitet: 5 minus 2 ergibt 3.'
+    code: |-
+      $jobs = 5;
+      $verarbeitet = 2;
+      echo $jobs - $verarbeitet;
+    optionen:
+    - '2'
+    - '5'
+    - '3'
+    richtig: 2
+- titel: Einen Job anlegen
+  schwierigkeit: 1
+  inhalt: |
+    Einen Job erzeugst du mit Artisan:
+
+    ```
+    php artisan make:job CalculateLoadJob
+    ```
+
+    Jobs liegen laut Doku standardmäßig in `app/Jobs`. Die erzeugte Klasse implementiert das
+    Interface `ShouldQueue` und nutzt das Trait `Queueable`:
+
+    ```php
+    namespace App\Jobs;
+
+    use App\Models\TrainingSession;
+    use Illuminate\Contracts\Queue\ShouldQueue;
+    use Illuminate\Foundation\Queue\Queueable;
+
+    class CalculateLoadJob implements ShouldQueue
+    {
+        use Queueable;
+
+        public function __construct(public TrainingSession $session)
+        {
+        }
+
+        public function handle(): void
+        {
+            // Hier steht die Berechnung der Belastung.
+        }
+    }
+    ```
+
+    * Im Konstruktor nimmt der Job die Daten entgegen, die er braucht.
+    * `handle` wird vom Worker aufgerufen. Abhängigkeiten, die du dort als Parameter einträgst,
+      setzt Laravel über den Service Container ein.
+    * **Modelle im Job:** Gibst du ein Eloquent-Modell in den Konstruktor, speichert Laravel laut
+      Doku nur den Identifier (die ID) in der Warteschlange. Beim Verarbeiten wird das Modell neu aus
+      der Datenbank geladen. Daraus folgt: Der Job sieht den Stand von **dann**, nicht den von
+      damals (Folgerung). Existiert die Zeile nicht mehr, kann der Job mit einer `ModelNotFoundException` scheitern. Das Attribut
+      `#[DeleteWhenMissingModels]` löscht ihn in diesem Fall laut Doku.
+    * **Binärdaten** gehören laut Doku vorher durch `base64_encode`.
+
+    **Datensparsamkeit (Faustregel, kein Doku-Beleg):** Gib dem Job nur, was er braucht, am besten
+    eine ID. Alles, was im Konstruktor steckt, landet in der Warteschlange.
+
+    **Bild:** Der Zettel für die Küche. Auf ihm steht die Tischnummer, nicht das ganze Menü.
+  quiz:
+  - frage: Welcher Befehl erzeugt einen Job?
+    erklaerung: '`php artisan make:job`.'
+    antworten:
+    - text: '`php artisan make:job CalculateLoadJob`'
+      richtig: true
+    - text: '`php artisan make:queue CalculateLoadJob`'
+      richtig: false
+    - text: '`php artisan migrate:job`'
+      richtig: false
+  - frage: Was speichert Laravel laut Doku von einem Modell im Job?
+    erklaerung: Nur den Identifier. Beim Verarbeiten wird das Modell neu aus der Datenbank geladen.
+    antworten:
+    - text: Die gesamte Tabelle
+      richtig: false
+    - text: Den Hash des Passworts
+      richtig: false
+    - text: Nur den Identifier, das Modell wird neu geladen
+      richtig: true
+  - frage: In welchem Ordner liegen Jobs standardmäßig?
+    erklaerung: In `app/Jobs`.
+    antworten:
+    - text: '`app/Policies`'
+      richtig: false
+    - text: '`app/Jobs`'
+      richtig: true
+    - text: '`app/Events`'
+      richtig: false
+  aufgaben:
+  - typ: begriff_finden
+    anweisung: Welches Wort ist gemeint?
+    erklaerung: Ein Job ist die Aufgabe, die im Hintergrund läuft.
+    beschreibung: Eine Klasse, die eine Aufgabe beschreibt, die im Hintergrund abgearbeitet wird.
+    begriff: Job
+    modus: auswahl
+    optionen:
+    - Job
+    - Policy
+    - Resource
+  - typ: ausgabe_vorhersagen
+    anweisung: Was gibt dieser Code aus?
+    erklaerung: In die Warteschlange kommt nur die ID, hier 7.
+    code: |-
+      $session = ['id' => 7, 'name' => 'Lauf'];
+      echo $session['id'];
+    optionen:
+    - Lauf
+    - '7'
+    - session
+    richtig: 1
+  - typ: fehler_finden
+    anweisung: Tippe die Zeile an, die die Klasse nicht als Warteschlangen-Job kennzeichnet.
+    erklaerung: Die Doku nennt das Interface `ShouldQueue` als Kennzeichen. Es fehlt in Zeile 1.
+    code:
+    - class CalculateLoadJob
+    - '{'
+    - '    use Queueable;'
+    - '}'
+    fehlerzeile: 1
+- titel: Jobs auslösen und den Worker starten
+  schwierigkeit: 2
+  inhalt: |
+    Ausgelöst wird ein Job mit `dispatch`. Die Argumente gehen an den Konstruktor:
+
+    ```php
+    use App\Jobs\CalculateLoadJob;
+
+    CalculateLoadJob::dispatch($session);
+    ```
+
+    * `dispatchIf($bedingung, ...)` und `dispatchUnless($bedingung, ...)` lösen den Job nur unter
+      einer Bedingung aus.
+    * `->delay(now()->plus(minutes: 10))` verzögert ihn.
+    * `dispatchSync(...)` führt den Job **sofort und synchron** aus, ohne Warteschlange. Fehlgeschlagene
+      Sync-Jobs landen laut Doku nicht in der Tabelle `failed_jobs` (Kapitel 5).
+    * `->onQueue('emails')` wählt eine bestimmte Queue.
+
+    **Den Worker starten:**
+
+    ```
+    php artisan queue:work
+    ```
+
+    * Mit `--once` verarbeitet er einen Job, mit `--stop-when-empty` läuft er, bis die Warteschlange
+      leer ist.
+    * **Wichtig:** Ein laufender Worker bemerkt laut Doku keine Änderungen am Code. Nach einer
+      Änderung startest du ihn neu. Beim Deployment beendet `php artisan queue:restart` die Worker
+      nach dem aktuellen Job. Wieder starten muss sie ein Prozess-Manager wie Supervisor oder du
+      selbst.
+    * `php artisan queue:listen` lädt den Code neu, ist laut Doku aber deutlich weniger effizient.
+    * Mit `--queue=high,default` legst du eine Reihenfolge der Queues fest.
+
+    **Listener und Job:** Es gibt zwei Wege. Erstens: Ein Listener, der `ShouldQueue` implementiert,
+    wird laut Doku (Woche 19) automatisch über die Warteschlange ausgeführt. Zweitens: Der Listener
+    bleibt normal und löst in `handle` einen Job aus. Dein Projekt nutzt den zweiten Weg, weil der
+    Job dann eine eigene, klar benannte Klasse hat.
+
+    **Bild:** `dispatch` ist der Zettel in die Küche. `dispatchSync` ist, selbst zu kochen, während
+    der Gast wartet.
+  quiz:
+  - frage: Wie löst du den Job `CalculateLoadJob` mit `$session` aus?
+    erklaerung: Mit `dispatch` direkt auf der Job-Klasse.
+    antworten:
+    - text: '`CalculateLoadJob::handle($session);`'
+      richtig: false
+    - text: '`CalculateLoadJob::dispatch($session);`'
+      richtig: true
+    - text: '`Gate::authorize($session);`'
+      richtig: false
+  - frage: Was bewirkt `dispatchSync`?
+    erklaerung: Der Job wird sofort und synchron ausgeführt, ohne Warteschlange.
+    antworten:
+    - text: Er läuft sofort, ohne Warteschlange.
+      richtig: true
+    - text: Er läuft nachts.
+      richtig: false
+    - text: Er wird verschlüsselt.
+      richtig: false
+  - frage: Was gilt laut Doku für einen laufenden Worker nach einer Code-Änderung?
+    erklaerung: Ein laufender Worker bemerkt Änderungen am Code nicht und muss neu gestartet werden.
+    antworten:
+    - text: Er lädt den Code bei jedem Job neu.
+      richtig: false
+    - text: Er bricht sofort ab.
+      richtig: false
+    - text: Er bemerkt die Änderung nicht, man startet ihn neu.
+      richtig: true
+  aufgaben:
+  - typ: begriff_finden
+    anweisung: Welches Wort ist gemeint?
+    erklaerung: Der Worker arbeitet die Jobs ab.
+    beschreibung: Der Prozess, der Jobs aus der Warteschlange holt und ausführt.
+    begriff: Worker
+    modus: auswahl
+    optionen:
+    - Worker
+    - Listener
+    - Gate
+  - typ: code_puzzle
+    anweisung: Ordne die Zeilen in der richtigen Reihenfolge.
+    erklaerung: Erst den Job anlegen, dann auslösen, dann den Worker starten.
+    zeilen:
+    - php artisan make:job CalculateLoadJob
+    - CalculateLoadJob::dispatch($session);
+    - php artisan queue:work
+    ablenker:
+    - php artisan migrate:fresh
+  - typ: fehler_finden
+    anweisung: Die Berechnung soll im Hintergrund laufen. Tippe die Zeile an, die sie stattdessen sofort
+      ausführt.
+    erklaerung: '`dispatchSync` führt den Job synchron aus. Für die Warteschlange brauchst du `dispatch`.'
+    code:
+    - $session = TrainingSession::create($werte);
+    - CalculateLoadJob::dispatchSync($session);
+    - return response()->json(['status' => 'ok']);
+    fehlerzeile: 2
+- titel: Wiederholungen, Zeitlimits und Transaktionen
+  schwierigkeit: 2
+  inhalt: |
+    Jobs können scheitern: Die Datenbank ist kurz weg, eine Berechnung läuft in einen Fehler. Dafür
+    gibt es Regeln, wie oft und wie lange ein Job laufen darf.
+
+    * **Versuche:** Mit `php artisan queue:work --tries=3` oder mit dem Attribut `#[Tries(5)]`
+      (`Illuminate\Queue\Attributes\Tries`) am Job. Das Attribut hat laut Doku Vorrang. Mit
+      `--tries=0` sind die Versuche laut Doku unbegrenzt. Das ist riskant, weil ein kaputter Job dann nie
+      aufgibt (Folgerung).
+    * **Pause zwischen Versuchen:** `--backoff=3` setzt die Sekunden bis zum nächsten Versuch.
+    * **Zeitlimit:** Standardmäßig 60 Sekunden. Mit `--timeout=30` oder `#[Timeout(120)]`
+      änderst du es. Die PHP-Erweiterung PCNTL muss dafür installiert sein. Ob sie auf deinem System
+      vorhanden ist, musst du selbst prüfen. Die Doku sagt dazu nichts Näheres für Windows.
+    * **`retry_after`:** Diese Einstellung steht pro Connection in `config/queue.php`. Der Wert von
+      `--timeout` sollte laut Doku immer mindestens einige Sekunden **kürzer** sein als
+      `retry_after`. Sonst könnte ein Job zweimal gleichzeitig laufen (Folgerung).
+
+    Auszug (die Klasse aus Kapitel 2, hier mit den Attributen oberhalb):
+
+    ```php
+    use Illuminate\Contracts\Queue\ShouldQueue;
+    use Illuminate\Queue\Attributes\Timeout;
+    use Illuminate\Queue\Attributes\Tries;
+
+    #[Tries(3)]
+    #[Timeout(60)]
+    class CalculateLoadJob implements ShouldQueue
+    {
+        // ...
+    }
+    ```
+
+    **Jobs und Transaktionen:** In Woche 12 hast du gelernt: Eine Transaktion speichert alles oder
+    nichts. Wie bei Events (Woche 19) gilt: Wird ein Job **innerhalb** einer Transaktion ausgelöst, kann der Worker ihn schon abholen, bevor die Transaktion festgeschrieben
+    ist (Folgerung). Die Doku nennt dafür die Einstellung `'after_commit' => true` in der
+    Connection und den Aufruf `->afterCommit()` am einzelnen Job:
+
+    ```php
+    use App\Jobs\CalculateLoadJob;
+    use App\Models\TrainingSession;
+    use Illuminate\Support\Facades\DB;
+
+    DB::transaction(function () use ($werte) {
+        $session = TrainingSession::create($werte);
+        CalculateLoadJob::dispatch($session)->afterCommit();
+    });
+    ```
+
+    **Bild:** Ein Paketdienst. Er versucht die Zustellung dreimal, wartet zwischen den Versuchen
+    und gibt nach einer Frist auf. Das Paket liegt nicht schon beim Fahrer, bevor der Absender
+    bezahlt hat.
+  quiz:
+  - frage: Wie begrenzt du die Versuche eines Jobs im Job selbst?
+    erklaerung: Mit dem Attribut `#[Tries(...)]`.
+    antworten:
+    - text: Mit `#[Tries(3)]`
+      richtig: true
+    - text: Mit `#[Fillable(3)]`
+      richtig: false
+    - text: Mit `Hash::make(3)`
+      richtig: false
+  - frage: In welchem Verhältnis stehen `--timeout` und `retry_after`?
+    erklaerung: '`--timeout` sollte laut Doku mindestens einige Sekunden kürzer sein als `retry_after`.'
+    antworten:
+    - text: '`--timeout` ist länger als `retry_after`.'
+      richtig: false
+    - text: Beide sind immer gleich.
+      richtig: false
+    - text: '`--timeout` ist kürzer als `retry_after`.'
+      richtig: true
+  - frage: Was macht `->afterCommit()` an einem Job?
+    erklaerung: Der Job wird erst nach dem Festschreiben der Transaktion in die Warteschlange gelegt.
+    antworten:
+    - text: Er wird zweimal ausgeführt.
+      richtig: false
+    - text: Er wird erst nach dem Commit ausgelöst.
+      richtig: true
+    - text: Er wird gelöscht.
+      richtig: false
+  aufgaben:
+  - typ: begriff_finden
+    anweisung: Welches Wort ist gemeint?
+    erklaerung: Der Backoff ist die Pause zwischen Versuchen.
+    beschreibung: Die Wartezeit in Sekunden zwischen zwei Versuchen eines Jobs.
+    begriff: Backoff
+    modus: auswahl
+    optionen:
+    - Backoff
+    - Commit
+    - Policy
+  - typ: ausgabe_vorhersagen
+    anweisung: Was gibt dieser Code aus?
+    erklaerung: Von den vier Versuchen sind drei innerhalb des Limits von 3.
+    code: |-
+      $erlaubt = 3;
+      $erlaubteVersuche = 0;
+      foreach ([1, 2, 3, 4] as $versuch) {
+          if ($versuch <= $erlaubt) {
+              $erlaubteVersuche++;
+          }
+      }
+      echo $erlaubteVersuche;
+    optionen:
+    - '4'
+    - '3'
+    - '1'
+    richtig: 1
+  - typ: fehler_finden
+    anweisung: Tippe die Zeile an, die gegen die Regel zu `retry_after` verstößt.
+    erklaerung: Das Zeitlimit von 120 Sekunden ist länger als `retry_after` (90). Es muss kürzer sein.
+    code:
+    - '// retry_after steht in config/queue.php:'
+    - '''retry_after'' => 90,'
+    - '#[Timeout(120)]'
+    fehlerzeile: 3
+- titel: Fehlgeschlagene Jobs sicher behandeln
+  schwierigkeit: 3
+  inhalt: |
+    Gibt ein Job auf, landet er laut Doku in der Tabelle **`failed_jobs`**. Hat deine Anwendung
+    sie noch nicht, erzeugst du sie mit `php artisan make:queue-failed-table` und führst
+    `php artisan migrate` aus.
+
+    **Befehle für fehlgeschlagene Jobs (laut Doku):**
+
+    * `php artisan queue:failed` listet sie auf.
+    * `php artisan queue:retry <id>` versucht einen erneut. Mit `all` alle.
+    * `php artisan queue:forget <id>` löscht einen Eintrag.
+    * `php artisan queue:flush` löscht alle Einträge. `php artisan queue:prune-failed` entfernt
+      alte, standardmäßig die älter als 24 Stunden.
+
+    **Die Methode `failed`:** Im Job kannst du eine Methode `failed` anlegen, die nach dem endgültigen
+    Scheitern aufgerufen wird:
+
+    ```php
+    use Throwable;
+
+    public function failed(?Throwable $exception): void
+    {
+        // Hier z. B. Bescheid geben, aber ohne Geheimnisse in die Meldung zu schreiben.
+    }
+    ```
+
+    Die Doku warnt: Vor dem Aufruf von `failed` wird eine **neue Instanz** des Jobs erzeugt.
+    Änderungen, die `handle` an Eigenschaften gemacht hat, sind dort verloren.
+
+    **Sicherheit (Folgerungen und Faustregeln, kein Doku-Beleg):**
+
+    * Was genau in `failed_jobs` steht, beschreibt die Doku nicht. Sieh selbst in die Tabelle, ob
+      dort Daten stehen, die nicht dorthin gehören, und gib Jobs deshalb nur das Nötigste (Kapitel 2).
+    * Die Tabelle wächst. Räume sie mit `queue:prune-failed` oder `queue:flush` auf.
+    * Ein Fehler in einem Job ist für den Nutzer unsichtbar. Du musst `queue:failed` oder das Log
+      selbst im Blick behalten.
+
+    **Testen:** `Queue::fake()` hält die Jobs nur fest. Mit `Queue::assertPushed(CalculateLoadJob::class)`
+    prüfst du, dass der Job ausgelöst wurde. Den Job selbst testest du laut Doku, indem du ihn
+    direkt erzeugst und `handle` aufrufst (vertieft in Woche 23).
+
+    **Bild:** Die Klingel des Lieferdienstes: Wer nicht öffnet, bekommt einen Zettel im Briefkasten.
+    Der Zettel (`failed_jobs`) sagt, was nicht zugestellt wurde.
+  quiz:
+  - frage: In welcher Tabelle landen fehlgeschlagene Jobs?
+    erklaerung: In der Tabelle `failed_jobs`.
+    antworten:
+    - text: '`password_resets`'
+      richtig: false
+    - text: '`failed_jobs`'
+      richtig: true
+    - text: '`personal_access_tokens`'
+      richtig: false
+  - frage: Welcher Befehl versucht fehlgeschlagene Jobs erneut?
+    erklaerung: '`php artisan queue:retry` mit einer ID oder `all`.'
+    antworten:
+    - text: '`php artisan queue:retry all`'
+      richtig: true
+    - text: '`php artisan queue:forget all`'
+      richtig: false
+    - text: '`php artisan migrate:rollback`'
+      richtig: false
+  - frage: Was gilt laut Doku für die Methode `failed`?
+    erklaerung: Vor dem Aufruf wird eine neue Instanz des Jobs erzeugt, Änderungen aus `handle` gehen
+      verloren.
+    antworten:
+    - text: Sie läuft vor `handle`.
+      richtig: false
+    - text: Sie löscht den Job aus der Datenbank.
+      richtig: false
+    - text: Es wird eine neue Instanz erzeugt, Eigenschaften aus `handle` fehlen.
+      richtig: true
+  aufgaben:
+  - typ: begriff_finden
+    anweisung: Welches Wort ist gemeint?
+    erklaerung: '`failed` wird nach dem endgültigen Scheitern aufgerufen.'
+    beschreibung: Der Name der Methode im Job, die nach dem endgültigen Scheitern aufgerufen wird.
+    begriff: failed
+    modus: auswahl
+    optionen:
+    - failed
+    - handle
+    - dispatch
+  - typ: ausgabe_vorhersagen
+    anweisung: Was gibt dieser Code aus?
+    erklaerung: Zwei der drei Jobs sind fehlgeschlagen (`false` bedeutet nicht erfolgreich).
+    code: |-
+      $erfolgreich = [true, false, false];
+      $fehlgeschlagen = 0;
+      foreach ($erfolgreich as $ok) {
+          if (! $ok) {
+              $fehlgeschlagen++;
+          }
+      }
+      echo $fehlgeschlagen;
+    optionen:
+    - '1'
+    - '3'
+    - '2'
+    richtig: 2
+  - typ: fehler_finden
+    anweisung: Tippe die Zeile an, die sich in `failed` auf einen Wert aus `handle` verlässt.
+    erklaerung: In `failed` wird eine neue Instanz des Jobs benutzt. Der Wert, den `handle` gesetzt hat,
+      ist dort nicht mehr da.
+    code:
+    - 'public function handle(): void'
+    - '{'
+    - '    $this->ergebnis = ''fertig'';'
+    - '}'
+    - 'public function failed(?Throwable $exception): void'
+    - '{'
+    - '    $wert = $this->ergebnis;'
+    - '}'
+    fehlerzeile: 7
+test:
+  zeitlimit_minuten: 30
+  fragen:
+  - frage: Wofür ist eine Queue laut Doku gedacht?
+    erklaerung: Zeitintensive Aufgaben im Hintergrund.
+    antworten:
+    - text: Zeitintensive Aufgaben im Hintergrund erledigen
+      richtig: true
+    - text: Passwörter hashen
+      richtig: false
+    - text: Routen schützen
+      richtig: false
+  - frage: Was macht ein Worker?
+    erklaerung: Er holt Jobs ab und führt sie aus.
+    antworten:
+    - text: Er schreibt Migrationen.
+      richtig: false
+    - text: Er prüft Gates.
+      richtig: false
+    - text: Er holt Jobs ab und führt sie aus.
+      richtig: true
+  - frage: Welche Umgebungsvariable legt die Connection fest?
+    erklaerung: '`QUEUE_CONNECTION`.'
+    antworten:
+    - text: '`APP_DEBUG`'
+      richtig: false
+    - text: '`QUEUE_CONNECTION`'
+      richtig: true
+    - text: '`HASH_DRIVER`'
+      richtig: false
+  - frage: Welcher Befehl erzeugt die Tabelle für Jobs, falls sie fehlt?
+    erklaerung: '`php artisan make:queue-table`, danach `migrate`.'
+    antworten:
+    - text: '`php artisan make:job-table`'
+      richtig: false
+    - text: '`php artisan make:queue-table`'
+      richtig: true
+    - text: '`php artisan queue:create`'
+      richtig: false
+  - frage: Welcher Befehl erzeugt einen Job?
+    erklaerung: '`php artisan make:job`.'
+    antworten:
+    - text: '`php artisan make:job CalculateLoadJob`'
+      richtig: true
+    - text: '`php artisan make:event CalculateLoadJob`'
+      richtig: false
+    - text: '`php artisan make:policy CalculateLoadJob`'
+      richtig: false
+  - frage: Welches Interface kennzeichnet einen Job für die Warteschlange?
+    erklaerung: '`ShouldQueue`.'
+    antworten:
+    - text: '`Dispatchable`'
+      richtig: false
+    - text: '`HasApiTokens`'
+      richtig: false
+    - text: '`ShouldQueue`'
+      richtig: true
+  - frage: Was wird von einem Modell im Job gespeichert?
+    erklaerung: Nur der Identifier.
+    antworten:
+    - text: Nur der Identifier
+      richtig: true
+    - text: Die ganze Tabelle
+      richtig: false
+    - text: Der Passwort-Hash
+      richtig: false
+  - frage: Wie löst du einen Job aus?
+    erklaerung: Mit `dispatch` auf der Job-Klasse.
+    antworten:
+    - text: '`CalculateLoadJob::handle($session);`'
+      richtig: false
+    - text: '`Gate::authorize($session);`'
+      richtig: false
+    - text: '`CalculateLoadJob::dispatch($session);`'
+      richtig: true
+  - frage: Was bewirkt `dispatchSync`?
+    erklaerung: Sofortige, synchrone Ausführung.
+    antworten:
+    - text: Er läuft nachts.
+      richtig: false
+    - text: Er läuft sofort und synchron.
+      richtig: true
+    - text: Er wird verschlüsselt.
+      richtig: false
+  - frage: Wie startest du einen Worker?
+    erklaerung: '`php artisan queue:work`.'
+    antworten:
+    - text: '`php artisan serve:worker`'
+      richtig: false
+    - text: '`php artisan queue:work`'
+      richtig: true
+    - text: '`php artisan migrate:work`'
+      richtig: false
+  - frage: Was gilt für einen laufenden Worker nach einer Code-Änderung?
+    erklaerung: Er bemerkt sie nicht, man startet ihn neu.
+    antworten:
+    - text: Er bemerkt sie nicht und muss neu gestartet werden.
+      richtig: true
+    - text: Er lädt den Code bei jedem Job neu.
+      richtig: false
+    - text: Er bricht sofort ab.
+      richtig: false
+  - frage: Wie begrenzt du die Versuche im Job?
+    erklaerung: Mit `#[Tries(...)]`.
+    antworten:
+    - text: Mit `#[Fillable(3)]`
+      richtig: false
+    - text: Mit `Gate::define(3)`
+      richtig: false
+    - text: Mit `#[Tries(3)]`
+      richtig: true
+  - frage: In welchem Verhältnis stehen `--timeout` und `retry_after`?
+    erklaerung: '`--timeout` sollte kürzer sein.'
+    antworten:
+    - text: '`--timeout` ist kürzer als `retry_after`.'
+      richtig: true
+    - text: '`--timeout` ist länger als `retry_after`.'
+      richtig: false
+    - text: Beide sind gleich.
+      richtig: false
+  - frage: In welcher Tabelle landen fehlgeschlagene Jobs?
+    erklaerung: '`failed_jobs`.'
+    antworten:
+    - text: '`personal_access_tokens`'
+      richtig: false
+    - text: '`migrations`'
+      richtig: false
+    - text: '`failed_jobs`'
+      richtig: true
+  - frage: Welcher Befehl versucht fehlgeschlagene Jobs erneut?
+    erklaerung: '`php artisan queue:retry all`.'
+    antworten:
+    - text: '`php artisan queue:forget all`'
+      richtig: false
+    - text: '`php artisan queue:retry all`'
+      richtig: true
+    - text: '`php artisan migrate:rollback`'
+      richtig: false

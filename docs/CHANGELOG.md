@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-15
+- feat: Inhalte Woche 20 „Queues und Jobs“ (Warteschlange und Worker, Job anlegen, auslösen, Versuche und Zeitlimits, Jobs und Transaktionen, fehlgeschlagene Jobs; 5 Kapitel, 15 Aufgaben, Test mit 15 Fragen, Projekttag „Fehlgeschlagene Jobs sicher behandeln“).
 - feat: Inhalte Woche 19 „Events und Listener“ (Warum Events, Event und Listener anlegen, Auslösen, Events und Transaktionen, Testen; 5 Kapitel, 15 Aufgaben, Test mit 15 Fragen). Der Projekttag ist laut Wochenplan eine Wiederholung der schwächsten Themen ohne neuen Angriff.
 - feat: Inhalte Woche 18 „Policies und Gates“ (Autorisierung statt Authentifizierung, Gates, Policies, IDOR und BOLA, BFLA und der Policy-Filter `before`; 5 Kapitel, 15 Aufgaben, Test mit 15 Fragen, Projekttag „Fremde Daten abrufen (IDOR)“).
 - feat: Inhalte Woche 17 „Authentifizierung mit Tokens“ (Sanctum, Passwörter hashen, Login-Route, Tokens eingrenzen und widerrufen, Rate Limiting gegen Brute Force; 5 Kapitel, 15 Aufgaben, Test mit 15 Fragen, Projekttag „Brute Force und Rate Limiting“). Erste Woche der neuen Phase „Login, Rechte und Hintergrundjobs“ (Stufe 3).

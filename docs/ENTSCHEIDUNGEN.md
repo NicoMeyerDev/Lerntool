@@ -513,3 +513,11 @@ Grundlage: `docs/NEUPLANUNG_2027.md`. Sie ergänzt die `CLAUDE.md`. Wo beide sic
 - **Queue:** `ShouldQueue` wird nur als Ausblick auf Woche 20 erwähnt.
 - **Projekttag:** Der Wochenplan nennt „Wiederholung“. Es gibt keinen neuen Angriff. Der Projekttag lässt die schwächsten Themen aus der Auswertung wiederholen und prüft den Projektschritt (Event nach dem Commit, Typhinweis, keine Geheimnisse im Event oder Log).
 - **Prüfung Runde 1:** `quellenpruefer` FREIGABE (sechs kleine Präzisierungen umgesetzt, u. a. „beginnt mit `handle`“), `reviewer` ÜBERARBEITEN (use-Zeilen im Transaktionsbeispiel, Projekttag mit fehlgeschlagenem Import und `ShouldDispatchAfterCommit`, Test mit genauer Schwierigkeitsfolge). Umgesetzt. Runde 2: `reviewer` hat freigegeben, der `quellenpruefer` hatte schon in Runde 1 freigegeben.
+
+## 2026-12-15 – G14 Woche 20 (Stufe 3)
+
+- **Quellen:** Laravel 13.x Queues (Einleitung, Jobs erstellen, Auslösen, Worker, fehlgeschlagene Jobs, Testen) sowie Events, Datenbank, Service Container und Konfiguration für Verweise. Die Queues-Seite wurde vor dem Schreiben gelesen.
+- **Weggelassen, weil nicht belegt oder unklar:** Job-Middleware, Batching, Supervisor und Horizon (nicht gelesen), der Befehl `queue:table` (die Doku nennt `make:queue-table`), `ShouldQueueAfterCommit` auf der Queues-Seite sowie Aussagen dazu, welche Daten in `failed_jobs` stehen. Die Lektion lässt den Lernenden die Tabelle selbst ansehen.
+- **Folgerungen und Faustregeln:** Gekennzeichnet sind unter anderem „Job sieht den Stand von dann“, „unbegrenzte Versuche sind riskant“, „Job vor dem Commit abholbar“ und die Datensparsamkeit im Job.
+- **Projekttag:** Ein Job scheitert absichtlich, landet in `failed_jobs`, wird geprüft, repariert und per `queue:retry` erneut ausgeführt. Danach wird aufgeräumt (Worker beenden, `queue:flush`).
+- **Prüfung Runde 1:** `quellenpruefer` NACHBESSERN (Aufgabe zu `failed`, kleine Präzisierungen zu Queue-Empfehlung, `ModelNotFoundException`, `queue:restart` und PCNTL), `reviewer` ÜBERARBEITEN (falsche `failed`-Aufgabe, Reihenfolge im Projekttag, Aufräumen, Transaktionsbeispiel mit Woche 12, Listener und Job). Umgesetzt. Runde 2: `quellenpruefer` und `reviewer` haben freigegeben.
