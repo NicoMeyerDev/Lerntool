@@ -1,0 +1,700 @@
+titel: 'Woche 16: Phasenabschluss Monat 3 und 4'
+zusammenfassung: Die achte Woche der Stufe 2. Du wiederholst Datenbank, Eingaben, Antworten und Beschreibung,
+  prüfst dein Projekt wie ein Reviewer und räumst auf.
+woche: 16
+ziel: Du kannst die wichtigsten Punkte aus Monat 3 und 4 erklären, den Weg eines Imports durch alle Schritte
+  beschreiben, dein Projekt mit einer Prüfliste durchgehen und Befunde mit Schwere und Maßnahme aufschreiben.
+sinn: Wer sein Projekt selbst prüft, findet Fehler und offene Türen, bevor es andere tun. Am Ende von
+  Stufe 2 zeigt sich, ob die Bausteine auch zusammen halten.
+zeit: 5 Kapitel à 20 bis 30 Minuten, dazu der große Projekttag am Freitag
+quellen:
+- titel: Laravel – Migrationen
+  url: https://laravel.com/docs/13.x/migrations
+- titel: Laravel – Eloquent
+  url: https://laravel.com/docs/13.x/eloquent
+- titel: Laravel – Eloquent, Beziehungen
+  url: https://laravel.com/docs/13.x/eloquent-relationships
+- titel: Laravel – Datenbank, Transaktionen
+  url: https://laravel.com/docs/13.x/database
+- titel: Laravel – Validierung
+  url: https://laravel.com/docs/13.x/validation
+- titel: Laravel – Eloquent API Resources
+  url: https://laravel.com/docs/13.x/eloquent-resources
+- titel: Laravel – Fehlerbehandlung
+  url: https://laravel.com/docs/13.x/errors
+- titel: Laravel – Routing (route:list)
+  url: https://laravel.com/docs/13.x/routing
+- titel: Laravel – Blade, Daten ausgeben
+  url: https://laravel.com/docs/13.x/blade
+- titel: Laravel – Dateien in Anfragen
+  url: https://laravel.com/docs/13.x/requests
+- titel: Laravel – Dateispeicher und Uploads
+  url: https://laravel.com/docs/13.x/filesystem
+- titel: Laravel – Konfiguration (Debug-Modus)
+  url: https://laravel.com/docs/13.x/configuration
+- titel: OWASP – File Upload Cheat Sheet
+  url: https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html
+- titel: PHP-Handbuch – libxml-Konstanten
+  url: https://www.php.net/manual/en/libxml.constants.php
+- titel: OWASP – SQL Injection Prevention Cheat Sheet
+  url: https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html
+- titel: OWASP – Mass Assignment Cheat Sheet
+  url: https://cheatsheetseries.owasp.org/cheatsheets/Mass_Assignment_Cheat_Sheet.html
+- titel: OWASP – XXE Prevention Cheat Sheet
+  url: https://cheatsheetseries.owasp.org/cheatsheets/XML_External_Entity_Prevention_Cheat_Sheet.html
+- titel: OWASP – Cross Site Scripting Prevention Cheat Sheet
+  url: https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html
+- titel: OpenAPI Specification (aktuelle Version)
+  url: https://spec.openapis.org/oas/latest.html
+projekttag:
+  titel: Großer Projekttag, alles aus Monat 3 und 4
+  bauteil: datenbank-import-openapi-tests
+  beschreibung: |
+    Du prüfst dein eigenes Projekt wie ein Reviewer und schreibst einen kurzen Bericht. Es gibt
+    nur erfundene Beispieldaten, und du prüfst nur dein eigenes Projekt auf deinem Rechner. Ein
+    Hinweis zum Aufräumen: Was du entfernst oder änderst, machst du selbst, mit `git status` zur
+    Kontrolle. Unter Windows PowerShell schreibst du `curl.exe`.
+
+    **Aufgabe 1 – Prüfliste:** Gehe diese Punkte durch und hake sie ab oder notiere einen Befund:
+
+    - **Migrationen (Woche 9):** Hat jede Migration eine `down()`? Was zeigt `migrate:status`?
+      Gibt es Spalten ohne Zweck?
+    - **Abfragen (Woche 10):** Steht irgendwo eine Eingabe per `.` in einem SQL-Text? Kommen
+      Spaltennamen aus einer festen Liste?
+    - **Modelle (Woche 11):** Hat jedes Modell eine Liste erlaubter Felder? Steht nirgends
+      `#[Unguarded]` oder `$guarded = []` (ältere Schreibweise), und bleibt die Spalte `ist_trainer` aus den Übungen
+      unbenutzt? Wird nirgends `$request->all()` an `create` gegeben? Wird in Schleifen mit `with` geladen?
+    - **Import (Woche 12):** Läuft das Speichern in `DB::transaction`, und sitzt der `catch`
+      außerhalb? Prüfe, dass nach einem Abbruch nichts Halbes in der Tabelle bleibt.
+    - **Eingaben (Woche 13):** Hat jeder Endpunkt, der etwas annimmt, `validate()`? Passen Limit,
+      Endung und Dateiname bei Uploads? Werden Dateien mit `<!DOCTYPE` abgelehnt? Setzt du
+      nirgends `LIBXML_NOENT` oder `LIBXML_DTDLOAD`? Liegen noch `angriff.tcx`, `testdatei.txt`
+      oder Test-Uploads im Ordner `importe`?
+    - **Antworten (Woche 14):** Geben die Resources nur die gewollten Felder aus? Ist
+      `APP_DEBUG` für Produktion `false`? Suche in deinen Blade-Dateien nach `{!!` und prüfe jeden
+      Treffer. Gibt es noch die Fehler-Route, die Blade-Testseite oder den Testspieler `<b>AB</b>`
+      in der Datenbank?
+    - **Beschreibung (Woche 15):** Vergleiche `php artisan route:list --path=api` mit deiner
+      OpenAPI-Datei in beide Richtungen.
+    - **Tests:** Laufen alle Tests grün?
+
+    **Aufgabe 2 – Bericht:** Lege eine Tabelle an mit den Spalten *Befund*, *Ort*, *Schwere*
+    (hoch, mittel, niedrig) und *Maßnahme*. Sortiere nach Schwere. Offene Türen, Geheimnisse und
+    Debug-Reste gehören nach oben.
+
+    **Aufgabe 3 – Aufräumen:** Setze die Maßnahmen für alle Befunde mit Schwere „hoch“ um.
+    Entferne Test-Routen (auch die mit SQL per `.`), die Blade-Testseite, Testdateien und
+    **Test-Uploads**, setze `APP_DEBUG` zurück und lösche Testdatensätze mit HTML-Zeichen. Starte die Tests noch einmal, damit nichts kaputt ist.
+
+    **Aufgabe 4 – Ganzer Weg:** Baue den Endpunkt `/api/import-tcx` aus Woche 13 **nur lokal und
+    nur kurz** wieder auf, mit deinen vorhandenen Bausteinen (Prüfen, Lesen, Speichern in der
+    Transaktion, Resource). Setze nie `LIBXML_NOENT` oder `LIBXML_DTDLOAD`, und starte den Server
+    nur auf deinem eigenen Rechner (`127.0.0.1`), nie auf einem erreichbaren. Schicke eine
+    erfundene gültige und eine kaputte TCX-Datei, zum Beispiel so:
+    `curl.exe -X POST -H "Accept: application/json" -F "datei=@lauf.tcx" http://127.0.0.1:8000/api/import-tcx`.
+    Schreibe für beide auf, in welchem Schritt (prüfen, lesen, speichern, antworten) was passiert
+    und welche Antwort der Aufrufer sieht. Danach entfernst du den Endpunkt wieder, löschst die importierten Testdatensätze und den
+    Test-Upload (`git status` zeigt Datenbankzeilen und ausgeblendete Dateien nicht) und prüfst mit
+    `git status`, dass keine Dateien liegen bleiben.
+
+    **Nach der Woche:** Schau in der Auswertung auf die Trefferquote pro Thema und wiederhole die
+    schwächsten Themen.
+abschnitte:
+- titel: Die Datenbank im Rückblick
+  schwierigkeit: 1
+  inhalt: |
+    Zuerst die Datenbank aus Woche 9 bis 12. Die wichtigsten Punkte:
+
+    * **Migration:** Eine Datei, die die Datenbank Schritt für Schritt aufbaut. `up()` baut auf,
+      `down()` macht es rückgängig. `php artisan migrate` führt aus, was noch nicht lief,
+      `php artisan migrate:status` zeigt den Stand, `php artisan migrate:rollback` nimmt den
+      letzten Schub zurück.
+    * **Vorsicht:** `php artisan migrate:fresh` wirft alle Tabellen weg und baut sie neu. Prüfe
+      vorher, auf welche Datenbank du zeigst.
+    * **Spalten:** `id()` nummeriert die Zeilen, `string('kuerzel', 10)` ist ein Text mit
+      höchstens 10 Zeichen, `unique()` verbietet doppelte Werte, `nullable()` erlaubt leere
+      Werte, `timestamps()` legt `created_at` und `updated_at` an.
+    * **Fremdschlüssel:** `foreignId('player_id')->constrained()` verknüpft eine Spalte mit der
+      Tabelle `players`. Mit `hasMany` und `belongsTo` beschreibst du die Verbindung im Modell.
+    * **Lesen:** `find(3)` liefert die Zeile oder `null`, `findOrFail(3)` wirft eine Exception.
+      Eine Abfrage mit `where` und `orderBy` läuft erst mit `get()`, `first()` oder `count()`.
+    * **`with`:** Lädt eine Beziehung gebündelt und vermeidet das N+1-Problem.
+    * **Transaktion:** `DB::transaction` macht aus mehreren Schreibbefehlen ein Paket. Gelingt
+      alles, wird festgeschrieben (**Commit**). Wirft die Funktion eine Exception, wird alles
+      zurückgenommen (**Rollback**). Fange die Exception **außerhalb** ab. Fängst du sie innerhalb
+      ab und wirfst sie nicht weiter, endet die Funktion normal, und Laravel schreibt fest.
+
+    **Bild:** Ein Bauplan mit Rückbauanleitung (Migration) und ein Einkaufswagen, der ganz oder
+    gar nicht bezahlt wird (Transaktion).
+  quiz:
+  - frage: Welcher Befehl nimmt den letzten Schub von Migrationen zurück?
+    erklaerung: '`migrate:rollback` nimmt den letzten Schub zurück und nutzt dafür `down()`.'
+    antworten:
+    - text: '`php artisan migrate:status`'
+      richtig: false
+    - text: '`php artisan migrate:rollback`'
+      richtig: true
+    - text: '`php artisan migrate:fresh`'
+      richtig: false
+  - frage: Was liefert `TrainingSession::find(999)`, wenn es die Zeile nicht gibt?
+    erklaerung: '`find` liefert `null`. Erst `findOrFail` wirft eine Exception.'
+    antworten:
+    - text: '`null`'
+      richtig: true
+    - text: Eine Exception
+      richtig: false
+    - text: Eine leere Liste
+      richtig: false
+  - frage: Was bewirkt ein Rollback in einer Transaktion?
+    erklaerung: Alle Änderungen der Transaktion werden zurückgenommen.
+    antworten:
+    - text: Alle Änderungen werden endgültig gespeichert.
+      richtig: false
+    - text: Alle Tabellen werden neu angelegt.
+      richtig: false
+    - text: Alle Änderungen der Transaktion werden zurückgenommen.
+      richtig: true
+  aufgaben:
+  - typ: begriff_finden
+    anweisung: Welches Wort ist gemeint?
+    erklaerung: Ein Fremdschlüssel verknüpft eine Zeile mit einer Zeile einer anderen Tabelle.
+    beschreibung: Eine Spalte, die auf die `id` einer Zeile in einer anderen Tabelle zeigt.
+    begriff: Fremdschlüssel
+    modus: auswahl
+    optionen:
+    - Fremdschlüssel
+    - Transaktion
+    - Enum
+  - typ: ausgabe_vorhersagen
+    anweisung: Was gibt dieser Code aus?
+    erklaerung: 45 und 60 sind größer als 30, also werden zwei Werte gezählt.
+    code: |-
+      $minuten = [20, 45, 60, 30];
+      $anzahl = 0;
+      foreach ($minuten as $m) {
+          if ($m > 30) {
+              $anzahl++;
+          }
+      }
+      echo $anzahl;
+    optionen:
+    - '3'
+    - '2'
+    - '1'
+    richtig: 1
+  - typ: fehler_finden
+    anweisung: Tippe die Zeile an, die die Wirkung der Transaktion aushebelt.
+    erklaerung: Zeile 3 fängt den Fehler innerhalb der Transaktion ab und wirft ihn nicht weiter. Die
+      Funktion endet normal, und die Zeilen werden festgeschrieben.
+    code:
+    - DB::transaction(function () use ($werte) {
+    - '    foreach ($werte as $puls) {'
+    - '        try { Measurement::create([''puls'' => $puls]); } catch (Exception $e) { }'
+    - '    }'
+    - '});'
+    fehlerzeile: 3
+- titel: Eingaben und Sicherheit im Rückblick
+  schwierigkeit: 1
+  inhalt: |
+    Jetzt die Eingaben und die Sicherheit aus Woche 10, 11 und 13:
+
+    * **SQL-Injection:** Setze Eingaben nie mit `.` in einen SQL-Text ein. Eloquent, der Query
+      Builder und `DB::select` mit Platzhaltern (`?`) binden die Werte sicher. Platzhalter gelten
+      für Werte, nicht für Spaltennamen. Spaltennamen nimmst du aus einer festen Liste.
+    * **Mass Assignment:** Die Liste erlaubter Felder legst du im Modell fest, zum Beispiel mit
+      `#[Fillable([...])]`. Gib nie `$request->all()` direkt an `create` (Faustregel, kein
+      Doku-Beleg).
+    * **Validierung:** `$request->validate([...])` prüft die Eingaben. Fällt eine Anfrage, die
+      JSON erwartet, durch, antwortet Laravel mit Status `422` und der Liste der Fehler. Mit
+      `validated()` bekommst du nur die geprüften Felder.
+    * **Uploads:** `file`, `extensions` (die vom Nutzer vergebene Endung, darauf verlässt du dich nie allein)
+      und `max` (bei Dateien in Kilobyte). `store()` vergibt selbst einen eindeutigen Namen.
+      Den Namen aus `getClientOriginalName()` nutzt du nicht zum Speichern (Faustregel).
+    * **XML:** `simplexml_load_string` gibt bei kaputtem XML `false` zurück. Prüfe mit `=== false`.
+      Bei fremdem XML setzt du `LIBXML_NOENT` nie, und du kannst Dateien mit `<!DOCTYPE` als
+      zusätzliche Schicht ablehnen (Faustregel).
+    * **Reihenfolge im Import:** Erst prüfen, dann in der Transaktion speichern. Schlechte Daten
+      stoppen dann, bevor etwas geschrieben wird (Faustregel, kein Doku-Beleg).
+
+    **Bild:** Ein Türsteher, der jeden Gast ansieht, bevor er ihn hineinlässt, und ein Zettel im
+    Formular, der nicht ausgeführt werden darf.
+  quiz:
+  - frage: Wie baust du eine Abfrage mit einer Nutzereingabe sicher?
+    erklaerung: Mit Platzhaltern und Parameterbindung, nie mit der Eingabe im SQL-Text.
+    antworten:
+    - text: Mit Platzhaltern und Parameterbindung
+      richtig: true
+    - text: Mit der Eingabe, per `.` in den SQL-Text gesetzt
+      richtig: false
+    - text: Mit einer Eingabe, die nur Großbuchstaben enthält
+      richtig: false
+  - frage: Welche Option setzt du bei fremdem XML nie?
+    erklaerung: Das PHP-Handbuch warnt, dass `LIBXML_NOENT` XXE-Angriffe ermöglichen kann.
+    antworten:
+    - text: '`LIBXML_NONET`'
+      richtig: false
+    - text: '`LIBXML_NOCDATA`'
+      richtig: false
+    - text: '`LIBXML_NOENT`'
+      richtig: true
+  - frage: Welchen Statuscode gibt Laravel bei fehlgeschlagener Validierung einer Anfrage, die JSON erwartet?
+    erklaerung: Laravel antwortet mit 422 und der Liste der Fehler.
+    antworten:
+    - text: '200'
+      richtig: false
+    - text: '422'
+      richtig: true
+    - text: '500'
+      richtig: false
+  aufgaben:
+  - typ: begriff_finden
+    anweisung: Welches Wort ist gemeint?
+    erklaerung: '`Fillable` legt fest, welche Felder per Array gesetzt werden dürfen.'
+    beschreibung: Das Attribut im Modell, das die Liste der Felder festlegt, die per Array gesetzt werden
+      dürfen.
+    begriff: Fillable
+    modus: auswahl
+    optionen:
+    - Fillable
+    - Rollback
+    - Deadlock
+  - typ: ausgabe_vorhersagen
+    anweisung: Was gibt dieser Code aus?
+    erklaerung: Der Status ist 422, also trifft die Bedingung zu.
+    code: |-
+      $status = 422;
+      echo $status === 422 ? 'Eingabe ungültig' : 'ok';
+    optionen:
+    - ok
+    - '422'
+    - Eingabe ungültig
+    richtig: 2
+  - typ: fehler_finden
+    anweisung: Tippe die Zeile an, die für SQL-Injection offen ist.
+    erklaerung: Zeile 2 setzt die Eingabe per `.` in den SQL-Text. Richtig wäre ein Platzhalter.
+    code:
+    - $spieler = DB::select(
+    - '    "SELECT * FROM players WHERE kuerzel = ''" . $kuerzel . "''"'
+    - );
+    fehlerzeile: 2
+- titel: Antworten, Fehler und Beschreibung im Rückblick
+  schwierigkeit: 2
+  inhalt: |
+    Zuletzt die Antworten, Fehler und die Beschreibung aus Woche 14 und 15:
+
+    * **Resource:** Eine Klasse mit `toArray`, die festlegt, wie ein Modell als JSON aussieht.
+      Standardmäßig steht die Antwort in `data`. `Resource::collection(...)` gibt eine Liste aus.
+    * **Bedingte Felder:** `whenLoaded('measurements')` gibt die Beziehung nur aus, wenn sie schon
+      geladen ist. `whenNotNull(...)` lässt ein leeres Feld weg.
+    * **Fehler:** In Produktion muss `APP_DEBUG` immer `false` sein. Eigene Fehlerantworten
+      stellst du in `bootstrap/app.php` mit `withExceptions` ein. Details gehören ins Log, die
+      Antwort bleibt kurz (Faustregel).
+    * **XSS:** Gespeicherter Text wird erst beim Ausgeben gefährlich. `{{ ... }}` in Blade
+      kodiert den Text, `{!! ... !!}` gibt ihn ungefiltert aus.
+    * **OpenAPI:** Eine Datei mit `openapi` und `info` (mit `title` und `version`) und meist
+      `paths`. Statuscodes stehen als Text (`"200"`), ein Pfad-Parameter braucht `required: true`.
+      Wiederverwendbares steht in `components`, der Verweis heißt `$ref`.
+    * **Inventur:** Mit `php artisan route:list --path=api` vergleichst du Routen und
+      Beschreibung in beide Richtungen. Eine Route ohne Beschreibung ist ein vergessener
+      Endpunkt, ein Pfad ohne Route ist eine veraltete Beschreibung.
+
+    **Bild:** Ein Schaufenster, in dem nur liegt, was du hineinlegst, und eine Speisekarte, die
+    alles zeigt, was die Küche wirklich kocht.
+  quiz:
+  - frage: Wann steht `messwerte` bei `whenLoaded('measurements')` in der Antwort?
+    erklaerung: Nur, wenn die Beziehung schon geladen ist.
+    antworten:
+    - text: Immer, auch ohne Laden.
+      richtig: false
+    - text: Nur, wenn die Beziehung vorher geladen wurde.
+      richtig: true
+    - text: Nie.
+      richtig: false
+  - frage: Welchen Wert hat `APP_DEBUG` in Produktion?
+    erklaerung: In Produktion muss `APP_DEBUG` immer `false` sein.
+    antworten:
+    - text: '`false`'
+      richtig: true
+    - text: '`true`'
+      richtig: false
+    - text: Das ist egal.
+      richtig: false
+  - frage: Welche Blade-Schreibweise gibt Text ungefiltert aus?
+    erklaerung: '`{!! ... !!}` gibt ohne Kodieren aus. Die Doku warnt davor bei Nutzerinhalten.'
+    antworten:
+    - text: '`{{ $text }}`'
+      richtig: false
+    - text: '`{# $text #}`'
+      richtig: false
+    - text: '`{!! $text !!}`'
+      richtig: true
+  aufgaben:
+  - typ: begriff_finden
+    anweisung: Welches Wort ist gemeint?
+    erklaerung: Eine Resource beschreibt die JSON-Form eines Modells.
+    beschreibung: Die Klasse, die festlegt, wie ein Modell als JSON ausgegeben wird.
+    begriff: Resource
+    modus: auswahl
+    optionen:
+    - Resource
+    - Migration
+    - Transaktion
+  - typ: ausgabe_vorhersagen
+    anweisung: Was gibt dieser Code aus?
+    erklaerung: 'Zwei Routen, eine beschriebene: 2 minus 1 ergibt 1.'
+    code: |-
+      $routen = ['/api/sessions', '/api/debug'];
+      $beschrieben = ['/api/sessions'];
+      echo count($routen) - count($beschrieben);
+    optionen:
+    - '0'
+    - '1'
+    - '2'
+    richtig: 1
+  - typ: fehler_finden
+    anweisung: Tippe die Zeile an, die in einer OpenAPI-Beschreibung falsch ist.
+    erklaerung: 'Der Statuscode steht als Text in Anführungszeichen: `"200"` (sonst wird er in YAML eine
+      Zahl).'
+    code:
+    - 'responses:'
+    - '  200:'
+    - '    description: Die Einheit'
+    fehlerzeile: 2
+- titel: Wenn die Teile zusammenspielen
+  schwierigkeit: 2
+  inhalt: |
+    Die einzelnen Bausteine kennst du. Spannend wird es, wenn sie zusammenspielen. Ein
+    Datei-Import durchläuft diese Schritte, und jeder Schritt hat seinen Platz:
+
+    1. **Eingaben prüfen:** `validate()` mit `file`, `extensions` und `max`. Bei Fehlern kommt
+       `422`, und nichts anderes passiert.
+    2. **Datei lesen:** XML mit `simplexml_load_string` und `=== false`, `LIBXML_NOENT` bleibt
+       weg.
+    3. **Werte prüfen:** Auch gelesene Werte werden geprüft, zum Beispiel der Puls gegen deine
+       Grenzen.
+    4. **Speichern in einer Transaktion:** Alles oder nichts. Die Fehler fängst du außerhalb.
+    5. **Antwort bauen:** Eine Resource gibt nur die gewollten Felder aus.
+    6. **Fehler melden:** Eine kurze, allgemeine Meldung mit passendem Statuscode. Die Details
+       stehen im Log.
+
+    **Warum diese Reihenfolge?** Das ist eine Folgerung und kein Doku-Beleg. Wer erst speichert und dann prüft, hat schon etwas Halbes
+    geschrieben. Wer Fehlerdetails in die Antwort packt, verrät, wie der Server innen aussieht.
+    Wer die Antwort aus dem ganzen Modell baut, gibt vermutlich Felder preis, die nicht nach außen sollten.
+
+    **Typische Fallstricke aus den letzten Wochen:**
+
+    * Der `catch` sitzt **innerhalb** der Transaktion, und die Zeilen werden trotz Fehler
+      festgeschrieben.
+    * Die Anfrage wird nicht geprüft, und `$request->all()` landet direkt in `create`.
+    * Ein Test-Endpunkt aus einer Übung bleibt aktiv und wird nie beschrieben.
+    * `APP_DEBUG=true` bleibt nach dem Üben stehen.
+    * Text aus der Datenbank wird mit `{!! !!}` ausgegeben.
+
+    **Merke:** Ein Fehler in einem Schritt zieht oft den nächsten nach sich. Deshalb schaust du
+    beim Review nicht nur auf einzelne Zeilen, sondern auf den ganzen Weg der Daten.
+  quiz:
+  - frage: Welcher Schritt kommt in einem Datei-Import zuerst?
+    erklaerung: Die Eingaben werden geprüft, bevor etwas gelesen oder gespeichert wird.
+    antworten:
+    - text: Die Eingaben prüfen
+      richtig: true
+    - text: Das Speichern in der Datenbank
+      richtig: false
+    - text: Die Antwort an den Aufrufer schicken
+      richtig: false
+  - frage: Warum liegt die Prüfung der Werte vor der Transaktion?
+    erklaerung: 'Das ist eine Faustregel (kein Doku-Beleg): Schlechte Daten stoppen den Import, bevor
+      etwas geschrieben wird.'
+    antworten:
+    - text: Eine Transaktion lässt sich nach einem Fehler nicht neu starten.
+      richtig: false
+    - text: Die Datenbank prüft sonst alles doppelt.
+      richtig: false
+    - text: Schlechte Daten stoppen den Import, bevor etwas geschrieben wird.
+      richtig: true
+  - frage: Wohin gehören technische Details eines Fehlers?
+    erklaerung: Ins Log. Die Antwort an den Aufrufer bleibt kurz (Faustregel).
+    antworten:
+    - text: In die Antwort an jeden Aufrufer
+      richtig: false
+    - text: Ins Log, nicht in die Antwort
+      richtig: true
+    - text: In den Titel der Webseite
+      richtig: false
+  aufgaben:
+  - typ: begriff_finden
+    anweisung: Welches Wort ist gemeint?
+    erklaerung: Ein Review ist die Prüfung des Projekts mit schriftlichem Bericht.
+    beschreibung: Die Prüfung des eigenen Projekts wie durch einen Fremden, mit schriftlichen Funden.
+    begriff: Review
+    modus: auswahl
+    optionen:
+    - Review
+    - Rollback
+    - Resource
+  - typ: code_puzzle
+    anweisung: Ordne die Zeilen eines Imports in der richtigen Reihenfolge.
+    erklaerung: Erst prüfen, dann lesen, dann speichern, am Ende antworten.
+    zeilen:
+    - $request->validate(['datei' => ['required', 'file', 'max:2048']]);
+    - $puls = $service->lesePuls($inhalt);
+    - $service->importiere($puls);
+    - return response()->json(['status' => 'ok']);
+    ablenker:
+    - $service->importiere($request->all());
+  - typ: fehler_finden
+    anweisung: Tippe die Zeile an, die in der falschen Reihenfolge steht.
+    erklaerung: Zeile 1 speichert, bevor die Datei und die Werte geprüft sind.
+    code:
+    - 1. Den Import in der Datenbank speichern
+    - 2. Datei und Werte prüfen
+    - 3. Die Antwort schicken
+    fehlerzeile: 1
+- titel: Projekt-Review Monat 3 und 4
+  schwierigkeit: 3
+  inhalt: |
+    Ein **Review** heißt: Du prüfst dein Projekt wie ein Fremder und schreibst auf, was du
+    findest. Das kennst du aus Woche 8. Jeder **Befund** hat vier Angaben:
+
+    * **Befund:** Was ist das Problem?
+    * **Ort:** Wo steckt es (Datei, Route, Modell)?
+    * **Schwere:** Hoch, mittel oder niedrig. Das ist eine Lernkonvention dieser App, kein
+      Standard.
+    * **Maßnahme:** Was tust du dagegen?
+
+    **Die drei Stufen:**
+
+    * **Hoch:** Ein Angreifer kann direkt etwas ausnutzen, zum Beispiel ein offener Endpunkt
+      oder `APP_DEBUG=true` auf einem erreichbaren Server.
+    * **Mittel:** Es schadet erst in Verbindung mit etwas anderem, zum Beispiel eine fehlende
+      Grenze bei einem Upload.
+    * **Niedrig:** Es ist unschön, aber ungefährlich, zum Beispiel eine veraltete Doku-Zeile.
+
+    Gehe in dieser Reihenfolge vor: sammeln, einordnen, beheben (mit **hoch** beginnen), danach
+    die Tests starten. Sortiere den Bericht nach Schwere. Offene Türen und Geheimnisse gehören
+    nach oben.
+
+    **Die Prüfliste für Monat 3 und 4:**
+
+    * **Datenbank (Woche 9 bis 11):** Hat jede Migration eine `down()`? Steht in keiner Spalte
+      etwas, wofür es keinen Zweck gibt? Hat jedes Modell eine Liste erlaubter Felder? Wird mit
+      `with` geladen, wo Beziehungen in einer Schleife gebraucht werden? Setzt irgendwo eine
+      Eingabe per `.` einen SQL-Text zusammen (auch in einer Wegwerf-Route)? Steht irgendwo
+      `#[Unguarded]` oder `$guarded = []` (ältere Schreibweise)?
+    * **Import (Woche 12 und 13):** Läuft das Speichern in einer Transaktion, und sitzt der
+      `catch` außerhalb? Hat jeder Endpunkt, der etwas annimmt, ein `validate()`? Gibt es Limit,
+      Endungsprüfung und neuen Dateinamen bei Uploads? Werden Dateien mit `<!DOCTYPE` abgelehnt? Setzt du nirgends `LIBXML_NOENT` oder
+      `LIBXML_DTDLOAD`? Liegen Testdateien oder gespeicherte Test-Uploads herum?
+    * **Antworten und Fehler (Woche 14):** Geben Resources nur die gewollten Felder aus? Steht
+      `APP_DEBUG` für Produktion auf `false`? Gibt es `{!! !!}` mit Nutzertext? Gibt es noch eine Fehler-Route, eine Blade-Testseite
+      oder Testdatensätze mit HTML-Zeichen?
+    * **Beschreibung (Woche 15):** Passt die OpenAPI-Datei zu `route:list`? Sind Test-Routen
+      weg?
+    * **Tests:** Laufen alle Tests grün?
+
+    **Nach dem Review:** Setze die Maßnahmen für alle Befunde mit Schwere „hoch“ um, starte die
+    Tests neu und schau in der Auswertung auf die Trefferquote pro Thema. Wiederhole die
+    schwächsten Themen.
+  quiz:
+  - frage: Welche Angaben hat ein Befund im Bericht?
+    erklaerung: Befund, Ort, Schwere und Maßnahme.
+    antworten:
+    - text: Datum, Uhrzeit, Name und Adresse
+      richtig: false
+    - text: Befund, Ort, Schwere und Maßnahme
+      richtig: true
+    - text: Titel, Autor, Seitenzahl und Preis
+      richtig: false
+  - frage: Was steht in einem Bericht ganz oben?
+    erklaerung: Die schwersten Befunde, vor allem offene Türen und Geheimnisse.
+    antworten:
+    - text: Die schwersten Befunde
+      richtig: true
+    - text: Die ältesten Befunde
+      richtig: false
+    - text: Die kürzesten Befunde
+      richtig: false
+  - frage: Sind „hoch, mittel, niedrig“ ein Standard?
+    erklaerung: Nein, das ist eine Lernkonvention dieser App.
+    antworten:
+    - text: Ja, so schreibt es Laravel vor.
+      richtig: false
+    - text: Ja, so schreibt es PHP vor.
+      richtig: false
+    - text: Nein, es ist eine Lernkonvention dieser App.
+      richtig: true
+  aufgaben:
+  - typ: begriff_finden
+    anweisung: Welches Wort ist gemeint?
+    erklaerung: Ein Befund ist ein einzelner Fund im Review.
+    beschreibung: Ein einzelner Fund im Review, mit Ort, Schwere und Maßnahme.
+    begriff: Befund
+    modus: auswahl
+    optionen:
+    - Befund
+    - Transaktion
+    - Fremdschlüssel
+  - typ: ausgabe_vorhersagen
+    anweisung: Was gibt dieser Code aus?
+    erklaerung: Zwei Befunde haben die Schwere `hoch`.
+    code: |-
+      $befunde = ['hoch', 'niedrig', 'hoch', 'mittel'];
+      $hoch = 0;
+      foreach ($befunde as $schwere) {
+          if ($schwere === 'hoch') {
+              $hoch++;
+          }
+      }
+      echo $hoch;
+    optionen:
+    - '1'
+    - '2'
+    - '3'
+    richtig: 1
+  - typ: fehler_finden
+    anweisung: Tippe die Zeile an, bei der die Schwere falsch bewertet ist.
+    erklaerung: '`APP_DEBUG=true` auf einem erreichbaren Server verrät Konfigurationswerte. Das ist hoch,
+      nicht niedrig.'
+    code:
+    - 'Test-Route /api/fehlertest ist noch aktiv | Schwere: hoch'
+    - 'APP_DEBUG ist auf dem Server true | Schwere: niedrig'
+    - 'Ein Kommentar hat einen Tippfehler | Schwere: niedrig'
+    fehlerzeile: 2
+test:
+  zeitlimit_minuten: 30
+  fragen:
+  - frage: Was macht `php artisan migrate:status`?
+    erklaerung: Es zeigt, welche Migrationen schon gelaufen sind.
+    antworten:
+    - text: Es zeigt, welche Migrationen schon gelaufen sind.
+      richtig: true
+    - text: Es löscht alle Tabellen.
+      richtig: false
+    - text: Es legt eine neue Migration an.
+      richtig: false
+  - frage: Was bewirkt `foreignId('player_id')->constrained()`?
+    erklaerung: Es legt eine Spalte an und verknüpft sie mit der Tabelle `players`.
+    antworten:
+    - text: Es löscht die Spalte `player_id`.
+      richtig: false
+    - text: Es verschlüsselt die Spalte `player_id`.
+      richtig: false
+    - text: Es legt eine Spalte an und verknüpft sie mit der Tabelle `players`.
+      richtig: true
+  - frage: Was liefert `find(999)` ohne Treffer?
+    erklaerung: '`null`.'
+    antworten:
+    - text: Eine Exception
+      richtig: false
+    - text: '`null`'
+      richtig: true
+    - text: Die Zahl 0
+      richtig: false
+  - frage: Wozu dient `with` bei einer Abfrage?
+    erklaerung: Es lädt Beziehungen gebündelt und vermeidet das N+1-Problem.
+    antworten:
+    - text: Es löscht die Beziehungen.
+      richtig: false
+    - text: Es lädt Beziehungen gebündelt und vermeidet das N+1-Problem.
+      richtig: true
+    - text: Es sortiert die Abfrage.
+      richtig: false
+  - frage: Wo fängst du eine Exception einer Transaktion ab?
+    erklaerung: Außerhalb von `DB::transaction`, damit das Zurücknehmen nicht verhindert wird.
+    antworten:
+    - text: Außerhalb von `DB::transaction`
+      richtig: true
+    - text: Um jeden einzelnen Schreibbefehl in der Funktion
+      richtig: false
+    - text: In der Migration der Tabelle
+      richtig: false
+  - frage: Wie verhinderst du SQL-Injection?
+    erklaerung: Mit Platzhaltern und Parameterbindung, nicht mit Eingaben im SQL-Text.
+    antworten:
+    - text: Mit Eingaben, per `.` in den SQL-Text gesetzt
+      richtig: false
+    - text: Mit kürzeren Spaltennamen
+      richtig: false
+    - text: Mit Platzhaltern und Parameterbindung
+      richtig: true
+  - frage: Was gilt für `$request->all()` bei `create` (Faustregel)?
+    erklaerung: Gib es nie direkt weiter. Setze nur geprüfte Felder.
+    antworten:
+    - text: Nie direkt weitergeben, nur geprüfte Felder nutzen
+      richtig: true
+    - text: Immer direkt weitergeben
+      richtig: false
+    - text: Nur nachts erlaubt
+      richtig: false
+  - frage: Was liefert `validate()` bei einer Anfrage, die JSON erwartet, wenn die Prüfung scheitert?
+    erklaerung: Status 422 mit der Liste der Fehler.
+    antworten:
+    - text: Status 200 mit leerem Körper
+      richtig: false
+    - text: Status 500 mit Stacktrace
+      richtig: false
+    - text: Status 422 mit der Liste der Fehler
+      richtig: true
+  - frage: In welcher Einheit zählt `max:2048` bei einer Datei?
+    erklaerung: Bei Dateien zählt die Zahl in Kilobyte.
+    antworten:
+    - text: In Byte
+      richtig: false
+    - text: In Kilobyte
+      richtig: true
+    - text: In Megabyte
+      richtig: false
+  - frage: Was tust du bei fremdem XML mit `LIBXML_NOENT`?
+    erklaerung: Du setzt die Option nie, sie kann XXE ermöglichen.
+    antworten:
+    - text: Immer setzen
+      richtig: false
+    - text: Nie setzen
+      richtig: true
+    - text: Nur bei kleinen Dateien setzen
+      richtig: false
+  - frage: Wann gibt eine Resource `messwerte` bei `whenLoaded` aus?
+    erklaerung: Nur wenn die Beziehung geladen ist.
+    antworten:
+    - text: Nur, wenn die Beziehung geladen ist.
+      richtig: true
+    - text: Immer, auch ohne Laden.
+      richtig: false
+    - text: Nie.
+      richtig: false
+  - frage: Welchen Wert hat `APP_DEBUG` auf einem erreichbaren Server?
+    erklaerung: Immer `false`.
+    antworten:
+    - text: '`true`'
+      richtig: false
+    - text: Das ist egal.
+      richtig: false
+    - text: '`false`'
+      richtig: true
+  - frage: Was gibt `{{ $text }}` in Blade aus?
+    erklaerung: Den kodierten Text. Das schützt im HTML-Text vor XSS.
+    antworten:
+    - text: Den kodierten Text
+      richtig: true
+    - text: Den ungefilterten Text
+      richtig: false
+    - text: Nichts
+      richtig: false
+  - frage: Was ist ein vergessener Endpunkt?
+    erklaerung: Eine Route, die es gibt, die aber nirgends beschrieben ist.
+    antworten:
+    - text: Eine Route, die nur in der Beschreibung steht
+      richtig: false
+    - text: Eine Route mit langem Namen
+      richtig: false
+    - text: Eine Route, die es gibt, aber nirgends beschrieben ist
+      richtig: true
+  - frage: Was ist die richtige Reihenfolge in einem Datei-Import?
+    erklaerung: Erst prüfen, dann lesen, dann in der Transaktion speichern, am Ende antworten.
+    antworten:
+    - text: Speichern, prüfen, lesen, antworten
+      richtig: false
+    - text: Prüfen, lesen, speichern, antworten
+      richtig: true
+    - text: Antworten, speichern, lesen, prüfen
+      richtig: false

@@ -163,3 +163,7 @@ Was `$request->query('tage', '7')` bei `?tage=` liefert (Standardwert oder `null
 ## curl unter Windows PowerShell
 
 In Windows PowerShell 5.1 ist `curl` ein Alias für `Invoke-WebRequest`, `-X` schlägt dort fehl. Woche 12 nutzt `curl.exe`. Frühere Wochen (z. B. 10 und 11) bei Gelegenheit ebenfalls auf `curl.exe` umstellen oder einen Hinweis ergänzen.
+
+## Woche 16: Zwischenbewertung nach Monat 4 (G13)
+
+Der Wochenplan nennt bei Woche 16 „Zwischenbewertung nach Monat 4“. Es steht dort nicht, wer bewertet (Firma, Betreuer oder die App) und was bewertet wird. Es wurde keine neue Funktion gebaut (Neuplanung, Abschnitt 15), und die Lektion erwähnt keine Bewertung. Bitte beim Betreuergespräch im Januar klären und dann entscheiden, ob die App dafür etwas anzeigen soll (zum Beispiel die Auswertung „Trefferquote pro Thema“). Dasselbe gilt für Woche 32.
