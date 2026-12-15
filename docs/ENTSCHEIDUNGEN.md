@@ -505,3 +505,11 @@ Grundlage: `docs/NEUPLANUNG_2027.md`. Sie ergänzt die `CLAUDE.md`. Wo beide sic
 - **Annahmen der Lektion:** Die Rollen `trainer` und `spieler` liegen in einer Spalte `role` am User, die Tabelle der Einheiten hat eine Spalte `user_id`. Beides ist im Text als Annahme gekennzeichnet und wird im Projekttag per Migration angelegt.
 - **Projekttag:** Die Lücke wird nur lokal und nur kurz mit einer unsicheren Route gezeigt, dann mit einer Policy geschlossen, die Route wieder entfernt und alles aufgeräumt.
 - **Prüfung Runde 1:** `quellenpruefer` NACHBESSERN (OWASP-Formulierungen zu Tests, BOLA und BFLA, Status 403 nur bei `authorize`), `reviewer` ÜBERARBEITEN (nicht eingeführter Begriff, Spalte `user_id` im Projekttag, use-Zeilen und Namespaces, Gate `view-team` im Projekttag). Umgesetzt. Runde 2: `quellenpruefer` und `reviewer` haben freigegeben.
+
+## 2026-12-15 – G14 Woche 19 (Stufe 3)
+
+- **Quellen:** Laravel 13.x Events und Logging, dazu Datenbank (Transaktionen), Service Container und das PHP-Handbuch (Constructor Promotion) für Verweise auf frühere Wochen. Die Events- und Logging-Seiten wurden vor dem Schreiben gelesen.
+- **Weggelassen, weil nicht belegt:** der Standardpfad der Logdatei (die Doku nennt `storage_path('logs/laravel.log')` nur für den Kanal `single`), `LOG_CHANNEL`, die Namen `ShouldHandleEventsAfterCommit` und `afterCommit` sowie der Helfer `event(...)`. Die Lektion verweist für die Logdatei auf `config/logging.php`.
+- **Queue:** `ShouldQueue` wird nur als Ausblick auf Woche 20 erwähnt.
+- **Projekttag:** Der Wochenplan nennt „Wiederholung“. Es gibt keinen neuen Angriff. Der Projekttag lässt die schwächsten Themen aus der Auswertung wiederholen und prüft den Projektschritt (Event nach dem Commit, Typhinweis, keine Geheimnisse im Event oder Log).
+- **Prüfung:** Die Freigaben von `quellenpruefer` und `reviewer` stehen noch aus.
