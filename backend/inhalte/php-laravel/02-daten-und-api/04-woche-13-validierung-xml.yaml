@@ -291,7 +291,7 @@ abschnitte:
     * `mimes:...`: Diese Regel liest den **Inhalt** der Datei und rät daraus den Typ. Sie prüft
       nicht, ob Typ und Endung zusammenpassen. Welchen Typ PHP für eine TCX-Datei erkennt, steht
       nicht in der Doku. Das beobachtest du am Projekttag selbst. Die Doku empfiehlt, `extensions` mit `mimes`
-    oder `mimetypes` zu kombinieren.
+      oder `mimetypes` zu kombinieren.
 
     **Allowlist:** Eine Liste dessen, was erlaubt ist, alles andere wird abgelehnt. OWASP
     empfiehlt für Endungen eine Allowlist, eine Blocklist (Liste des Verbotenen) gilt als schwach,

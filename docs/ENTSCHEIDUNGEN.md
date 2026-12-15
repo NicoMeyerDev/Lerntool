@@ -457,4 +457,4 @@ Grundlage: `docs/NEUPLANUNG_2027.md`. Sie ergänzt die `CLAUDE.md`. Wo beide sic
 - **Nicht belegt, als Beobachtung formuliert:** Welchen Typ `mimes` für eine TCX-Datei erkennt, steht nicht in der Laravel-Doku. Der Projekttag lässt das beobachten.
 - **Faustregeln gekennzeichnet:** Die eigenen Grenzen (Puls 30 bis 250), die `<!DOCTYPE`-Sperre mit `str_contains` (eigene zusätzliche Schicht, OWASP empfiehlt DTDs abzuschalten) und der Hinweis, dass die Sperre allein nicht reicht, sind als Einschätzung ohne Doku-Beleg markiert.
 - **TCX-Pfad:** Pfad und Namensraum stammen aus dem offiziellen Garmin-Schema. Die Namensraum-Aussage zu XPath ist mit dem XPath-1.0-Standard (W3C) belegt.
-- **Prüfung:** `quellenpruefer`: keine fachlichen Fehler, Punkte zu Quellenliste und Formulierung umgesetzt. `reviewer` Runde 1: ÜBERARBEITEN (DTD-Vorlage, `use`-Zeilen), umgesetzt. Freigabe der erneuten Prüfung steht aus.
+- **Prüfung:** `quellenpruefer`: keine fachlichen Fehler, Punkte zu Quellenliste und Formulierung umgesetzt. `reviewer` Runde 1: ÜBERARBEITEN (DTD-Vorlage, `use`-Zeilen), umgesetzt. Runde 2: `reviewer` und `quellenpruefer` haben freigegeben.
