@@ -478,8 +478,8 @@ Grundlage: `docs/NEUPLANUNG_2027.md`. Sie ergänzt die `CLAUDE.md`. Wo beide sic
 ## 2026-12-15 – G13 Woche 16 (Stufe 2)
 
 - **Aufbau:** Woche 16 ist der Phasenabschluss, aufgebaut wie Woche 8. Drei Rückblick-Kapitel (Datenbank, Eingaben und Sicherheit, Antworten, Fehler und Beschreibung), ein Kapitel zum Zusammenspiel der Schritte eines Datei-Imports und ein Kapitel zum Projekt-Review mit Prüfliste für Monat 3 und 4.
-- **Nur Geprüftes wiederholt:** Der Rückblick nennt nur Aussagen, die in den Wochen 9 bis 15 schon vom `quellenpruefer` freigegeben wurden. Neue Fakten gibt es keine, deshalb stehen dieselben Quellen in der Liste.
+- **Nur Geprüftes wiederholt:** Der Rückblick nennt nur Aussagen, die in den Wochen 9 bis 15 schon vom `quellenpruefer` freigegeben wurden. Neue Fakten gibt es keine. Die Quellenliste führt alle Quellen, auf die sich der Rückblick stützt (auch Blade, Requests, Filesystem, Konfiguration und das File Upload Cheat Sheet aus Woche 13 und 14). Faustregeln und Folgerungen sind im Text wie in Woche 12 bis 14 gekennzeichnet.
 - **Projekttag:** Der große Projekttag ist eine Prüfliste über Woche 9 bis 15, ein Bericht (Befund, Ort, Schwere, Maßnahme), das Aufräumen der Befunde mit Schwere hoch und ein Durchlauf des ganzen Weges mit einer gültigen und einer kaputten Datei.
 - **Schwere:** Hoch, mittel und niedrig bleiben eine Lernkonvention dieser App, kein Standard (wie in Woche 8).
 - **Zwischenbewertung:** Der Wochenplan nennt „Zwischenbewertung nach Monat 4“, legt aber nicht fest, wer bewertet und was bewertet wird. Die Lektion erwähnt keine Bewertung. Die Frage steht in `docs/OFFEN.md`.
-- **Prüfung:** Die Freigaben von `quellenpruefer` und `reviewer` stehen noch aus.
+- **Prüfung:** `quellenpruefer`: FREIGABE. `reviewer` Runde 1: ÜBERARBEITEN (Quellenliste, Aufgabe 4 des Projekttags lauffähig, Prüfliste und Aufräumen vollständig, Faustregeln gekennzeichnet), umgesetzt. Runde 2 steht aus.

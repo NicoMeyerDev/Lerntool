@@ -24,6 +24,16 @@ quellen:
   url: https://laravel.com/docs/13.x/errors
 - titel: Laravel – Routing (route:list)
   url: https://laravel.com/docs/13.x/routing
+- titel: Laravel – Blade, Daten ausgeben
+  url: https://laravel.com/docs/13.x/blade
+- titel: Laravel – Dateien in Anfragen
+  url: https://laravel.com/docs/13.x/requests
+- titel: Laravel – Dateispeicher und Uploads
+  url: https://laravel.com/docs/13.x/filesystem
+- titel: Laravel – Konfiguration (Debug-Modus)
+  url: https://laravel.com/docs/13.x/configuration
+- titel: OWASP – File Upload Cheat Sheet
+  url: https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html
 - titel: PHP-Handbuch – libxml-Konstanten
   url: https://www.php.net/manual/en/libxml.constants.php
 - titel: OWASP – SQL Injection Prevention Cheat Sheet
@@ -51,16 +61,19 @@ projekttag:
       Gibt es Spalten ohne Zweck?
     - **Abfragen (Woche 10):** Steht irgendwo eine Eingabe per `.` in einem SQL-Text? Kommen
       Spaltennamen aus einer festen Liste?
-    - **Modelle (Woche 11):** Hat jedes Modell eine Liste erlaubter Felder? Wird nirgends
-      `$request->all()` an `create` gegeben? Wird in Schleifen mit `with` geladen?
+    - **Modelle (Woche 11):** Hat jedes Modell eine Liste erlaubter Felder? Steht nirgends
+      `#[Unguarded]` oder `$guarded = []`, und bleibt die Spalte `ist_trainer` aus den Übungen
+      unbenutzt? Wird nirgends `$request->all()` an `create` gegeben? Wird in Schleifen mit `with` geladen?
     - **Import (Woche 12):** Läuft das Speichern in `DB::transaction`, und sitzt der `catch`
       außerhalb? Prüfe, dass nach einem Abbruch nichts Halbes in der Tabelle bleibt.
     - **Eingaben (Woche 13):** Hat jeder Endpunkt, der etwas annimmt, `validate()`? Passen Limit,
       Endung und Dateiname bei Uploads? Werden Dateien mit `<!DOCTYPE` abgelehnt? Setzt du
-      nirgends `LIBXML_NOENT`?
+      nirgends `LIBXML_NOENT` oder `LIBXML_DTDLOAD`? Liegen noch `angriff.tcx`, `testdatei.txt`
+      oder Test-Uploads im Ordner `importe`?
     - **Antworten (Woche 14):** Geben die Resources nur die gewollten Felder aus? Ist
       `APP_DEBUG` für Produktion `false`? Suche in deinen Blade-Dateien nach `{!!` und prüfe jeden
-      Treffer.
+      Treffer. Gibt es noch die Fehler-Route, die Blade-Testseite oder den Testspieler `<b>AB</b>`
+      in der Datenbank?
     - **Beschreibung (Woche 15):** Vergleiche `php artisan route:list --path=api` mit deiner
       OpenAPI-Datei in beide Richtungen.
     - **Tests:** Laufen alle Tests grün?
@@ -70,11 +83,18 @@ projekttag:
     Debug-Reste gehören nach oben.
 
     **Aufgabe 3 – Aufräumen:** Setze die Maßnahmen für alle Befunde mit Schwere „hoch“ um.
-    Entferne Test-Routen und tote Dateien. Starte die Tests noch einmal, damit nichts kaputt ist.
+    Entferne Test-Routen (auch die mit SQL per `.`), die Blade-Testseite, Testdateien und
+    **Test-Uploads**, setze `APP_DEBUG` zurück und lösche Testdatensätze mit HTML-Zeichen. Starte die Tests noch einmal, damit nichts kaputt ist.
 
-    **Aufgabe 4 – Ganzer Weg:** Importiere eine erfundene, gültige TCX-Datei und eine kaputte.
+    **Aufgabe 4 – Ganzer Weg:** Baue den Endpunkt `/api/import-tcx` aus Woche 13 **nur lokal und
+    nur kurz** wieder auf, mit deinen vorhandenen Bausteinen (Prüfen, Lesen, Speichern in der
+    Transaktion, Resource). Setze nie `LIBXML_NOENT` oder `LIBXML_DTDLOAD`, und starte den Server
+    nur auf deinem eigenen Rechner (`127.0.0.1`), nie auf einem erreichbaren. Schicke eine
+    erfundene gültige und eine kaputte TCX-Datei, zum Beispiel so:
+    `curl.exe -X POST -H "Accept: application/json" -F "datei=@lauf.tcx" http://127.0.0.1:8000/api/import-tcx`.
     Schreibe für beide auf, in welchem Schritt (prüfen, lesen, speichern, antworten) was passiert
-    und welche Antwort der Aufrufer sieht.
+    und welche Antwort der Aufrufer sieht. Danach entfernst du den Endpunkt wieder und prüfst mit
+    `git status`, dass nichts liegen bleibt.
 
     **Nach der Woche:** Schau in der Auswertung auf die Trefferquote pro Thema und wiederhole die
     schwächsten Themen.
@@ -186,14 +206,14 @@ abschnitte:
     * **Validierung:** `$request->validate([...])` prüft die Eingaben. Fällt eine Anfrage, die
       JSON erwartet, durch, antwortet Laravel mit Status `422` und der Liste der Fehler. Mit
       `validated()` bekommst du nur die geprüften Felder.
-    * **Uploads:** `file`, `extensions` (die vom Nutzer vergebene Endung, nie allein verlassen)
+    * **Uploads:** `file`, `extensions` (die vom Nutzer vergebene Endung, darauf verlässt du dich nie allein)
       und `max` (bei Dateien in Kilobyte). `store()` vergibt selbst einen eindeutigen Namen.
-      Den Namen aus `getClientOriginalName()` nutzt du nicht zum Speichern.
+      Den Namen aus `getClientOriginalName()` nutzt du nicht zum Speichern (Faustregel).
     * **XML:** `simplexml_load_string` gibt bei kaputtem XML `false` zurück. Prüfe mit `=== false`.
       Bei fremdem XML setzt du `LIBXML_NOENT` nie, und du kannst Dateien mit `<!DOCTYPE` als
-      zusätzliche Schicht ablehnen.
+      zusätzliche Schicht ablehnen (Faustregel).
     * **Reihenfolge im Import:** Erst prüfen, dann in der Transaktion speichern. Schlechte Daten
-      stoppen dann, bevor etwas geschrieben wird.
+      stoppen dann, bevor etwas geschrieben wird (Faustregel, kein Doku-Beleg).
 
     **Bild:** Ein Türsteher, der jeden Gast ansieht, bevor er ihn hineinlässt, und ein Zettel im
     Formular, der nicht ausgeführt werden darf.
@@ -267,7 +287,7 @@ abschnitte:
       geladen ist. `whenNotNull(...)` lässt ein leeres Feld weg.
     * **Fehler:** In Produktion muss `APP_DEBUG` immer `false` sein. Eigene Fehlerantworten
       stellst du in `bootstrap/app.php` mit `withExceptions` ein. Details gehören ins Log, die
-      Antwort bleibt kurz.
+      Antwort bleibt kurz (Faustregel).
     * **XSS:** Gespeicherter Text wird erst beim Ausgeben gefährlich. `{{ ... }}` in Blade
       kodiert den Text, `{!! ... !!}` gibt ihn ungefiltert aus.
     * **OpenAPI:** Eine Datei mit `openapi` und `info` (mit `title` und `version`) und meist
@@ -332,7 +352,8 @@ abschnitte:
     richtig: 1
   - typ: fehler_finden
     anweisung: Tippe die Zeile an, die in einer OpenAPI-Beschreibung falsch ist.
-    erklaerung: 'Der Statuscode steht als Text in Anführungszeichen: `"200"`.'
+    erklaerung: 'Der Statuscode steht als Text in Anführungszeichen: `"200"` (sonst wird er in YAML eine
+      Zahl).'
     code:
     - 'responses:'
     - '  200:'
@@ -355,9 +376,9 @@ abschnitte:
     6. **Fehler melden:** Eine kurze, allgemeine Meldung mit passendem Statuscode. Die Details
        stehen im Log.
 
-    **Warum diese Reihenfolge?** Wer erst speichert und dann prüft, hat schon etwas Halbes
+    **Warum diese Reihenfolge?** Das ist eine Folgerung und kein Doku-Beleg. Wer erst speichert und dann prüft, hat schon etwas Halbes
     geschrieben. Wer Fehlerdetails in die Antwort packt, verrät, wie der Server innen aussieht.
-    Wer die Antwort aus dem ganzen Modell baut, gibt Felder preis, die nicht nach außen sollten.
+    Wer die Antwort aus dem ganzen Modell baut, gibt vermutlich Felder preis, die nicht nach außen sollten.
 
     **Typische Fallstricke aus den letzten Wochen:**
 
@@ -381,7 +402,8 @@ abschnitte:
     - text: Die Antwort an den Aufrufer schicken
       richtig: false
   - frage: Warum liegt die Prüfung der Werte vor der Transaktion?
-    erklaerung: Schlechte Daten stoppen den Import, bevor etwas geschrieben wird.
+    erklaerung: 'Das ist eine Faustregel (kein Doku-Beleg): Schlechte Daten stoppen den Import, bevor
+      etwas geschrieben wird.'
     antworten:
     - text: Eine Transaktion lässt sich nach einem Fehler nicht neu starten.
       richtig: false
@@ -439,19 +461,30 @@ abschnitte:
       Standard.
     * **Maßnahme:** Was tust du dagegen?
 
-    Sortiere den Bericht nach Schwere. Offene Türen und Geheimnisse gehören nach oben.
+    * **Hoch:** Ein Angreifer kann direkt etwas ausnutzen, zum Beispiel ein offener Endpunkt
+      oder `APP_DEBUG=true` auf einem erreichbaren Server.
+    * **Mittel:** Es schadet erst in Verbindung mit etwas anderem, zum Beispiel eine fehlende
+      Grenze bei einem Upload.
+    * **Niedrig:** Es ist unschön, aber ungefährlich, zum Beispiel eine veraltete Doku-Zeile.
+
+    Gehe in dieser Reihenfolge vor: sammeln, einordnen, beheben (mit **hoch** beginnen), danach
+    die Tests starten. Sortiere den Bericht nach Schwere. Offene Türen und Geheimnisse gehören
+    nach oben.
 
     **Die Prüfliste für Monat 3 und 4:**
 
     * **Datenbank (Woche 9 bis 11):** Hat jede Migration eine `down()`? Steht in keiner Spalte
       etwas, wofür es keinen Zweck gibt? Hat jedes Modell eine Liste erlaubter Felder? Wird mit
       `with` geladen, wo Beziehungen in einer Schleife gebraucht werden? Setzt irgendwo eine
-      Eingabe per `.` einen SQL-Text zusammen?
+      Eingabe per `.` einen SQL-Text zusammen (auch in einer Wegwerf-Route)? Steht irgendwo
+      `#[Unguarded]` oder `$guarded = []`?
     * **Import (Woche 12 und 13):** Läuft das Speichern in einer Transaktion, und sitzt der
       `catch` außerhalb? Hat jeder Endpunkt, der etwas annimmt, ein `validate()`? Gibt es Limit,
-      Endungsprüfung und neuen Dateinamen bei Uploads? Werden Dateien mit `<!DOCTYPE` abgelehnt?
+      Endungsprüfung und neuen Dateinamen bei Uploads? Werden Dateien mit `<!DOCTYPE` abgelehnt? Setzt du nirgends `LIBXML_NOENT` oder
+      `LIBXML_DTDLOAD`? Liegen Testdateien oder gespeicherte Test-Uploads herum?
     * **Antworten und Fehler (Woche 14):** Geben Resources nur die gewollten Felder aus? Steht
-      `APP_DEBUG` für Produktion auf `false`? Gibt es `{!! !!}` mit Nutzertext?
+      `APP_DEBUG` für Produktion auf `false`? Gibt es `{!! !!}` mit Nutzertext? Gibt es noch eine Fehler-Route, eine Blade-Testseite
+      oder Testdatensätze mit HTML-Zeichen?
     * **Beschreibung (Woche 15):** Passt die OpenAPI-Datei zu `route:list`? Sind Test-Routen
       weg?
     * **Tests:** Laufen alle Tests grün?

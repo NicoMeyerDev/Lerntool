@@ -1,4 +1,4 @@
-"""Tests für die mitgelieferten Inhalte von Woche 16 (Backlog G10).
+"""Tests für die mitgelieferten Inhalte von Woche 16 (Backlog G13).
 
 Modelle werden als Modul `m` importiert, damit pytest das Modell `Test` nicht sammelt.
 """
@@ -75,8 +75,8 @@ def test_woche_16_steht_in_der_richtigen_reihenfolge(woche_16: m.Lektion) -> Non
 def test_woche_16_hat_quiz_aufgaben_und_fragenpool(woche_16: m.Lektion) -> None:
     """Jedes Kapitel hat ein Quiz und mindestens zwei Aufgaben, der Test hat 15 Fragen."""
     for kapitel in woche_16.abschnitte.all():
-        assert kapitel.quiz.fragen.count() >= 3
-        assert kapitel.aufgaben.count() >= 2
+        assert kapitel.quiz.fragen.count() == 3
+        assert kapitel.aufgaben.count() == 3
     assert woche_16.test.fragen.count() == 15
 
 
