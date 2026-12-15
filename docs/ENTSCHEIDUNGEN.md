@@ -488,3 +488,12 @@ Grundlage: `docs/NEUPLANUNG_2027.md`. Sie ergänzt die `CLAUDE.md`. Wo beide sic
 
 - **Entscheidung des Lernenden:** Die Videoliste der Firma wird vorerst nicht beachtet, weil er sie noch nicht kennt. Der Wochenplan gilt unverändert. Der Abgleich folgt, sobald die Liste bekannt ist.
 - **Folge:** Stufe 3 (Woche 17 bis 24) wird nach `docs/WOCHENPLAN_2027.md` gebaut, ohne vorherige Abstimmung mit der Videoliste.
+
+## 2026-12-15 – G14 Woche 17 (Stufe 3)
+
+- **Neue Phase:** `03-login-rechte-jobs` (Monate 5 bis 6) mit `phase.yaml`. Bauteil des Projekttags ist `login-rollen-queue-wochenbericht` aus `jahresprojekt.yaml`.
+- **Quellen:** Laravel 13.x (Sanctum, Hashing, Authentifizierung, Routing, Rate Limiting) und OWASP (Authentication, Password Storage, Blocking Brute Force Attacks, Brute Force Attack). Die Seiten wurden vor dem Schreiben gelesen. Nicht in den Quellen belegt und deshalb weggelassen: die Syntax `throttle:6,1`, die Header `Retry-After` und `X-RateLimit-*`, ein eingebauter `api`-Limiter und der Standard-Statuscode einer Login-Ablehnung.
+- **Statuscode 401:** Der Code der Login-Ablehnung ist eine Wahl der Lektion und im Text so gekennzeichnet. Die Lektion verlangt nur, dass beide Fehlerfälle gleich antworten.
+- **SPA-Hinweis:** Die Sanctum-Doku rät für die eigene SPA von API-Tokens ab. Die Lektion übt Tokens trotzdem, weil Skripte und `curl.exe` sie nutzen, und sagt das offen.
+- **Zeitunterschied:** Das Login-Beispiel rechnet ohne User keinen Hash. Die Lektion weist darauf hin, statt es zu verschweigen.
+- **Prüfung Runde 1:** `quellenpruefer` NACHBESSERN (Formulierungen zu Brute Force, Argon2id und 72 Byte, Limiter-Text), `reviewer` ÜBERARBEITEN (use-Zeilen, Beispiel lauffähig, Projekttag mit Abmelde-Route und Ablauf, Hash-Cast nicht behauptet). Umgesetzt. Die Seite `/rate-limiting` (nur die `RateLimiter`-Fassade) wurde aus der Quellenliste genommen. Runde 2: `quellenpruefer` und `reviewer` haben freigegeben.
