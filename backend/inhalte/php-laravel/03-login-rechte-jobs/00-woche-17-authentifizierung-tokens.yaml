@@ -17,16 +17,14 @@ quellen:
   url: https://laravel.com/docs/13.x/authentication
 - titel: Laravel – Routing, Rate Limiting
   url: https://laravel.com/docs/13.x/routing
-- titel: Laravel – Rate Limiting (RateLimiter)
-  url: https://laravel.com/docs/13.x/rate-limiting
 - titel: OWASP – Authentication Cheat Sheet
   url: https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html
 - titel: OWASP – Password Storage Cheat Sheet
   url: https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html
 - titel: OWASP – Blocking Brute Force Attacks
-  url: https://owasp.org/www-community/controls/Blocking_Brute_Force_Attacks
+  url: https://community.owasp.org/controls/Blocking_Brute_Force_Attacks
 - titel: OWASP – Brute Force Attack
-  url: https://owasp.org/www-community/attacks/Brute_force_attack
+  url: https://community.owasp.org/attacks/Brute_force_attack
 projekttag:
   titel: Brute Force und Rate Limiting
   bauteil: login-rollen-queue-wochenbericht
@@ -37,10 +35,14 @@ projekttag:
     schreibst du `curl.exe`.
 
     **Aufgabe 1 – Login:** Baue die Route `POST /api/login` wie in Kapitel 3. Lege per
-    `php artisan tinker` einen Testnutzer mit erfundener E-Mail an und speichere das Passwort mit
-    `Hash::make`. Prüfe, dass ein Login mit richtigem Passwort ein Token liefert.
+    `php artisan tinker` einen Testnutzer mit erfundenem `name`, erfundener E-Mail und einem mit `Hash::make`
+    gehashten Passwort an. Gib dem Token beim Ausstellen ein Ablaufdatum als dritten Parameter
+    (`createToken($name, ['*'], now()->plus(weeks: 1))`). Prüfe, dass ein Login mit richtigem
+    Passwort ein Token liefert.
 
-    **Aufgabe 2 – Geschützte Route:** Schütze `GET /api/me` mit `auth:sanctum`. Rufe sie einmal
+    **Aufgabe 2 – Geschützte Routen:** Schütze `GET /api/me` mit `auth:sanctum`. Baue außerdem
+    `POST /api/logout`, die mit `$request->user()->currentAccessToken()->delete();` nur das
+    benutzte Token widerruft. Danach muss `/api/me` mit diesem Token abgelehnt werden. Rufe sie einmal
     ohne Token und einmal mit `Authorization: Bearer ...` auf, zum Beispiel mit
     `curl.exe -H "Accept: application/json" -H "Authorization: Bearer DEIN_TOKEN" http://127.0.0.1:8000/api/me`.
 
@@ -54,12 +56,12 @@ projekttag:
     *Befund*, *Ort*, *Schwere* (hoch, mittel, niedrig) und *Maßnahme*:
 
     - Gibt die Login-Route für „unbekannte E-Mail“ und „falsches Passwort“ dieselbe Antwort?
-    - Hängt `throttle` an der Login-Route?
+    - Hängt `throttle` an der Login-Route? Widerruft die Abmelde-Route aus Aufgabe 2 wirklich?
     - Ist ein Ablauf für Tokens gesetzt (`expiration` oder pro Token)?
-    - Widerruft die Abmelde-Route das benutzte Token?
     - Steht irgendwo ein Passwort oder Token im Klartext (Code, Logs, Doku, Git)?
 
-    **Aufgabe 5 – Aufräumen:** Lösche den Testnutzer und seine Tokens, entferne Test-Routen und
+    **Aufgabe 5 – Aufräumen:** Lösche den Testnutzer und seine Tokens (zum Beispiel in `tinker` mit
+    `$user->tokens()->delete(); $user->delete();`), entferne Test-Routen und
     prüfe mit `git status`, dass keine Token oder Zugangsdaten in Dateien stehen.
 abschnitte:
 - titel: Was ein Token ist
@@ -83,6 +85,9 @@ abschnitte:
       User.
 
     ```php
+    use Illuminate\Http\Request;
+    use Illuminate\Support\Facades\Route;
+
     Route::get('/me', function (Request $request) {
         return $request->user();
     })->middleware('auth:sanctum');
@@ -167,7 +172,9 @@ abschnitte:
   inhalt: |
     Ein Login braucht ein gespeichertes Passwort, aber **niemals im Klartext**. Die OWASP-
     Anleitung zur Passwort-Speicherung sagt: Passwörter werden nie im Klartext gespeichert,
-    sondern mit einem starken, langsamen Verfahren wie Argon2id, bcrypt oder PBKDF2 gehasht.
+    sondern mit einem starken, langsamen Verfahren gehasht. OWASP nennt Argon2id, bcrypt und
+    PBKDF2. Argon2id steht dort an erster Stelle, bcrypt gilt als Option für ältere Systeme. Laravel
+    nutzt bcrypt als Standard.
     SHA-256 ist dafür ungeeignet, weil es schnell ist.
 
     Laravel erledigt das mit der Fassade `Hash`:
@@ -189,9 +196,12 @@ abschnitte:
 
     **Beachte:**
 
+    * Ob dein User-Modell das Passwort beim Speichern selbst hasht, schaust du in deinem Modell
+      nach. Die Aufgaben dieser Lektion nehmen ein Modell ohne solche Automatik an.
     * Die Spalte für das Passwort muss laut Laravel-Doku mindestens 60 Zeichen lang sein.
     * bcrypt verarbeitet laut OWASP höchstens 72 Byte vom Passwort. OWASP rät, diese Länge
-      vorab zu begrenzen.
+      vorab zu begrenzen. Umlaute und Emojis brauchen mehrere Byte pro Zeichen. Die 64 Zeichen,
+      die OWASP mindestens erlauben will, können deshalb mehr als 72 Byte sein.
     * Bei `Auth::attempt` hashst du das Passwort **nicht** vorher selbst. Laut Doku macht das
       Framework das.
 
@@ -255,8 +265,9 @@ abschnitte:
     - '5'
     richtig: 1
   - typ: fehler_finden
-    anweisung: Tippe die Zeile an, die das Passwort unsicher speichert.
-    erklaerung: Zeile 3 legt das Passwort im Klartext ab. Es gehört vorher durch `Hash::make`.
+    anweisung: Das Modell hasht nicht von selbst. Tippe die Zeile an, die das Passwort unsicher speichert.
+    erklaerung: Bei einem Modell ohne automatisches Hashen legt Zeile 3 das Passwort im Klartext ab. Es
+      gehört vorher durch `Hash::make`.
     code:
     - User::create([
     - '    ''email'' => $daten[''email''],'
@@ -469,26 +480,34 @@ abschnitte:
 - titel: Brute Force und Rate Limiting
   schwierigkeit: 3
   inhalt: |
-    Bei einem **Brute-Force-Angriff** probiert jemand systematisch Passwörter durch, bis eins
-    passt (so beschreibt es OWASP). Eine Login-Route ohne Grenze ist dafür das Ziel Nummer eins.
+    Bei einem **Brute-Force-Angriff** schickt jemand systematisch viele vorbereitete Werte an den
+    Server, zum Beispiel Passwörter, und wertet die Antworten aus (sinngemäß nach OWASP). Eine Login-Route ohne Grenze ist dafür das Ziel Nummer eins.
 
     **Die Gegenmaßnahme in Laravel ist das Rate Limiting.** Du legst einen Limiter fest und hängst
     ihn an die Route:
+
+    In `app/Providers/AppServiceProvider.php`, in der Methode `boot()`:
 
     ```php
     use Illuminate\Cache\RateLimiting\Limit;
     use Illuminate\Http\Request;
     use Illuminate\Support\Facades\RateLimiter;
 
-    // in AppServiceProvider::boot()
     RateLimiter::for('login', function (Request $request) {
         return [
             Limit::perMinute(500),
             Limit::perMinute(3)->by($request->input('email')),
         ];
     });
+    ```
 
-    Route::post('/login', $loginAktion)->middleware('throttle:login');
+    In `routes/api.php`:
+
+    ```php
+    use App\Http\Controllers\AuthController;
+    use Illuminate\Support\Facades\Route;
+
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
     ```
 
     * `RateLimiter::for('login', ...)` definiert einen Limiter mit einem frei wählbaren Namen.
@@ -501,18 +520,20 @@ abschnitte:
     * `throttle:login` hängt den Limiter an die Route.
     * Ist das Limit überschritten, antwortet Laravel automatisch mit Status **429**.
 
-    **Warum zwei Limits?** Laut OWASP hat jede Variante eine Schwäche. Eine Sperre pro IP lässt
-    sich über Proxys umgehen. Eine Sperre pro Konto lässt sich missbrauchen: Ein Angreifer kann
-    viele Konten absichtlich sperren und so einen Denial of Service auslösen. Eine Sperre bremst
-    außerdem langsame Angriffe und Passwort-Spraying kaum. Beide Grenzen zu kombinieren, ist
-    eine Folgerung aus diesen Hinweisen.
+    **Grenzen dieser Lösung:** Das Beispiel der Doku hat eine grobe Gesamtgrenze (500 pro Minute)
+    und eine Grenze je E-Mail (3 pro Minute). Laut OWASP hat jede Variante eine Schwäche. Eine
+    Sperre pro Konto lässt sich missbrauchen: Ein Angreifer kann viele Konten absichtlich sperren
+    und so einen Denial of Service auslösen. Eine Sperre pro IP lässt sich über Proxys umgehen.
+    Eine Sperre bremst außerdem langsame Angriffe und Passwort-Spraying kaum. Eine zusätzliche
+    Grenze je IP mit `->by($request->ip())` wäre eine Ergänzung. Das ist eine Folgerung aus diesen
+    Hinweisen, kein Doku-Beispiel.
 
     **Weitere Hinweise von OWASP:**
 
     * Die **Mehr-Faktor-Anmeldung** ist laut OWASP die beste Verteidigung, die du in einem
       Übungsprojekt aber nicht baust.
     * Zu kurze Passwörter sind ein Risiko. OWASP nennt mindestens 8 Zeichen mit
-      Mehr-Faktor-Anmeldung und mindestens 15 ohne. Erlaube mindestens 64 Zeichen.
+      Mehr-Faktor-Anmeldung und mindestens 15 ohne. OWASP will mindestens 64 Zeichen erlauben.
     * Beobachte deine Logdateien auf Angriffe.
 
     **Bild:** Ein Fahrkartenautomat, der nach drei falschen PIN-Eingaben für eine Weile

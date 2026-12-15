@@ -82,7 +82,7 @@ def test_woche_17_hat_quiz_aufgaben_und_fragenpool(woche_17: m.Lektion) -> None:
 
 
 def test_woche_17_projekttag_gehoert_zum_bauteil_login(woche_17: m.Lektion) -> None:
-    """Der Projekttag gehört zum Bauteil „Datenbank, TCX-Import, OpenAPI und erste Tests“."""
+    """Der Projekttag gehört zum Bauteil „Login, Rollen, Queue und Wochenbericht“."""
     assert woche_17.projekttag.bauteil is not None
     assert woche_17.projekttag.bauteil.slug == "login-rollen-queue-wochenbericht"
 
