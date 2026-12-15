@@ -1,0 +1,632 @@
+titel: "Woche 12: Transaktionen"
+zusammenfassung: Die vierte Woche der Stufe 2. Du lernst, einen Import ganz oder gar nicht zu speichern, und was in der Datenbank zurückbleibt, wenn er mittendrin abbricht.
+woche: 12
+ziel: Du kannst mehrere Schreibbefehle in einer Transaktion bündeln, einen Abbruch auslösen und abfangen und prüfen, dass nach einem Fehler nichts Halbes in der Tabelle bleibt.
+sinn: Ein Import schreibt viele Zeilen nacheinander. Bricht er in der Mitte ab, bleiben ohne Transaktion kaputte Daten zurück, und spätere Auswertungen stimmen nicht mehr.
+zeit: "5 Kapitel à 20 bis 30 Minuten, dazu der Projekttag am Freitag"
+quellen:
+  - titel: Laravel – Datenbank, Transaktionen
+    url: https://laravel.com/docs/13.x/database
+  - titel: PHP-Handbuch – try und catch
+    url: https://www.php.net/manual/en/control-structures.try-catch.php
+  - titel: Laravel – Fehlerbehandlung
+    url: https://laravel.com/docs/13.x/errors
+  - titel: Laravel – Migrationen, migrate:fresh
+    url: https://laravel.com/docs/13.x/migrations
+  - titel: PHP-Handbuch – Namenlose Funktionen (use)
+    url: https://www.php.net/manual/en/functions.anonymous.php
+  - titel: Django – Datenbank-Transaktionen
+    url: https://docs.djangoproject.com/en/stable/topics/db/transactions/
+projekttag:
+  titel: Kaputte Daten nach Abbruch
+  bauteil: datenbank-import-openapi-tests
+  beschreibung: |
+    Du baust einen kleinen Import, lässt ihn absichtlich mittendrin scheitern und machst ihn
+    dann ausfallsicher. Feste Regeln für die ganze Woche:
+
+    - Nur deine lokale Übungs-Datenbank mit erfundenen Daten, nie ein Server oder echte Daten.
+    - Der Endpunkt prüft seine Eingaben absichtlich nicht (die Prüfung kommt in Woche 13) und
+      läuft nie auf einem von außen erreichbaren Rechner.
+    - Vor `php artisan migrate:fresh` prüfst du, dass deine Konfiguration auf die lokale
+      Übungs-Datenbank zeigt. Der Befehl löscht alle Tabellen.
+
+    `RuntimeException` und `Exception` sind Klassen der globalen PHP-Ebene. In einer Datei mit
+    eigenem Namensraum (wie `App\Services`) brauchst du dafür oben `use RuntimeException;`
+    (oder du schreibst `\RuntimeException`), sonst sucht PHP die Klasse im eigenen Namensraum
+    und meldet „Class not found“. Die Fassade `DB` braucht `use Illuminate\Support\Facades\DB;`, das Attribut `Fillable`
+    braucht `use Illuminate\Database\Eloquent\Attributes\Fillable;`. Das gilt auch für alle
+    Codebeispiele in den Kapiteln. Unter Windows PowerShell schreibst du `curl.exe`, weil `curl`
+    dort ein anderer Befehl ist.
+
+    **Aufgabe 1 – Import ohne Schutz:** Ergänze in den Modellen `TrainingSession` und
+    `Measurement` je eine Liste erlaubter Felder, zum Beispiel
+    `#[Fillable(['datum', 'minuten', 'durchschnittspuls'])]` und
+    `#[Fillable(['player_id', 'training_session_id', 'puls'])]`. Lege in `php artisan tinker`
+    einen erfundenen Spieler an (Kürzel `AB`). Schreibe dann in einem Service eine Methode
+    `importiere(int $playerId, string $datum, array $werte)`. Sie speichert eine Einheit mit dem
+    Datum `2000-01-01` (Minuten und Durchschnittspuls erfindest du) und zu jedem Wert eine Zeile
+    in `measurements`. Wirf mit `throw new RuntimeException('Puls unmöglich');` (mit `use RuntimeException;` oben), sobald ein Wert
+    über 250 liegt.
+
+    **Aufgabe 2 – Abbruch auslösen:** Rufe die Methode in `php artisan tinker` mit der `id` des
+    Spielers und den Werten `[150, 143, 300, 138]` auf. Zähle danach mit
+    `TrainingSession::where('datum', '2000-01-01')->count()` und `Measurement::count()`. Was
+    steht nach dem Fehler in den Tabellen? Schreibe es in einem Satz auf.
+
+    **Aufgabe 3 – Ausfallsicher machen:** Räume lokal mit `php artisan migrate:fresh` auf und
+    lege den Spieler in tinker neu an. Ergänze `use Illuminate\Support\Facades\DB;` und packe die Schreibbefehle in
+    `DB::transaction(function () use ($playerId, $datum, $werte) { ... });` und wiederhole
+    Aufgabe 2. Was zählst du jetzt?
+
+    **Aufgabe 4 – Fehler abfangen:** Baue `POST /api/import`. Der Controller ruft den Service
+    auf und fängt die `RuntimeException` (auch hier mit `use RuntimeException;`) außerhalb der Transaktion ab. Er antwortet dann mit
+    `response()->json(['fehler' => 'Import abgebrochen'], 422)`. Prüfe mit
+    `curl.exe -X POST -H "Accept: application/json" -d "player_id=1" -d "datum=2000-01-01" -d "werte[]=150" -d "werte[]=300" http://127.0.0.1:8000/api/import`,
+    dass du diese Antwort bekommst und keine Exception-Meldung mit Dateipfaden. Entferne den
+    Endpunkt danach wieder und prüfe mit `git status`, dass er nicht eingecheckt wird.
+
+    **Aufgabe 5 – Von Hand belegen:** Zähle vor und nach einem abgebrochenen Import die Zeilen
+    in `training_sessions` und `measurements` und vergleiche. Schreibe in drei Sätzen auf, was
+    die Transaktion garantiert und was nicht (zum Beispiel eine schon gesendete E-Mail). Tests,
+    die Tabellen leeren oder neu aufbauen, laufen später nur gegen eine eigene Test-Datenbank,
+    nie gegen die Übungs-Datenbank (Faustregel, kein Doku-Beleg).
+abschnitte:
+  - titel: Warum ein Import ganz oder gar nicht gelten soll
+    schwierigkeit: 1
+    inhalt: |
+      Ein Import speichert nicht eine Zeile, sondern viele hintereinander. Zum Beispiel eine
+      **Trainingseinheit** mit vier **Messwerten**. Jeder Messwert ist ein eigener Befehl an die
+      Datenbank.
+
+      Was passiert, wenn der Import nach dem zweiten Messwert abbricht? Die beiden ersten Zeilen
+      sind schon gespeichert, die beiden letzten fehlen. In der Tabelle steht eine Einheit, die
+      nur halb da ist. Die Durchschnittswerte und Auswertungen stimmen danach nicht mehr, und
+      niemand merkt es.
+
+      Dagegen hilft eine **Transaktion**. Sie bündelt mehrere Datenbankbefehle zu einem Paket:
+
+      * Gelingen alle Befehle, werden die Änderungen **festgeschrieben**. Das heißt **Commit**.
+      * Schlägt einer fehl, werden alle Änderungen des Pakets **zurückgenommen**. Das heißt
+        **Rollback**. Die Tabellen sehen danach aus wie vorher.
+
+      **Bild:** Ein Einkaufswagen an der Kasse. Entweder du bezahlst alles, oder du lässt den
+      ganzen Wagen stehen. Einen halb bezahlten Wagen gibt es nicht.
+
+      **Python-Brücke:** In Django übernimmt `transaction.atomic()` diese Aufgabe.
+    quiz:
+      - frage: "Was ist eine Transaktion?"
+        erklaerung: "Mehrere Datenbankbefehle werden zu einem Paket gebündelt, das ganz oder gar nicht gilt."
+        antworten:
+          - { text: "Mehrere Befehle, die zusammen ganz oder gar nicht gelten", richtig: true }
+          - { text: "Ein Befehl, der eine Tabelle nach einer Spalte ordnet", richtig: false }
+          - { text: "Eine Kopie der Datenbank, die du zum Üben nutzt", richtig: false }
+      - frage: "Was bewirkt ein Rollback?"
+        erklaerung: "Alle Änderungen der Transaktion werden zurückgenommen."
+        antworten:
+          - { text: "Alle Änderungen der Transaktion werden endgültig gespeichert.", richtig: false }
+          - { text: "Alle Tabellen der Datenbank werden neu angelegt.", richtig: false }
+          - { text: "Alle Änderungen der Transaktion werden zurückgenommen.", richtig: true }
+      - frage: "Ein Import mit vier Zeilen bricht ohne Transaktion nach der zweiten Zeile ab. Was steht in der Tabelle?"
+        erklaerung: "Die beiden ersten Zeilen sind gespeichert, die beiden letzten fehlen."
+        antworten:
+          - { text: "Alle vier Zeilen sind gespeichert.", richtig: false }
+          - { text: "Zwei Zeilen sind gespeichert, zwei fehlen.", richtig: true }
+          - { text: "Es ist keine der Zeilen gespeichert.", richtig: false }
+    aufgaben:
+      - typ: begriff_finden
+        anweisung: Welches Wort ist gemeint?
+        erklaerung: "Der Commit schreibt alle Änderungen einer Transaktion endgültig fest."
+        beschreibung: Das endgültige Festschreiben aller Änderungen einer Transaktion, wenn alle Befehle gelungen sind.
+        begriff: Commit
+        modus: auswahl
+        optionen:
+          - Commit
+          - Rollback
+          - Migration
+      - typ: ausgabe_vorhersagen
+        anweisung: "Die Liste `$tabelle` steht für die Tabelle. Was gibt dieser Code aus?"
+        erklaerung: "Die Werte 150 und 143 landen in der Liste, bei 300 wird die Exception geworfen. Im catch-Block stehen zwei Werte in der Liste."
+        code: |
+          $tabelle = [];
+          try {
+              foreach ([150, 143, 300, 138] as $puls) {
+                  if ($puls > 250) {
+                      throw new RuntimeException('zu hoch');
+                  }
+                  $tabelle[] = $puls;
+              }
+          } catch (RuntimeException $e) {
+              echo count($tabelle);
+          }
+        optionen:
+          - "2"
+          - "0"
+          - "4"
+        richtig: 0
+      - typ: fehler_finden
+        anweisung: "Ohne Transaktion bricht ein Import ab. Tippe die Zeile an, bei der der Import abbricht."
+        erklaerung: "Messwert 3 wird abgelehnt, der Import bricht ab. Messwert 4 wird nie gelesen. Die Zeilen 1 und 2 bleiben als Rest in der Tabelle."
+        code:
+          - "Import Einheit 5: Messwert 1 gespeichert (150)"
+          - "Import Einheit 5: Messwert 2 gespeichert (143)"
+          - "Import Einheit 5: Messwert 3 abgelehnt (300), Import bricht ab"
+          - "Import Einheit 5: Messwert 4 nie gelesen (138)"
+        fehlerzeile: 3
+  - titel: Eine Transaktion mit DB::transaction
+    schwierigkeit: 1
+    inhalt: |
+      In Laravel packst du die Schreibbefehle in `DB::transaction` und gibst ihr eine namenlose
+      **Funktion** mit:
+
+      ```php
+      use Illuminate\Support\Facades\DB;
+
+      DB::transaction(function () use ($daten) {
+          $session = TrainingSession::create($daten['session']);
+          foreach ($daten['werte'] as $puls) {
+              Measurement::create([
+                  'player_id' => $daten['player_id'],
+                  'training_session_id' => $session->id,
+                  'puls' => $puls,
+              ]);
+          }
+      });
+      ```
+
+      (Die Modelle brauchen dafür die Liste erlaubter Felder aus Woche 11. Im Projekttag ergänzt du sie.)
+
+      Laravel erledigt den Rest für dich:
+
+      * Läuft die Funktion ohne Fehler durch, schreibt Laravel alle Änderungen fest (**Commit**).
+      * Wird in der Funktion eine **Exception** geworfen, nimmt Laravel alle Änderungen zurück
+        (**Rollback**) und wirft die Exception danach erneut. So kannst du sie außerhalb
+        abfangen.
+
+      **`use ($daten)`:** Eine namenlose Funktion sieht Variablen von außen nicht automatisch.
+      Mit `use ($daten)` reichst du die Variable in die Funktion hinein. Ohne `use` gäbe es dort
+      keine Variable `$daten`.
+
+      **Python-Brücke:** In Django schreibst du `with transaction.atomic():` und rückst die
+      Befehle ein.
+    quiz:
+      - frage: "Was passiert, wenn die Funktion in `DB::transaction` ohne Fehler endet?"
+        erklaerung: "Laravel schreibt alle Änderungen fest."
+        antworten:
+          - { text: "Laravel nimmt alle Änderungen zurück.", richtig: false }
+          - { text: "Laravel schreibt alle Änderungen fest.", richtig: true }
+          - { text: "Laravel fragt nach, ob gespeichert werden soll.", richtig: false }
+      - frage: "Was passiert, wenn in der Funktion eine Exception geworfen wird?"
+        erklaerung: "Laravel nimmt die Änderungen zurück und wirft die Exception erneut."
+        antworten:
+          - { text: "Die Änderungen werden zurückgenommen, die Exception wird erneut geworfen.", richtig: true }
+          - { text: "Die bisherigen Änderungen werden festgeschrieben, die Exception verschwindet.", richtig: false }
+          - { text: "Die Änderungen bleiben offen, bis du sie später bestätigst.", richtig: false }
+      - frage: "Was macht `use ($daten)` bei einer namenlosen Funktion?"
+        erklaerung: "Es reicht die Variable von außen in die Funktion hinein."
+        antworten:
+          - { text: "Es lädt die Klasse `Daten` aus dem Projekt.", richtig: false }
+          - { text: "Es löscht die Variable nach dem Aufruf der Funktion.", richtig: false }
+          - { text: "Es reicht die Variable von außen in die Funktion hinein.", richtig: true }
+    aufgaben:
+      - typ: begriff_finden
+        anweisung: Welches Wort ist gemeint?
+        erklaerung: "Beim Rollback werden alle Änderungen der Transaktion zurückgenommen."
+        beschreibung: Das Zurücknehmen aller Änderungen einer Transaktion, wenn ein Befehl fehlgeschlagen ist.
+        begriff: Rollback
+        modus: auswahl
+        optionen:
+          - Rollback
+          - Commit
+          - Rotation
+      - typ: code_puzzle
+        anweisung: Ordne die Zeilen, die eine Transaktion um einen Schreibbefehl legen.
+        erklaerung: "Erst `DB::transaction` mit der Funktion, dann der Schreibbefehl, am Ende schließt `});` den Aufruf."
+        zeilen:
+          - "DB::transaction(function () use ($daten) {"
+          - "    $this->speichern($daten);"
+          - "});"
+        ablenker:
+          - "DB::atomic(function () use ($daten) {"
+      - typ: fehler_finden
+        anweisung: "Tippe die Zeile an, der etwas fehlt, damit die Funktion die Variable `$puls` kennt."
+        erklaerung: "Ohne `use ($puls)` ist `$puls` in der namenlosen Funktion nicht bekannt."
+        code:
+          - "$puls = 150;"
+          - "DB::transaction(function () {"
+          - "    Measurement::create(['puls' => $puls]);"
+          - "});"
+        fehlerzeile: 2
+  - titel: Einen Abbruch auslösen und abfangen
+    schwierigkeit: 2
+    inhalt: |
+      Die Transaktion rollt zurück, sobald in der Funktion eine Exception fliegt. Du löst sie
+      selbst mit `throw` aus, wenn ein Wert unbrauchbar ist:
+
+      ```php
+      foreach ($werte as $puls) {
+          if ($puls > 250) {
+              throw new RuntimeException('Puls unmöglich');
+          }
+          Measurement::create(['puls' => $puls]);
+      }
+      ```
+
+      Laravel wirft die Exception nach dem Rollback erneut. Fange sie deshalb **außerhalb** der
+      Transaktion ab und gib dem Aufrufer eine kurze Antwort:
+
+      ```php
+      try {
+          DB::transaction(function () use ($werte) {
+              $this->speichern($werte);
+          });
+          return response()->json(['gespeichert' => true], 201);
+      } catch (RuntimeException $e) {
+          return response()->json(['fehler' => 'Import abgebrochen'], 422);
+      }
+      ```
+
+      **Der Fallstrick:** Fängst du die Exception **innerhalb** der Funktion ab und wirfst sie
+      nicht weiter, endet die Funktion normal. Laravel sieht dann keinen Fehler und schreibt die
+      bisherigen Zeilen fest. Das gilt für Fehler aus PHP-Code wie `throw new RuntimeException`;
+      bei einem abgefangenen SQL-Fehler ist es nicht belegt. Das ist eine Folgerung aus der Regel oben, kein eigener Satz der
+      Laravel-Doku. Die Django-Doku warnt vor demselben Fehler: Fange Fehler außerhalb des
+      Blocks ab. Der halbe Import ist wieder da.
+
+      **Faustregel (kein Doku-Beleg):** Gib dem Aufrufer eine kurze, allgemeine Meldung. Den
+      Text der Exception mit Dateipfaden behältst du für dich. Zum Debug-Modus siehe Woche 5 und
+      die Laravel-Doku zur Fehlerbehandlung.
+    quiz:
+      - frage: "Was bewirkt `throw new RuntimeException('...')` in der Funktion von `DB::transaction`?"
+        erklaerung: "Die Funktion bricht ab, und Laravel nimmt die Transaktion zurück."
+        antworten:
+          - { text: "Die Meldung wird in der Tabelle gespeichert, die Funktion läuft weiter.", richtig: false }
+          - { text: "Nur der letzte Schreibbefehl vor der Exception wird als ungültig markiert.", richtig: false }
+          - { text: "Die Funktion bricht ab, und Laravel nimmt die Transaktion zurück.", richtig: true }
+      - frage: "Eine Exception wird innerhalb der Funktion abgefangen und nicht erneut geworfen. Was passiert mit der Transaktion?"
+        erklaerung: "Die Funktion endet normal, also schreibt Laravel die bisherigen Änderungen fest."
+        antworten:
+          - { text: "Laravel nimmt trotzdem alle Änderungen zurück.", richtig: false }
+          - { text: "Die Funktion endet normal, also wird festgeschrieben.", richtig: true }
+          - { text: "Laravel bricht mit einer eigenen Fehlermeldung ab.", richtig: false }
+      - frage: "Beim dritten von vier Messwerten wird in `DB::transaction` eine Exception geworfen. Wie viele Messwerte dieses Imports stehen danach in der Tabelle?"
+        erklaerung: "Keiner, denn alles wird zurückgenommen."
+        antworten:
+          - { text: "Keiner", richtig: true }
+          - { text: "Zwei", richtig: false }
+          - { text: "Drei", richtig: false }
+    aufgaben:
+      - typ: begriff_finden
+        anweisung: Welches Wort ist gemeint?
+        erklaerung: "Mit `throw` löst du eine Exception selbst aus."
+        beschreibung: Das Schlüsselwort, mit dem du in PHP eine Exception absichtlich auslöst.
+        begriff: throw
+        modus: auswahl
+        optionen:
+          - throw
+          - return
+          - catch
+      - typ: ausgabe_vorhersagen
+        anweisung: Was gibt dieser Code aus?
+        erklaerung: "Der Wert 300 liegt über 250, also wird die Exception geworfen. Der catch-Block gibt `Abbruch` aus, die Zahl wird nie ausgegeben."
+        code: |
+          function importieren(array $werte): int {
+              $gespeichert = 0;
+              foreach ($werte as $wert) {
+                  if ($wert > 250) {
+                      throw new RuntimeException('Puls unmöglich');
+                  }
+                  $gespeichert++;
+              }
+              return $gespeichert;
+          }
+
+          try {
+              echo importieren([150, 143, 300, 138]);
+          } catch (RuntimeException $e) {
+              echo 'Abbruch';
+          }
+        optionen:
+          - "2"
+          - "Abbruch"
+          - "4"
+        richtig: 1
+      - typ: fehler_finden
+        anweisung: "Tippe die Zeile an, die den Fehler verschluckt, sodass die Transaktion nicht zurückgenommen wird."
+        erklaerung: "Der catch-Block in der Funktion fängt die Exception ab. Die Funktion endet normal, Laravel schreibt fest."
+        code:
+          - "DB::transaction(function () use ($werte) {"
+          - "    foreach ($werte as $wert) {"
+          - "        try {"
+          - "            Measurement::create(['puls' => $wert]);"
+          - "        } catch (Exception $e) {"
+          - "        }"
+          - "    }"
+          - "});"
+        fehlerzeile: 5
+  - titel: Von Hand steuern und bei Deadlocks wiederholen
+    schwierigkeit: 2
+    inhalt: |
+      Es geht auch ohne Funktion. Du steuerst die Transaktion dann selbst mit drei Befehlen:
+
+      ```php
+      DB::beginTransaction();
+      try {
+          $this->speichern($werte);
+          DB::commit();
+      } catch (Exception $e) {
+          DB::rollBack();
+          throw $e;
+      }
+      ```
+
+      * `DB::beginTransaction()` startet die Transaktion.
+      * `DB::commit()` schreibt alle Änderungen fest.
+      * `DB::rollBack()` nimmt alle Änderungen zurück.
+
+      `Exception` ist die Oberklasse der Fehler dieser Art, `catch (Exception $e)` fängt also alle
+      Exceptions ab (mit `use Exception;` oder `\Exception` im Namensraum). Nach dem Zurücknehmen reichst du den Fehler mit `throw $e;` weiter, damit der Aufrufer
+      ihn sieht. Das ist mehr Handarbeit. Vergisst du `commit` oder `rollBack`, bleibt die Transaktion
+      offen (eine Folgerung, kein Satz der Doku). **Faustregel (kein Doku-Beleg):** Nimm für den Alltag `DB::transaction` mit Funktion.
+      Dort kann dir das Zurücknehmen nicht durchrutschen.
+
+      **Deadlocks:** Manchmal blockieren sich zwei gleichzeitige Vorgänge in der Datenbank
+      gegenseitig. Laravel kann eine Transaktion dann automatisch wiederholen. Die Anzahl der
+      Versuche gibst du als zweites Argument an:
+
+      ```php
+      DB::transaction(function () use ($werte) {
+          $this->speichern($werte);
+      }, 5);
+      ```
+
+      Hier versucht Laravel es bis zu fünfmal.
+    quiz:
+      - frage: "Bei der Handsteuerung läuft `speichern` ohne Fehler durch. Welcher Befehl folgt im try-Block?"
+        erklaerung: "`DB::commit()` schreibt fest, wenn alles gelungen ist."
+        antworten:
+          - { text: "`DB::rollBack()`", richtig: false }
+          - { text: "`DB::commit()`", richtig: true }
+          - { text: "`DB::beginTransaction()`", richtig: false }
+      - frage: "Was legt das zweite Argument in `DB::transaction(function () {...}, 5)` fest?"
+        erklaerung: "Die Anzahl der Versuche, wenn ein Deadlock auftritt."
+        antworten:
+          - { text: "Das Zeitlimit der Transaktion in Sekunden", richtig: false }
+          - { text: "Die Menge der erlaubten Schreibbefehle", richtig: false }
+          - { text: "Die Anzahl der Versuche bei einem Deadlock", richtig: true }
+      - frage: "Bei der Handsteuerung wirft `speichern` eine Exception. Welcher Befehl muss im catch-Block stehen, damit der halbe Import verschwindet?"
+        erklaerung: "`DB::rollBack()` nimmt die Änderungen zurück, wenn ein Fehler auftritt."
+        antworten:
+          - { text: "`DB::rollBack()`", richtig: true }
+          - { text: "`DB::commit()`", richtig: false }
+          - { text: "`DB::beginTransaction()`", richtig: false }
+    aufgaben:
+      - typ: begriff_finden
+        anweisung: Welches Wort ist gemeint?
+        erklaerung: "`DB::rollBack()` nimmt bei der Handsteuerung alle Änderungen zurück."
+        beschreibung: Der Befehl der Handsteuerung, der alle Änderungen der Transaktion zurücknimmt.
+        begriff: rollBack
+        modus: auswahl
+        optionen:
+          - rollBack
+          - commit
+          - migrate
+      - typ: code_puzzle
+        anweisung: Ordne die Zeilen der Handsteuerung. Bei Erfolg wird festgeschrieben, bei einem Fehler zuerst zurückgenommen und dann der Fehler weitergereicht.
+        erklaerung: "Erst starten, dann try mit Schreibbefehl und commit, im catch-Block das Zurücknehmen."
+        zeilen:
+          - "DB::beginTransaction();"
+          - "try {"
+          - "    $this->speichern($werte);"
+          - "    DB::commit();"
+          - "} catch (Exception $e) {"
+          - "    DB::rollBack();"
+          - "    throw $e;"
+          - "}"
+        ablenker:
+          - "    DB::undo();"
+      - typ: fehler_finden
+        anweisung: Tippe die Zeile an, die bei einem Fehler die falsche Änderung festschreibt.
+        erklaerung: "Im catch-Block muss `DB::rollBack()` stehen. `DB::commit()` schreibt den halben Import fest."
+        code:
+          - "DB::beginTransaction();"
+          - "try {"
+          - "    $this->speichern($werte);"
+          - "} catch (Exception $e) {"
+          - "    DB::commit();"
+          - "}"
+        fehlerzeile: 5
+  - titel: Den ganzen Import ausfallsicher bauen
+    schwierigkeit: 3
+    inhalt: |
+      Jetzt setzt du es zusammen. Die Geschäftslogik liegt in einem **Service** (Woche 6), also
+      gehört auch die Transaktion dorthin:
+
+      ```php
+      class ImportService
+      {
+          public function importiere(array $daten): void
+          {
+              $this->pruefen($daten);
+              DB::transaction(function () use ($daten) {
+                  $this->speichern($daten);
+              });
+          }
+      }
+      ```
+
+      Der Controller ruft nur `importiere` auf und fängt die Exception ab (Kapitel 3).
+
+      **Erst prüfen, dann speichern:** `pruefen` wirft eine Exception, sobald ein Wert
+      unbrauchbar ist, und läuft **vor** der Transaktion. Dann wird bei schlechten Daten gar nicht
+      erst geschrieben. **Faustregel (kein Doku-Beleg):** Halte die Transaktion kurz und lege
+      Prüfungen davor.
+
+      **Beweisen, nicht hoffen:** Ruf den Import mit einem unbrauchbaren Wert auf und zähle die
+      Zeilen vorher und nachher. Ist die Zahl gleich geblieben, belegt das „ganz oder gar nicht“.
+      Das geht von Hand in tinker, und später auch als automatischer Test.
+
+      **Grenze:** Das Zurücknehmen gilt für Änderungen in der Datenbank. Eine schon gesendete
+      E-Mail oder eine geschriebene Datei holt es nicht zurück. Das ist eine eigene Schlussfolgerung,
+      kein Satz der Doku.
+    quiz:
+      - frage: "Wo gehört die Transaktion hin, wenn die Geschäftslogik in einem Service liegt?"
+        erklaerung: "In die Service-Methode, die den Import ausführt. Der Controller bleibt schlank."
+        antworten:
+          - { text: "In die Service-Methode, die den Import ausführt", richtig: true }
+          - { text: "In die Routen-Datei, in der der Endpunkt der API steht", richtig: false }
+          - { text: "In die Migration, die die Tabelle `measurements` anlegt", richtig: false }
+      - frage: "Was belegt ein Test für „ganz oder gar nicht“?"
+        erklaerung: "Nach einem erzwungenen Abbruch ist die Zahl der Zeilen unverändert."
+        antworten:
+          - { text: "Der Import läuft nach dem Abbruch schneller.", richtig: false }
+          - { text: "Die Exception enthält nach dem Abbruch eine Meldung.", richtig: false }
+          - { text: "Nach einem Abbruch ist die Zahl der Zeilen unverändert.", richtig: true }
+      - frage: "Was holt ein Rollback nicht zurück?"
+        erklaerung: "Er gilt für Datenbankänderungen. Eine schon verschickte E-Mail ist davon nicht betroffen."
+        antworten:
+          - { text: "Eine neu angelegte Zeile in `measurements`", richtig: false }
+          - { text: "Eine schon verschickte E-Mail", richtig: true }
+          - { text: "Eine geänderte Spalte in `players`", richtig: false }
+    aufgaben:
+      - typ: code_puzzle
+        anweisung: Ordne die Methode so, dass zuerst geprüft und dann in einer Transaktion gespeichert wird.
+        erklaerung: "Erst die Kopfzeile und die Klammer, dann `pruefen`, danach die Transaktion mit dem Schreibbefehl, am Ende die Klammern."
+        zeilen:
+          - "public function importiere(array $daten): void"
+          - "{"
+          - "    $this->pruefen($daten);"
+          - "    DB::transaction(function () use ($daten) {"
+          - "        $this->speichern($daten);"
+          - "    });"
+          - "}"
+        ablenker:
+          - "    DB::transactional(function () use ($daten) {"
+      - typ: fehler_finden
+        anweisung: "Tippe die Zeile an, die zu spät kommt: Fehlerhafte Daten wären dann schon festgeschrieben."
+        erklaerung: "Die Prüfung gehört vor die Transaktion. Danach ist alles schon gespeichert."
+        code:
+          - "public function importiere(array $daten): void"
+          - "{"
+          - "    DB::transaction(function () use ($daten) {"
+          - "        $this->speichern($daten);"
+          - "    });"
+          - "    $this->pruefen($daten);"
+          - "}"
+        fehlerzeile: 6
+      - typ: ausgabe_vorhersagen
+        anweisung: "Die Liste `$gespeichert` steht für die Tabelle. Was gibt dieser Code aus?"
+        erklaerung: "Die Prüfung wirft bei 300 die Exception, bevor die Liste gefüllt wird. Im catch-Block ist sie noch leer, `count` liefert 0."
+        code: |
+          function pruefen(array $werte): void {
+              foreach ($werte as $wert) {
+                  if ($wert > 250) {
+                      throw new RuntimeException('zu hoch');
+                  }
+              }
+          }
+
+          $gespeichert = [];
+          try {
+              pruefen([150, 300, 138]);
+              $gespeichert = [150, 300, 138];
+          } catch (RuntimeException $e) {
+              echo count($gespeichert);
+          }
+        optionen:
+          - "3"
+          - "1"
+          - "0"
+        richtig: 2
+test:
+  zeitlimit_minuten: 30
+  fragen:
+    - frage: "Ein Import legt eine Einheit und danach fünf Messwerte an. Nach dem zweiten Messwert bricht er ohne Transaktion ab. Was steht danach in der Datenbank?"
+      erklaerung: "Die Einheit und zwei Messwerte sind gespeichert, drei Messwerte fehlen."
+      antworten:
+        - { text: "Die Einheit und alle fünf Messwerte.", richtig: false }
+        - { text: "Weder die Einheit noch ein einziger Messwert.", richtig: false }
+        - { text: "Die Einheit und zwei Messwerte, drei Messwerte fehlen.", richtig: true }
+    - frage: "Der Import einer Einheit schlägt beim dritten Messwert fehl. Welcher Vorgang sorgt dafür, dass auch die Einheit und die ersten Messwerte wieder verschwinden?"
+      erklaerung: "Das Zurücknehmen der Transaktion heißt Rollback."
+      antworten:
+        - { text: "Rollback", richtig: true }
+        - { text: "Commit", richtig: false }
+        - { text: "Migration", richtig: false }
+    - frage: "Was bedeutet „ganz oder gar nicht“ bei einer Transaktion?"
+      erklaerung: "Entweder gelten alle Änderungen des Pakets oder keine."
+      antworten:
+        - { text: "Die erste Änderung gilt, alle weiteren werden verworfen.", richtig: false }
+        - { text: "Entweder gelten alle Änderungen oder keine.", richtig: true }
+        - { text: "Jede Änderung wird zur Sicherheit zweimal gespeichert.", richtig: false }
+    - frage: "Welche Laravel-Funktion führt Befehle automatisch als Transaktion aus?"
+      erklaerung: "`DB::transaction()` mit einer Funktion."
+      antworten:
+        - { text: "`DB::transaction()` mit einer Funktion", richtig: true }
+        - { text: "`DB::commit()` ohne weitere Befehle", richtig: false }
+        - { text: "`DB::rollBack()` am Anfang des Imports", richtig: false }
+    - frage: "Was geschieht mit der Exception, nachdem Laravel zurückgerollt hat?"
+      erklaerung: "Laravel wirft sie erneut. Du kannst sie außerhalb abfangen."
+      antworten:
+        - { text: "Sie wird verschluckt, der Aufrufer bekommt davon nichts mit.", richtig: false }
+        - { text: "Sie wird als Fehlerzeile in die betroffene Tabelle geschrieben.", richtig: false }
+        - { text: "Sie wird erneut geworfen und kann außerhalb abgefangen werden.", richtig: true }
+    - frage: "Wie viele Transaktionen entstehen, wenn du `DB::transaction` einmal aufrufst und darin vier Messwerte speicherst?"
+      erklaerung: "Eine einzige Transaktion bündelt alle vier Schreibbefehle."
+      antworten:
+        - { text: "Vier Transaktionen, eine je Messwert", richtig: false }
+        - { text: "Eine Transaktion für alle vier Messwerte", richtig: true }
+        - { text: "Fünf Transaktionen, eine je Messwert und eine für den Aufruf", richtig: false }
+    - frage: "Die Funktion in `DB::transaction` soll `$datum` nutzen, das außerhalb gesetzt wurde. Was schreibst du?"
+      erklaerung: "`function () use ($datum) {` reicht die Variable in die Funktion hinein."
+      antworten:
+        - { text: "`function () global ($datum) {`", richtig: false }
+        - { text: "`function () use ($datum) {`", richtig: true }
+        - { text: "`function () import ($datum) {`", richtig: false }
+    - frage: "Eine Schleife in `DB::transaction` fängt jeden Fehler mit `catch` ab und macht weiter. Der dritte Wert ist unbrauchbar. Was gilt für die Zeilen 1 und 2 nach dem Ende der Funktion?"
+      erklaerung: "Die Funktion endet normal, also wird festgeschrieben, und die Zeilen bleiben."
+      antworten:
+        - { text: "Sie bleiben gespeichert, weil die Funktion normal endet.", richtig: true }
+        - { text: "Sie werden zurückgenommen, weil ein Fehler auftrat.", richtig: false }
+        - { text: "Sie bleiben offen, bis du sie später bestätigst.", richtig: false }
+    - frage: "Wo fängst du die Exception ab, damit der Aufrufer eine Meldung bekommt und das Zurücknehmen nicht verhindert wird?"
+      erklaerung: "Außerhalb von `DB::transaction`."
+      antworten:
+        - { text: "Um jeden einzelnen Schreibbefehl in der Funktion", richtig: false }
+        - { text: "In der Migration der Tabelle", richtig: false }
+        - { text: "Außerhalb von `DB::transaction`", richtig: true }
+    - frage: "Welche Reihenfolge ist bei der Handsteuerung richtig?"
+      erklaerung: "Erst `beginTransaction`, dann die Schreibbefehle, bei Erfolg `commit`, bei einem Fehler `rollBack`."
+      antworten:
+        - { text: "Schreibbefehle, Start, bei Fehler commit, bei Erfolg rollBack", richtig: false }
+        - { text: "commit, Schreibbefehle, Start, bei Fehler rollBack", richtig: false }
+        - { text: "Start, Schreibbefehle, bei Erfolg commit, bei Fehler rollBack", richtig: true }
+    - frage: "Eine Transaktion soll bei einem Deadlock bis zu dreimal wiederholt werden. Wie schreibst du das?"
+      erklaerung: "Die Zahl steht als zweites Argument hinter der Funktion."
+      antworten:
+        - { text: "`DB::transaction(3, function () { ... });`", richtig: false }
+        - { text: "`DB::transaction(function () { ... }, 3);`", richtig: true }
+        - { text: "`DB::transaction(function () { ... })->times(3);`", richtig: false }
+    - frage: "Warum liegt die Prüfung der Werte vor der Transaktion?"
+      erklaerung: "Schlechte Daten lösen den Fehler aus, bevor etwas geschrieben wird."
+      antworten:
+        - { text: "Schlechte Daten stoppen den Import, bevor etwas geschrieben wird.", richtig: true }
+        - { text: "Die Transaktion lässt sich nach einem Fehler nicht mehr starten.", richtig: false }
+        - { text: "Laravel würde die Werte sonst in der Datenbank doppelt prüfen.", richtig: false }
+    - frage: "Was zählst du nach einem Abbruch, um zu prüfen, dass nichts Halbes zurückbleibt?"
+      erklaerung: "Die Zeilen der betroffenen Tabellen vor und nach dem Import."
+      antworten:
+        - { text: "Die Sekunden, die der Import insgesamt gedauert hat", richtig: false }
+        - { text: "Die Zeilen der betroffenen Tabellen vor und nach dem Import", richtig: true }
+        - { text: "Die Zeilen der Exception-Meldung auf dem Bildschirm", richtig: false }
+    - frage: "In einer Transaktion wird eine Datei auf die Festplatte geschrieben, danach schlägt ein Schreibbefehl fehl. Was gilt für die Datei?"
+      erklaerung: "Das Zurücknehmen betrifft die Datenbank. Die Datei bleibt (eigene Schlussfolgerung, kein Satz der Doku)."
+      antworten:
+        - { text: "Die Datei wird beim Zurücknehmen automatisch gelöscht.", richtig: false }
+        - { text: "Die Datei wird beim nächsten Aufruf neu geschrieben.", richtig: false }
+        - { text: "Die Datei bleibt, denn das Zurücknehmen betrifft die Datenbank.", richtig: true }
+    - frage: "Warum ist eine Transaktion für einen Import mit späterer Auswertung wichtig?"
+      erklaerung: "Halbe Importe verfälschen Durchschnittswerte, und niemand merkt es."
+      antworten:
+        - { text: "Halbe Importe verfälschen spätere Auswertungen unbemerkt.", richtig: true }
+        - { text: "Ohne Transaktion lässt sich der Import nicht mehr starten.", richtig: false }
+        - { text: "Eine Transaktion halbiert die Zahl der Zeilen im Import.", richtig: false }
