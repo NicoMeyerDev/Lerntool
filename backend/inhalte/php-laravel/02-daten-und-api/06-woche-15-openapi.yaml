@@ -48,12 +48,14 @@ projekttag:
     (Woche 14) mit der Antwort `"200"`.
 
     **Aufgabe 2 – Pfad mit Parameter:** Beschreibe `GET /api/sessions/{id}` mit dem Pfad-Parameter
-    `id` (`in: path`, `required: true`, Typ `integer`) und den Antworten `"200"` und `"404"`. Lege
-    unter `components/schemas` die Form `Einheit` mit `id`, `datum`, `minuten` und
-    `durchschnittspuls` an und verweise mit `$ref` darauf.
+    `id` (`in: path`, `required: true`, Typ `integer`) und den Antworten `"200"` und `"404"`. Diesen
+    Endpunkt hast du noch nicht gebaut, er ist **geplant**. In Aufgabe 4 taucht er deshalb als
+    beschriebener Pfad ohne Route auf. Lege unter `components/schemas` die Form `Einheit` mit `id`,
+    `datum`, `minuten` und `durchschnittspuls` an und verweise mit `$ref` darauf.
 
     **Aufgabe 3 – Import beschreiben:** Beschreibe `POST /api/import-tcx` (Woche 13) mit den
-    Antworten `"200"` und `"422"`. Wie die Datei im Body beschrieben wird, schlägst du in der
+    Antworten `"200"` und `"422"`. Hast du die Route nach Woche 13 schon entfernt, beschreibst du sie
+    trotzdem. Die Inventur zeigt sie dann als Pfad ohne Route. Wie die Datei im Body beschrieben wird, schlägst du in der
     Spezifikation nach. Eine Beschreibung der Antworten genügt heute.
 
     **Aufgabe 4 – Inventur:** Führe `php artisan route:list --path=api` aus und schreibe eine
@@ -61,9 +63,12 @@ projekttag:
     die nur in einer der beiden Spalten steht. Achte besonders auf Test-Routen aus den Wochen 12
     bis 14 (zum Beispiel `/api/import` oder eine Fehler-Route).
 
-    **Aufgabe 5 – Entscheiden:** Entscheide für jeden Fund, ob du ihn beschreibst oder die Route
-    entfernst. Entferne alles, was nur zum Üben da war, und prüfe danach mit `git status` und
-    nochmals mit `route:list`, dass die Liste nur noch gewollte Routen enthält. Schreibe in zwei
+    **Aufgabe 5 – Entscheiden:** Entscheide für jeden Fund, was passiert. Bei einer Route ohne
+    Beschreibung beschreibst du sie oder entfernst sie. Bei einem Pfad ohne Route korrigierst du die
+    Beschreibung oder baust die Route. Test-Routen, die nur zum Üben da waren (zum Beispiel
+    `/api/import` oder die Fehler-Route), entfernst du. `GET /api/sessions` darf bleiben, wenn es
+    beschrieben ist. Prüfe danach mit `git status` und nochmals mit `route:list`, dass die Liste nur
+    noch gewollte Routen enthält. Schreibe in zwei
     Sätzen auf, was ein vergessener Endpunkt im schlimmsten Fall anrichten kann. Schreibe außerdem
     auf, welche Endpunkte später (Stufe 3) eine Anmeldung brauchen.
 abschnitte:
@@ -256,7 +261,8 @@ abschnitte:
   schwierigkeit: 2
   inhalt: |
     Unter `paths` beschreibst du jeden Endpunkt. Ein Pfad beginnt mit `/`. Darunter stehen die
-    Methoden. Eine Beschreibung für die Einheiten aus Woche 14:
+    Methoden. Eine Beschreibung für einen geplanten Endpunkt, der eine einzelne Einheit liest (die Einheiten
+    kennst du aus Woche 14):
 
     ```yaml
     paths:
@@ -372,6 +378,8 @@ abschnitte:
               type: string
             minuten:
               type: integer
+            durchschnittspuls:
+              type: integer
     ```
 
     Und an der Stelle, an der du sie brauchst:
@@ -479,6 +487,9 @@ abschnitte:
     **Improper Inventory Management** (fehlende Bestandsaufnahme). Angreifer nutzen laut OWASP oft
     alte API-Versionen oder Endpunkte, die weiterlaufen und weniger geschützt sind. Ursachen sind
     fehlende oder veraltete Dokumentation und keine Liste dessen, was es gibt.
+
+    Die Liste dessen, was es gibt, heißt **Inventar**. Sie zu erstellen und abzugleichen ist eine
+    **Inventur**. Fehlt das Inventar, entstehen vergessene Endpunkte.
 
     **Dein Werkzeug dafür:** Laravel zeigt dir alle Routen mit einem Befehl:
 
