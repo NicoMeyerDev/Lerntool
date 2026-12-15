@@ -473,4 +473,4 @@ Grundlage: `docs/NEUPLANUNG_2027.md`. Sie ergänzt die `CLAUDE.md`. Wo beide sic
 - **Nicht aufgenommen, weil nicht belegt:** Die Spaltennamen von `route:list`, ob `security: []` an einer Operation einen Endpunkt als öffentlich kennzeichnet, und wie eine hochgeladene Datei im Request Body beschrieben wird. Die Lektion verweist dafür auf die Spezifikation.
 - **Versionsangabe:** Die Beispiele nutzen `openapi: 3.1.0` aus der Lernseite der OpenAPI-Initiative. Welche Version die neueste ist, steht auf der Spezifikationsseite und wird nicht im Text festgeschrieben.
 - **Faustregeln gekennzeichnet:** Test- und Debug-Routen nach dem Üben löschen. Dass Werkzeuge aus der Datei Seiten oder Tests erzeugen können, ist als Folgerung markiert.
-- **Prüfung:** Die Freigaben von `quellenpruefer` und `reviewer` stehen noch aus.
+- **Prüfung:** `quellenpruefer`: FREIGABE nach zwei Korrekturen (YAML-Aussage, Sanctum-Folgerung). `reviewer` Runde 1: ÜBERARBEITEN (geplanter Endpunkt, Aufräumregel, Inventar eingeführt), umgesetzt. Runde 2: FREIGABE.

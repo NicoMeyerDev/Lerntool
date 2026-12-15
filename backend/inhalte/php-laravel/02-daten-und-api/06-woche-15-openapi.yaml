@@ -112,7 +112,7 @@ abschnitte:
     - text: Eine PHP-Bibliothek, die Seiten anzeigt.
       richtig: false
   - frage: In welchem Format wird eine OpenAPI-Beschreibung geschrieben?
-    erklaerung: Als YAML oder JSON. YAML wird meist bevorzugt.
+    erklaerung: Als YAML oder JSON. Laut Lernseite wird YAML meist bevorzugt.
     antworten:
     - text: Nur als PDF
       richtig: false
