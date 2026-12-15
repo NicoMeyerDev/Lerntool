@@ -449,4 +449,4 @@ Grundlage: `docs/NEUPLANUNG_2027.md`. Sie ergänzt die `CLAUDE.md`. Wo beide sic
 - **Namensräume:** Aufgaben und Beispiele nennen die nötigen `use`-Zeilen (`RuntimeException`, `Exception`, `DB`) beziehungsweise `\RuntimeException`.
 - **Gekennzeichnete Folgerungen:** „Verschluckter Fehler schreibt fest“ gilt für PHP-Exceptions. Für abgefangene SQL-Fehler (zum Beispiel PostgreSQL) ist es nicht belegt und im Text so vermerkt. Faustregeln ohne Doku-Beleg sind markiert.
 - **curl-Beispiel:** Formularfelder mit doppelten Anführungszeichen, feste lokale Adresse und `curl.exe` (in Windows PowerShell ist `curl` ein Alias). Frühere Wochen nutzen noch `curl`, siehe OFFEN.md.
-- **Prüfung:** `quellenpruefer` hat freigegeben. Der `reviewer` hat in Runde 1 (Namensräume, curl, Doku) ÜBERARBEITEN verlangt. Runde 2: nur kleine Lücken (`curl.exe`, `use` für `Fillable`), umgesetzt. Freigabe in Runde 3 steht aus.
+- **Prüfung:** `quellenpruefer` hat freigegeben. Der `reviewer` hat in Runde 1 (Namensräume, curl, Doku) ÜBERARBEITEN verlangt. Runde 2: nur kleine Lücken (`curl.exe`, `use` für `Fillable`), umgesetzt. Runde 3: `reviewer` hat freigegeben.
