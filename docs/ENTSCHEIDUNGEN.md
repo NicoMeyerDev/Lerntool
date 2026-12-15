@@ -482,4 +482,4 @@ Grundlage: `docs/NEUPLANUNG_2027.md`. Sie ergänzt die `CLAUDE.md`. Wo beide sic
 - **Projekttag:** Der große Projekttag ist eine Prüfliste über Woche 9 bis 15, ein Bericht (Befund, Ort, Schwere, Maßnahme), das Aufräumen der Befunde mit Schwere hoch und ein Durchlauf des ganzen Weges mit einer gültigen und einer kaputten Datei.
 - **Schwere:** Hoch, mittel und niedrig bleiben eine Lernkonvention dieser App, kein Standard (wie in Woche 8).
 - **Zwischenbewertung:** Der Wochenplan nennt „Zwischenbewertung nach Monat 4“, legt aber nicht fest, wer bewertet und was bewertet wird. Die Lektion erwähnt keine Bewertung. Die Frage steht in `docs/OFFEN.md`.
-- **Prüfung:** `quellenpruefer`: FREIGABE. `reviewer` Runde 1: ÜBERARBEITEN (Quellenliste, Aufgabe 4 des Projekttags lauffähig, Prüfliste und Aufräumen vollständig, Faustregeln gekennzeichnet), umgesetzt. Runde 2 steht aus.
+- **Prüfung:** `quellenpruefer`: FREIGABE (auch nach den Ergänzungen). `reviewer` Runde 1: ÜBERARBEITEN (Quellenliste, Aufgabe 4 des Projekttags lauffähig, Prüfliste und Aufräumen vollständig, Faustregeln gekennzeichnet), umgesetzt. Runde 2: FREIGABE.

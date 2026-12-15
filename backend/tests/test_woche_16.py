@@ -73,7 +73,7 @@ def test_woche_16_steht_in_der_richtigen_reihenfolge(woche_16: m.Lektion) -> Non
 
 
 def test_woche_16_hat_quiz_aufgaben_und_fragenpool(woche_16: m.Lektion) -> None:
-    """Jedes Kapitel hat ein Quiz und mindestens zwei Aufgaben, der Test hat 15 Fragen."""
+    """Jedes Kapitel hat ein Quiz und drei Aufgaben, der Test hat 15 Fragen."""
     for kapitel in woche_16.abschnitte.all():
         assert kapitel.quiz.fragen.count() == 3
         assert kapitel.aufgaben.count() == 3
