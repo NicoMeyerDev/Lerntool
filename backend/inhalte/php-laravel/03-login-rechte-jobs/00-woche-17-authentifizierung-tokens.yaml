@@ -41,7 +41,7 @@ projekttag:
     Passwort ein Token liefert.
 
     **Aufgabe 2 – Geschützte Routen:** Schütze `GET /api/me` mit `auth:sanctum`. Baue außerdem
-    `POST /api/logout`, die mit `$request->user()->currentAccessToken()->delete();` nur das
+    `POST /api/logout` (ebenfalls mit `auth:sanctum` geschützt), die mit `$request->user()->currentAccessToken()->delete();` nur das
     benutzte Token widerruft. Danach muss `/api/me` mit diesem Token abgelehnt werden. Rufe sie einmal
     ohne Token und einmal mit `Authorization: Bearer ...` auf, zum Beispiel mit
     `curl.exe -H "Accept: application/json" -H "Authorization: Bearer DEIN_TOKEN" http://127.0.0.1:8000/api/me`.
@@ -501,7 +501,8 @@ abschnitte:
     });
     ```
 
-    In `routes/api.php`:
+    In `routes/api.php` (`AuthController` steht hier stellvertretend für deine Login-Aktion aus
+    Kapitel 3, die du auch als Closure schreiben kannst):
 
     ```php
     use App\Http\Controllers\AuthController;
