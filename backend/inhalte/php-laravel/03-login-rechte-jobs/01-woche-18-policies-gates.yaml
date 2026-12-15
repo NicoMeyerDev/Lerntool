@@ -49,7 +49,8 @@ projekttag:
 
     **Aufgabe 4 – Trainerfunktion:** Definiere zuerst das Gate `view-team` aus Kapitel 2 in
     `AppServiceProvider::boot()`. Lege dann in `routes/api.php` eine Route `GET /team` (ergibt
-    `/api/team`) mit `auth:sanctum` an und rufe darin `Gate::authorize('view-team')` auf. Rufe sie mit dem Token von A und dem Token des Trainers auf.
+    `/api/team`) mit `auth:sanctum` an und rufe darin `Gate::authorize('view-team')` auf. Als Rückgabewert genügt
+    `return ['ok' => true];`. Rufe sie mit dem Token von A und dem Token des Trainers auf.
 
     **Aufgabe 5 – Bericht:** Schreibe eine Tabelle mit *Befund*, *Ort*, *Schwere* (hoch, mittel,
     niedrig) und *Maßnahme*. Prüfe auch: Hat jede Route, die eine ID annimmt, eine
