@@ -1,0 +1,754 @@
+titel: 'Woche 13: Validierung und XML einlesen'
+zusammenfassung: Die fünfte Woche der Stufe 2. Du prüfst Eingaben und Uploads, liest TCX-Dateien mit SimpleXML
+  ein und lernst, wie XML-Angriffe funktionieren und wie du sie abwehrst.
+woche: 13
+ziel: Du kannst Eingaben und Dateien mit validate() prüfen, eine TCX-Datei sicher einlesen und erklären,
+  warum XXE und ungeprüfte Uploads gefährlich sind.
+sinn: Dein Import nimmt Dateien von außen an. Ohne Prüfung kann eine kaputte oder böswillige Datei Daten
+  verfälschen oder Dateien deines Servers offenlegen.
+zeit: 5 Kapitel à 20 bis 30 Minuten, dazu der Projekttag am Freitag
+quellen:
+- titel: Laravel – Validierung
+  url: https://laravel.com/docs/13.x/validation
+- titel: Laravel – Dateien in Anfragen
+  url: https://laravel.com/docs/13.x/requests
+- titel: Laravel – Dateispeicher und Uploads
+  url: https://laravel.com/docs/13.x/filesystem
+- titel: PHP-Handbuch – simplexml_load_string
+  url: https://www.php.net/manual/en/function.simplexml-load-string.php
+- titel: PHP-Handbuch – libxml-Konstanten
+  url: https://www.php.net/manual/en/libxml.constants.php
+- titel: PHP-Handbuch – libxml_use_internal_errors
+  url: https://www.php.net/manual/en/function.libxml-use-internal-errors.php
+- titel: PHP-Handbuch – libxml_disable_entity_loader
+  url: https://www.php.net/manual/en/function.libxml-disable-entity-loader.php
+- titel: W3C – XPath 1.0 (Namensräume bei Namenstests)
+  url: https://www.w3.org/TR/1999/REC-xpath-19991116/#node-tests
+- titel: PHP-Handbuch – SimpleXMLElement::registerXPathNamespace
+  url: https://www.php.net/manual/en/simplexmlelement.registerxpathnamespace.php
+- titel: OWASP – XXE Prevention Cheat Sheet
+  url: https://cheatsheetseries.owasp.org/cheatsheets/XML_External_Entity_Prevention_Cheat_Sheet.html
+- titel: OWASP – File Upload Cheat Sheet
+  url: https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html
+- titel: Garmin – TCX-Schema (TrainingCenterDatabase v2)
+  url: https://www8.garmin.com/xmlschemas/TrainingCenterDatabasev2.xsd
+projekttag:
+  titel: XML-Angriffe und gefährliche Uploads
+  bauteil: datenbank-import-openapi-tests
+  beschreibung: |
+    Du baust einen kleinen TCX-Import mit Prüfung und wehrst gefährliche Dateien ab. Feste Regeln
+    für die ganze Woche:
+
+    - Nur deine lokale Übungs-Datenbank und selbst erfundene Testdateien, nie echte Trainingsdaten,
+      nie ein Server und nie die Dateien anderer Leute.
+    - Der Endpunkt läuft nur lokal, nie auf einem von außen erreichbaren Rechner. Entferne ihn
+      danach und prüfe mit `git status`, dass die Testdateien nicht eingecheckt werden.
+    - Die Angriffsdatei zeigt nur auf eine **harmlose Textdatei, die du selbst anlegst** (zum
+      Beispiel `testdatei.txt` mit dem Inhalt `Testinhalt`). Nie auf Systemdateien, Konfigurationen,
+      Schlüssel oder Adressen im Netz.
+    - Du setzt `LIBXML_NOENT` und `LIBXML_DTDLOAD` nie ein, auch nicht „nur zum Testen“. Eine
+      Billion-Laughs-Datei baust du nicht. Sie ist nur Thema im Kapitel.
+    - In Dateien mit Namensraum brauchst du oben `use RuntimeException;`, `use Illuminate\Http\Request;`
+      und, wenn du den Rückgabetyp angibst, `use Illuminate\Http\JsonResponse;`. Das gilt auch für
+      alle Codebeispiele in den Kapiteln. Unter Windows PowerShell schreibst du `curl.exe`.
+
+    **Aufgabe 1 – Testdatei und Leser:** Lege eine erfundene TCX-Datei `lauf.tcx` mit zwei
+    `Trackpoint`-Einträgen an (Puls 150 und 143, Datum `2000-01-01`). Schreibe in einem Service
+    eine Methode `lesePuls(string $inhalt): array`, die die Pulswerte als Zahlen zurückgibt.
+    Prüfe in `php artisan tinker`, dass `[150, 143]` herauskommt.
+
+    **Aufgabe 2 – Upload prüfen:** Baue `POST /api/import-tcx`. Der Controller prüft mit
+    `validate()`: `datei` ist Pflicht, `file`, `extensions:tcx`, `max:2048`. Rufe ihn mit
+    `curl.exe -X POST -H "Accept: application/json" -F "datei=@lauf.tcx" http://127.0.0.1:8000/api/import-tcx`
+    auf. Schicke danach eine Datei mit der Endung `.txt` und beobachte die Antwort (Status und
+    Fehlerliste).
+
+    **Aufgabe 3 – Kaputtes XML:** Schicke eine Datei `kaputt.tcx`, in der ein Tag nicht
+    geschlossen ist. Der Service soll mit `libxml_use_internal_errors(true)` und dem Vergleich
+    `=== false` reagieren, und der Controller antwortet mit Status 422 und einer kurzen Meldung ohne
+    Dateipfade.
+
+    **Aufgabe 4 – Angriffsdatei ablehnen:** Lege `testdatei.txt` an. Baue `angriff.tcx` nach der Vorlage
+    aus Kapitel 5 (DTD mit externer Entity auf `testdatei.txt`, dazu ein Element, das sie benutzt).
+    Schicke sie zuerst **ohne** deine DOCTYPE-Sperre und notiere in einem Satz, was im Ergebnis
+    steht (setze dabei keine unsicheren Optionen). Baue dann die Sperre
+    `str_contains($inhalt, '<!DOCTYPE')` ein und prüfe, dass die Datei mit 422 abgelehnt wird.
+
+    **Aufgabe 5 – Name und Größe:** Speichere gültige Dateien mit `store('importe')`. Vergleiche
+    den gespeicherten Namen mit dem Originalnamen und schreibe in zwei Sätzen auf, warum du den
+    Originalnamen nicht nutzt. Schicke eine Datei über 2 Megabyte (erfunden, zum Beispiel mit
+    Leerzeichen gefüllt) und beobachte die Antwort. Sie kann je nach PHP-Einstellung anders
+    ausfallen, denn PHP hat ein eigenes Upload-Limit. Notiere außerdem, welchen Typ `mimes:xml`
+    für `lauf.tcx` ergibt (nur beobachten, nicht einbauen). Lösche am Ende die gespeicherten
+    Test-Uploads wieder.
+abschnitte:
+- titel: Warum Eingaben geprüft werden müssen
+  schwierigkeit: 1
+  inhalt: |
+    Alles, was von außen in deine App kommt, kann falsch, kaputt oder böswillig sein: ein
+    Formularfeld, ein JSON-Körper, eine hochgeladene Datei. Du hast in Woche 7 gesehen, was
+    bei unerwarteten Eingaben passiert. Jetzt lernst du die Gegenmaßnahme.
+
+    **Validierung** heißt: Du prüfst eine Eingabe gegen feste Regeln, **bevor** du sie benutzt.
+    Zum Beispiel beim Puls eines Messwerts:
+
+    * Der Wert ist Pflicht (er darf nicht fehlen).
+    * Er ist eine ganze Zahl.
+    * Er liegt zwischen 30 und 250. Diese Grenzen legst du selbst fest, sie stehen in keiner
+      Doku. Das ist eine Entscheidung deiner App.
+
+    Fällt eine Eingabe durch, lehnst du sie mit einer klaren Meldung ab. Die Datenbank und der
+    Rest deines Codes sehen sie dann nie.
+
+    **Wichtig:** Der Server prüft **immer**, auch wenn das Formular im Browser schon prüft. Eine
+    Anfrage lässt sich auch ohne dein Formular schicken, etwa mit `curl.exe`. Das ist eine
+    Faustregel ohne Doku-Beleg, aber sie gilt überall.
+
+    **Bild:** Ein Türsteher am Eingang. Er schaut jeden Gast an, bevor er ihn hineinlässt. Wer
+    drinnen ist, wird nicht mehr gefragt.
+
+    **Python-Brücke:** In Django übernehmen Formulare, in DRF Serializer diese Aufgabe.
+  quiz:
+  - frage: Was bedeutet Validierung?
+    erklaerung: Du prüfst die Eingabe gegen feste Regeln, bevor du sie benutzt.
+    antworten:
+    - text: Eine Eingabe wird in die Datenbank kopiert, damit sie nicht verloren geht.
+      richtig: false
+    - text: Eine Eingabe wird gegen feste Regeln geprüft, bevor sie benutzt wird.
+      richtig: true
+    - text: Eine Eingabe wird in eine andere Sprache übersetzt.
+      richtig: false
+  - frage: Das Formular im Browser prüft den Puls schon. Warum prüft der Server trotzdem?
+    erklaerung: Eine Anfrage lässt sich auch ohne dein Formular schicken, zum Beispiel mit curl.exe.
+    antworten:
+    - text: Der Browser kann keine Zahlen prüfen.
+      richtig: false
+    - text: Ein Server prüft immer doppelt, damit es länger dauert.
+      richtig: false
+    - text: Eine Anfrage lässt sich auch ohne das Formular an den Server schicken.
+      richtig: true
+  - frage: Welche dieser Eingaben kommt von außen?
+    erklaerung: Eine hochgeladene Datei stammt vom Nutzer und ist nicht vertrauenswürdig.
+    antworten:
+    - text: Eine Datei, die ein Nutzer hochlädt
+      richtig: true
+    - text: Eine Zahl, die du selbst fest in den Code schreibst
+      richtig: false
+    - text: Ein Spaltenname in deiner eigenen Migration
+      richtig: false
+  aufgaben:
+  - typ: begriff_finden
+    anweisung: Welches Wort ist gemeint?
+    erklaerung: Validierung heißt, eine Eingabe gegen Regeln zu prüfen.
+    beschreibung: Das Prüfen einer Eingabe gegen feste Regeln, bevor man sie benutzt.
+    begriff: Validierung
+    modus: auswahl
+    optionen:
+    - Validierung
+    - Migration
+    - Transaktion
+  - typ: ausgabe_vorhersagen
+    anweisung: Was gibt dieser Code aus?
+    erklaerung: 300 liegt über 250, also lehnt die Prüfung den Wert ab.
+    code: |-
+      $puls = 300;
+      echo ($puls >= 30 && $puls <= 250) ? 'ok' : 'abgelehnt';
+    optionen:
+    - abgelehnt
+    - ok
+    - '300'
+    richtig: 0
+  - typ: fehler_finden
+    anweisung: Tippe die Zeile an, bei der die fehlende Prüfung zum Problem wird.
+    erklaerung: In Zeile 2 wird der Wert ungeprüft gespeichert. Danach folgen die Folgen.
+    code:
+    - 'Anfrage kommt an: puls=abc'
+    - Der Code speichert den Wert ohne Prüfung
+    - Die Datenbank meldet einen Fehler
+    - Der Nutzer sieht eine Fehlerseite mit Dateipfaden
+    fehlerzeile: 2
+- titel: Eingaben mit validate() prüfen
+  schwierigkeit: 1
+  inhalt: |
+    In Laravel prüfst du eine Anfrage mit `validate()`. Du gibst eine Liste von Regeln mit:
+
+    ```php
+    use Illuminate\Http\JsonResponse;
+    use Illuminate\Http\Request;
+
+    public function store(Request $request): JsonResponse
+    {
+        $daten = $request->validate([
+            'player_id' => ['required', 'integer'],
+            'datum' => ['required', 'date'],
+            'werte' => ['required', 'array'],
+            'werte.*' => ['integer', 'between:30,250'],
+        ]);
+
+        // Ab hier sind alle Werte in $daten geprüft.
+        return response()->json(['status' => 'ok']);
+    }
+    ```
+
+    Die Regeln im Überblick (Laravel-Doku, „Available Validation Rules“):
+
+    * `required`: Der Wert muss da sein und darf nicht leer sein.
+    * `integer`: Der Wert muss eine ganze Zahl sein.
+    * `between:30,250`: Der Wert liegt zwischen 30 und 250, die Grenzen zählen mit.
+    * `array`: Der Wert ist eine Liste.
+    * `date`: Der Wert ist ein gültiges Datum.
+    * `nullable`: Der Wert darf `null` sein.
+    * `werte.*`: Das Sternchen steht für **jedes Element** der Liste `werte`. Die Regel gilt dann
+      für jeden einzelnen Messwert.
+
+    **Was passiert bei einem Fehler?** Laravel wirft eine `ValidationException`. Bei einer
+    normalen Formular-Anfrage leitet es zurück auf die vorige Seite. Erwartet die Anfrage eine
+    JSON-Antwort (zum Beispiel mit dem Header `Accept: application/json`, so wie bei einem Endpunkt), antwortet Laravel mit dem Status **422** und einer
+    Liste der Fehler. Dein Code in `store` läuft dann nicht weiter, denn laut Doku läuft der Code nur
+    weiter, wenn die Prüfung besteht.
+
+    **`validated()`:** Mit `$request->validated()` bekommst du ein Array mit genau den Feldern,
+    die geprüft wurden. Nutze nur diese Werte weiter. So landet nichts Ungeprüftes in deinem
+    Code. `validate()` liefert dir dasselbe Array direkt zurück, wie oben in `$daten`.
+
+    **Python-Brücke:** In DRF wäre das `serializer.is_valid(raise_exception=True)`.
+  quiz:
+  - frage: 'Eine Anfrage, die JSON erwartet (`Accept: application/json`), besteht `validate()` nicht.
+      Was antwortet Laravel?'
+    erklaerung: Bei einer Anfrage, die JSON erwartet, gibt es Status 422 mit einer Fehlerliste.
+    antworten:
+    - text: Status 200 mit leerem Körper
+      richtig: false
+    - text: Status 500 mit einem Stacktrace
+      richtig: false
+    - text: Status 422 mit einer Liste der Fehler
+      richtig: true
+  - frage: Was bedeutet `between:30,250`?
+    erklaerung: Der Wert liegt zwischen 30 und 250, die Grenzen zählen mit.
+    antworten:
+    - text: Der Wert muss genau 30 oder genau 250 sein.
+      richtig: false
+    - text: Der Wert liegt von 30 bis 250, die Grenzen eingeschlossen.
+      richtig: true
+    - text: Der Wert muss außerhalb von 30 bis 250 liegen.
+      richtig: false
+  - frage: Was bewirkt das Sternchen in `werte.*`?
+    erklaerung: Die Regel gilt für jedes einzelne Element der Liste.
+    antworten:
+    - text: Die Regel gilt für jedes Element der Liste `werte`.
+      richtig: true
+    - text: Die Regel gilt nur für das erste Element der Liste.
+      richtig: false
+    - text: Die Liste darf beliebig viele Felder haben, ohne Prüfung.
+      richtig: false
+  aufgaben:
+  - typ: begriff_finden
+    anweisung: Welches Wort ist gemeint?
+    erklaerung: '`validated()` liefert die geprüften Daten.'
+    beschreibung: Die Methode, die nur die geprüften Felder einer Anfrage als Array liefert.
+    begriff: validated
+    modus: auswahl
+    optionen:
+    - validated
+    - all
+    - input
+  - typ: code_puzzle
+    anweisung: Ordne die Zeilen zu einer Prüfung des Pulses.
+    erklaerung: Erst der Aufruf von `validate`, dann die Regeln, am Ende schließt `]);` den Aufruf.
+    zeilen:
+    - $daten = $request->validate([
+    - '    ''puls'' => [''required'', ''integer'', ''between:30,250''],'
+    - ']);'
+    ablenker:
+    - $daten = $request->check([
+  - typ: fehler_finden
+    anweisung: Tippe die Zeile an, die ungeprüfte Daten benutzt.
+    erklaerung: Zeile 4 liest den Wert erneut aus der Anfrage statt aus `$daten`.
+    code:
+    - $daten = $request->validate([
+    - '    ''puls'' => [''required'', ''integer''],'
+    - ']);'
+    - Measurement::create(['puls' => $request->input('puls')]);
+    fehlerzeile: 4
+- titel: Datei-Uploads sicher annehmen
+  schwierigkeit: 2
+  inhalt: |
+    Auch eine Datei ist eine Eingabe von außen. Du prüfst sie mit denselben Regeln, plus ein
+    paar eigenen für Dateien:
+
+    ```php
+    $request->validate([
+        'datei' => ['required', 'file', 'extensions:tcx', 'max:2048'],
+    ]);
+
+    $pfad = $request->file('datei')->store('importe');
+    ```
+
+    * `file`: Der Upload muss erfolgreich angekommen sein.
+    * `max:2048`: Bei Dateien zählt die Zahl in **Kilobyte**. 2048 sind also rund 2 Megabyte.
+    * `extensions:tcx`: Prüft die **Endung**, die der Nutzer selbst vergeben hat. Die Doku warnt
+      ausdrücklich, dich nie allein auf die vom Nutzer vergebene Endung zu verlassen.
+    * `mimes:...`: Diese Regel liest den **Inhalt** der Datei und rät daraus den Typ. Sie prüft
+      nicht, ob Typ und Endung zusammenpassen. Welchen Typ PHP für eine TCX-Datei erkennt, steht
+      nicht in der Doku. Das beobachtest du am Projekttag selbst. Die Doku empfiehlt, `extensions` mit `mimes`
+      oder `mimetypes` zu kombinieren.
+
+    **Allowlist:** Eine Liste dessen, was erlaubt ist, alles andere wird abgelehnt. OWASP
+    empfiehlt für Endungen eine Allowlist, eine Blocklist (Liste des Verbotenen) gilt als schwach,
+    weil man leicht etwas vergisst.
+
+    **Der Dateiname:** `store()` erzeugt laut Laravel-Doku selbst einen eindeutigen Namen. Der
+    Name aus `getClientOriginalName()` gilt als unsicher, denn der Nutzer kann ihn beliebig
+    wählen. Die Doku sagt außerdem: Leite den Dateinamen für `storeAs` oder `putFileAs` nie aus
+    Nutzereingaben ab. OWASP rät dasselbe: Name serverseitig neu vergeben.
+
+    **Faustregel (OWASP, kein Laravel-Beleg):** Setze immer ein Größenlimit, und vertraue dem
+    mitgeschickten Inhaltstyp (Content-Type) nicht, denn den bestimmt der Absender.
+  quiz:
+  - frage: In welcher Einheit zählt `max:2048` bei einer Datei?
+    erklaerung: Bei Dateien zählt die Zahl in Kilobyte.
+    antworten:
+    - text: In Byte
+      richtig: false
+    - text: In Kilobyte
+      richtig: true
+    - text: In Megabyte
+      richtig: false
+  - frage: Warum reicht `extensions:tcx` allein nicht aus?
+    erklaerung: Die Endung vergibt der Nutzer selbst. Sie sagt nichts sicher über den Inhalt.
+    antworten:
+    - text: Laravel kennt die Endung `tcx` nicht.
+      richtig: false
+    - text: Endungen werden nur bei Bildern geprüft.
+      richtig: false
+    - text: Die Endung hat der Nutzer selbst vergeben und kann falsch sein.
+      richtig: true
+  - frage: Welcher Dateiname ist für das Speichern am sichersten?
+    erklaerung: Ein vom System erzeugter, eindeutiger Name, wie ihn `store()` vergibt.
+    antworten:
+    - text: Ein vom System erzeugter Name, wie `store()` ihn vergibt
+      richtig: true
+    - text: Der Name, den der Nutzer mitgeschickt hat
+      richtig: false
+    - text: Der Name aus dem Feld `Content-Type`
+      richtig: false
+  aufgaben:
+  - typ: begriff_finden
+    anweisung: Welches Wort ist gemeint?
+    erklaerung: Eine Allowlist nennt nur das Erlaubte.
+    beschreibung: Eine Liste dessen, was erlaubt ist. Alles andere wird abgelehnt.
+    begriff: Allowlist
+    modus: auswahl
+    optionen:
+    - Allowlist
+    - Blocklist
+    - Wartelist
+  - typ: ausgabe_vorhersagen
+    anweisung: Was gibt dieser Code aus?
+    erklaerung: 3000 ist größer als 2048, also wird die Datei abgelehnt.
+    code: |-
+      $maxKilobyte = 2048;
+      $dateiKilobyte = 3000;
+      echo $dateiKilobyte <= $maxKilobyte ? 'angenommen' : 'abgelehnt';
+    optionen:
+    - angenommen
+    - abgelehnt
+    - '3000'
+    richtig: 1
+  - typ: fehler_finden
+    anweisung: Tippe die Zeile an, die einen Namen aus der Nutzereingabe zum Speichern nutzt.
+    erklaerung: Zeile 3 leitet den Dateinamen aus der Nutzereingabe ab. Das warnt die Laravel-Doku ausdrücklich.
+    code:
+    - $request->validate(['datei' => ['required', 'file', 'max:2048']]);
+    - $datei = $request->file('datei');
+    - $datei->storeAs('importe', $datei->getClientOriginalName());
+    - return response()->json(['status' => 'gespeichert']);
+    fehlerzeile: 3
+- titel: XML mit SimpleXML einlesen
+  schwierigkeit: 2
+  inhalt: |
+    Eine TCX-Datei ist eine XML-Datei, die ein Trainingsgerät schreibt. Sie hat einen
+    **Namensraum** (`xmlns`), eine Adresse im Kopf, die sagt, zu welchem Schema die Elemente
+    gehören. Gekürzt sieht der Aufbau so aus:
+
+    ```xml
+    <TrainingCenterDatabase xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2">
+      <Activities>
+        <Activity Sport="Running">
+          <Lap StartTime="2000-01-01T10:00:00Z">
+            <Track>
+              <Trackpoint>
+                <Time>2000-01-01T10:00:05Z</Time>
+                <HeartRateBpm><Value>150</Value></HeartRateBpm>
+              </Trackpoint>
+            </Track>
+          </Lap>
+        </Activity>
+      </Activities>
+    </TrainingCenterDatabase>
+    ```
+
+    Der Pfad bis zum Puls steht im offiziellen Schema des Herstellers: `Activities`, `Activity`,
+    `Lap`, `Track`, `Trackpoint`, `HeartRateBpm`, `Value`. Der Puls selbst steht im Element
+    `Value`, nicht direkt in `HeartRateBpm`.
+
+    **Einlesen mit SimpleXML:**
+
+    ```php
+    use RuntimeException;
+
+    libxml_use_internal_errors(true);
+    $tcx = simplexml_load_string($inhalt);
+    if ($tcx === false) {
+        libxml_clear_errors();
+        throw new RuntimeException('Datei ist kein gültiges XML');
+    }
+
+    $tcx->registerXPathNamespace('t', 'http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2');
+    $puls = [];
+    foreach ($tcx->xpath('//t:Trackpoint/t:HeartRateBpm/t:Value') as $knoten) {
+        $puls[] = (int) $knoten;
+    }
+    ```
+
+    * `simplexml_load_string` gibt bei kaputtem XML `false` zurück. Die Doku verlangt den
+      Vergleich mit `===`.
+    * `libxml_use_internal_errors(true)` sammelt die Fehler, statt für jeden eine Warnung
+      auszugeben. Mit `libxml_get_errors()` holst du sie ab, mit `libxml_clear_errors()` leerst
+      du die Sammlung.
+    * Wegen des Namensraums brauchst du in XPath ein selbst gewähltes Kürzel (hier `t`). Ohne
+      Kürzel findest du bei Dateien mit `xmlns` nichts: Laut XPath-1.0-Standard gehört ein Name
+      ohne Kürzel zu keinem Namensraum, der Standard-Namensraum der Datei zählt dort nicht.
+      Beobachte es am Projekttag selbst.
+    * `(int)` macht aus dem XML-Knoten eine Zahl. Der Knoten ist ein Objekt, kein Text.
+
+    **Nach dem Einlesen prüfst du wieder.** Das Schema erlaubt als Puls jede Zahl ab 1, nach oben
+    nur das Maximum des Datentyps. Deine eigene Grenze (30 bis 250) ist enger. Prüfe jeden
+    gelesenen Wert dagegen.
+  quiz:
+  - frage: Was liefert `simplexml_load_string` bei kaputtem XML?
+    erklaerung: Die Funktion gibt `false` zurück und erzeugt Warnungen.
+    antworten:
+    - text: Ein leeres SimpleXMLElement
+      richtig: false
+    - text: Immer die Zahl 0
+      richtig: false
+    - text: '`false`'
+      richtig: true
+  - frage: Wie prüfst du das Ergebnis laut PHP-Handbuch richtig?
+    erklaerung: Das Handbuch verlangt den Vergleich mit `===`.
+    antworten:
+    - text: Mit `== 'Fehler'`
+      richtig: false
+    - text: Mit `=== false`
+      richtig: true
+    - text: Gar nicht, die Funktion wirft immer eine Exception
+      richtig: false
+  - frage: Was bewirkt `libxml_use_internal_errors(true)`?
+    erklaerung: Die XML-Fehler werden gesammelt, statt als Warnungen ausgegeben zu werden.
+    antworten:
+    - text: Die Fehler werden gesammelt und lassen sich mit `libxml_get_errors()` abholen.
+      richtig: true
+    - text: Die Fehler werden dem Nutzer automatisch per E-Mail geschickt.
+      richtig: false
+    - text: Das XML wird automatisch repariert.
+      richtig: false
+  aufgaben:
+  - typ: begriff_finden
+    anweisung: Welches Wort ist gemeint?
+    erklaerung: Der Namensraum steht im Attribut `xmlns`.
+    beschreibung: Die Adresse im Kopf einer XML-Datei (`xmlns`), die sagt, zu welchem Schema die Elemente
+      gehören.
+    begriff: Namensraum
+    modus: auswahl
+    optionen:
+    - Namensraum
+    - Transaktion
+    - Migration
+  - typ: ausgabe_vorhersagen
+    anweisung: Was gibt dieser Code aus?
+    erklaerung: Die beiden Elemente `b` werden zu 5 und 7 und ergeben zusammen 12.
+    code: |-
+      $xml = simplexml_load_string('<a><b>5</b><b>7</b></a>');
+      $summe = 0;
+      foreach ($xml->b as $b) {
+          $summe += (int) $b;
+      }
+      echo $summe;
+    optionen:
+    - '12'
+    - '57'
+    - '2'
+    richtig: 0
+  - typ: fehler_finden
+    anweisung: Tippe die Zeile an, deren Prüfung verkehrt herum ist.
+    erklaerung: Zeile 3 wirft den Fehler, wenn das Einlesen geklappt hat. Richtig wäre `=== false`. (In
+      einer Datei mit Namensraum braucht `RuntimeException` oben ein `use`.)
+    code:
+    - libxml_use_internal_errors(true);
+    - $xml = simplexml_load_string($inhalt);
+    - if ($xml !== false) {
+    - '    throw new RuntimeException(''kaputtes XML'');'
+    - '}'
+    fehlerzeile: 3
+- titel: XML-Angriffe und gefährliche Uploads
+  schwierigkeit: 3
+  inhalt: |
+    XML hat eine Eigenart: Am Anfang darf eine **DTD** stehen, die **Entities** definiert. Eine
+    Entity ist ein Platzhalter, der beim Einlesen durch einen Inhalt ersetzt wird. Eine
+    **externe Entity** zeigt auf eine Datei oder eine Adresse.
+
+    **XXE** (XML External Entity) heißt: Ein Angreifer schickt dir XML, dessen Entity auf eine
+    Datei deines Servers zeigt. Löst dein Parser sie auf, steht der Inhalt der Datei plötzlich im
+    Ergebnis. Laut OWASP kann das lokale Dateien offenlegen, Anfragen vom Server aus auslösen
+    (SSRF) und Ressourcen erschöpfen.
+
+    So sieht der Aufbau aus. Das Beispiel ist harmlos, es zeigt nur auf eine Textdatei, die du
+    selbst neben die XML-Datei legst. Du brauchst es nur, um solche Dateien zu **erkennen und
+    abzulehnen**:
+
+    ```xml
+    <?xml version="1.0"?>
+    <!DOCTYPE daten [
+      <!ENTITY inhalt SYSTEM "testdatei.txt">
+    ]>
+    <daten>&inhalt;</daten>
+    ```
+
+    Zwischen `<!DOCTYPE` und `]>` steht die DTD. `<!ENTITY inhalt SYSTEM "...">` legt eine
+    externe Entity namens `inhalt` an. Mit `&inhalt;` benutzt die Datei sie.
+
+    **Bild:** Du füllst ein Formular aus, und ein Zettel darauf sagt: „Hole den Inhalt des
+    Schranks nebenan und schreibe ihn hier hinein.“ Ein gutgläubiger Sachbearbeiter tut es.
+
+    **Billion Laughs:** Eine kleine Datei mit Entities, die sich ineinander verschachteln. Beim
+    Auflösen wird daraus riesig viel Text. OWASP zählt solche „XML bombs“ zu den Bedrohungen bei
+    Uploads.
+
+    **Was PHP dagegen tut und was du lassen sollst:**
+
+    * Seit libxml 2.9.0 ist das Ersetzen von Entities standardmäßig aus (PHP-Handbuch).
+    * `libxml_disable_entity_loader` ist seit PHP 8.0 veraltet, weil das Laden externer Entities
+      standardmäßig aus ist.
+    * Das PHP-Handbuch warnt bei `LIBXML_NOENT`, `LIBXML_DTDLOAD` und `LIBXML_DTDVALID`: Sie
+      können XXE-Angriffe ermöglichen. Setze sie **nie** bei fremdem XML.
+    * `LIBXML_NONET` schaltet den Netzwerkzugriff beim Laden aus.
+    * `LIBXML_PARSEHUGE` hebt Grenzen des Parsers an und gehört laut Handbuch nur zu
+      vertrauenswürdigen Daten.
+
+    Mehrere Optionen kombinierst du mit `|` (bitweises ODER, so nennt es das Handbuch).
+
+    **Eine zusätzliche Schicht (Faustregel, kein Doku-Beleg):** Eine TCX-Datei braucht keine
+    DTD. OWASP empfiehlt, DTDs möglichst abzuschalten. Du kannst Dateien, die `<!DOCTYPE`
+    enthalten, ablehnen, noch bevor du sie einliest:
+
+    ```php
+    use RuntimeException;
+
+    if (str_contains($inhalt, '<!DOCTYPE')) {
+        throw new RuntimeException('DOCTYPE nicht erlaubt');
+    }
+    $tcx = simplexml_load_string($inhalt, 'SimpleXMLElement', LIBXML_NONET);
+    ```
+
+    Diese Sperre reicht allein nicht, zum Beispiel kann eine anders kodierte Datei sie umgehen
+    (eine Einschätzung, kein Doku-Beleg). Mehrere Schichten zusammen schützen am besten: Größenlimit beim Upload, Endung prüfen,
+    Name neu vergeben, keine DTD, sichere Optionen, Werte nach dem Lesen prüfen.
+  quiz:
+  - frage: Was kann ein XXE-Angriff laut OWASP bewirken?
+    erklaerung: Er kann lokale Dateien offenlegen, Anfragen vom Server aus auslösen und Ressourcen erschöpfen.
+    antworten:
+    - text: Die Schriftart der Webseite ändern
+      richtig: false
+    - text: Lokale Dateien offenlegen und Anfragen vom Server aus auslösen
+      richtig: true
+    - text: Die Datenbank automatisch sichern
+      richtig: false
+  - frage: Welche Option setzt du bei fremdem XML nie?
+    erklaerung: Das PHP-Handbuch warnt, dass `LIBXML_NOENT` XXE-Angriffe ermöglichen kann.
+    antworten:
+    - text: '`LIBXML_NONET`'
+      richtig: false
+    - text: '`LIBXML_NOCDATA`'
+      richtig: false
+    - text: '`LIBXML_NOENT`'
+      richtig: true
+  - frage: Was ist ein Billion-Laughs-Angriff?
+    erklaerung: Eine kleine Datei mit ineinander verschachtelten Entities, die beim Auflösen riesig wird.
+    antworten:
+    - text: Eine kleine Datei mit verschachtelten Entities, die beim Auflösen riesig wird
+      richtig: true
+    - text: Ein Angriff, der Passwörter errät, indem er Witze erzählt
+      richtig: false
+    - text: Eine Datei, die mehr als eine Milliarde Zeilen hat
+      richtig: false
+  aufgaben:
+  - typ: begriff_finden
+    anweisung: Welches Wort ist gemeint?
+    erklaerung: Eine Entity ist ein Platzhalter. Eine externe Entity zeigt auf eine Datei oder Adresse.
+    beschreibung: Ein Platzhalter in XML, der beim Einlesen durch einen Inhalt ersetzt wird.
+    begriff: Entity
+    modus: auswahl
+    optionen:
+    - Entity
+    - Attribut
+    - Transaktion
+  - typ: ausgabe_vorhersagen
+    anweisung: Was gibt dieser Code aus?
+    erklaerung: Der Inhalt enthält `<!DOCTYPE`, also wird er abgelehnt.
+    code: |-
+      $inhalt = '<!DOCTYPE a><a>1</a>';
+      echo str_contains($inhalt, '<!DOCTYPE') ? 'abgelehnt' : 'angenommen';
+    optionen:
+    - angenommen
+    - '1'
+    - abgelehnt
+    richtig: 2
+  - typ: fehler_finden
+    anweisung: Tippe die Zeile an, die für fremdes XML gefährlich ist.
+    erklaerung: Zeile 2 setzt `LIBXML_NOENT`. Das PHP-Handbuch warnt, dass es XXE-Angriffe ermöglichen
+      kann.
+    code:
+    - $inhalt = file_get_contents($pfad);
+    - $optionen = LIBXML_NONET | LIBXML_NOENT;
+    - $xml = simplexml_load_string($inhalt, 'SimpleXMLElement', $optionen);
+    fehlerzeile: 2
+test:
+  zeitlimit_minuten: 30
+  fragen:
+  - frage: Warum reicht die Prüfung im Browser-Formular nicht aus?
+    erklaerung: Anfragen lassen sich auch ohne das Formular schicken.
+    antworten:
+    - text: Browser dürfen keine Zahlen prüfen.
+      richtig: false
+    - text: Der Server prüft nur, wenn der Browser nichts geprüft hat.
+      richtig: false
+    - text: Anfragen lassen sich auch ohne das Formular an den Server schicken.
+      richtig: true
+  - frage: Welcher Statuscode kommt bei fehlgeschlagener Validierung einer Anfrage, die JSON erwartet?
+    erklaerung: Laravel antwortet mit 422 und der Liste der Fehler.
+    antworten:
+    - text: '200'
+      richtig: false
+    - text: '422'
+      richtig: true
+    - text: '404'
+      richtig: false
+  - frage: Was liefert `$request->validated()`?
+    erklaerung: Ein Array mit den Feldern, die geprüft wurden.
+    antworten:
+    - text: Ein Array nur mit den geprüften Feldern
+      richtig: true
+    - text: Immer alle Felder der Anfrage, auch ungeprüfte
+      richtig: false
+    - text: Nur die Fehlermeldungen
+      richtig: false
+  - frage: Wofür steht das Sternchen in `werte.*`?
+    erklaerung: Es steht für jedes Element der Liste.
+    antworten:
+    - text: Für beliebigen Text in einem Feld
+      richtig: false
+    - text: Für jedes Element der Liste `werte`
+      richtig: true
+    - text: Für das letzte Element der Liste
+      richtig: false
+  - frage: Eine Datei ist 3 MB groß. Die Regel lautet `max:2048`. Was passiert?
+    erklaerung: 2048 Kilobyte sind rund 2 Megabyte, die Datei ist zu groß und wird abgelehnt.
+    antworten:
+    - text: Die Datei wird angenommen, weil 2048 Megabyte erlaubt sind.
+      richtig: false
+    - text: Die Datei wird angenommen, aber gekürzt.
+      richtig: false
+    - text: Die Datei wird abgelehnt, weil 2048 Kilobyte rund 2 Megabyte sind.
+      richtig: true
+  - frage: Welche Regel liest den Inhalt einer Datei und rät daraus den Typ?
+    erklaerung: '`mimes` liest laut Laravel-Doku den Inhalt und rät den MIME-Typ.'
+    antworten:
+    - text: '`mimes`'
+      richtig: true
+    - text: '`extensions`'
+      richtig: false
+    - text: '`max`'
+      richtig: false
+  - frage: Welchen Dateinamen nutzt du zum Speichern?
+    erklaerung: Einen vom System erzeugten Namen, wie `store()` ihn vergibt.
+    antworten:
+    - text: Den Namen, den der Nutzer mitschickt
+      richtig: false
+    - text: Den Inhaltstyp der Datei als Namen
+      richtig: false
+    - text: Einen vom System erzeugten, eindeutigen Namen
+      richtig: true
+  - frage: Was ist eine Allowlist?
+    erklaerung: Eine Liste des Erlaubten. Alles andere wird abgelehnt.
+    antworten:
+    - text: Eine Liste dessen, was verboten ist
+      richtig: false
+    - text: Eine Liste dessen, was erlaubt ist
+      richtig: true
+    - text: Eine Liste der zuletzt hochgeladenen Dateien
+      richtig: false
+  - frage: Wo steht der Puls in einer TCX-Datei?
+    erklaerung: Im Element `Value` unter `HeartRateBpm`, das unter `Trackpoint` steht.
+    antworten:
+    - text: Im Element `Value` unter `HeartRateBpm`
+      richtig: true
+    - text: Im Attribut `Sport` der Aktivität
+      richtig: false
+    - text: Im Element `Id` der Aktivität
+      richtig: false
+  - frage: Wie erkennst du, dass `simplexml_load_string` gescheitert ist?
+    erklaerung: Der Rückgabewert ist `false`, geprüft mit `===`.
+    antworten:
+    - text: Der Rückgabewert ist ein leeres Objekt.
+      richtig: false
+    - text: Der Rückgabewert ist `false`, geprüft mit `===`.
+      richtig: true
+    - text: Die Funktion beendet das Skript sofort.
+      richtig: false
+  - frage: Wozu braucht XPath bei TCX-Dateien ein selbst gewähltes Kürzel für den Namensraum?
+    erklaerung: Die Elemente liegen im Namensraum der Datei, das Kürzel verweist darauf.
+    antworten:
+    - text: Damit die Datei kleiner wird
+      richtig: false
+    - text: Damit der Puls automatisch geprüft wird
+      richtig: false
+    - text: Damit XPath die Elemente im Namensraum der Datei findet
+      richtig: true
+  - frage: Was ist eine externe Entity?
+    erklaerung: Ein Platzhalter in XML, der auf eine Datei oder Adresse zeigt.
+    antworten:
+    - text: Ein Platzhalter in XML, der auf eine Datei oder Adresse zeigt
+      richtig: true
+    - text: Ein Datenbankfeld mit Fremdschlüssel
+      richtig: false
+    - text: Eine Datei, die außerhalb des Projekts liegt
+      richtig: false
+  - frage: Welche Aussage zu `LIBXML_NOENT` ist laut PHP-Handbuch richtig?
+    erklaerung: 'Das Handbuch warnt: Das Ersetzen von Entities kann XXE-Angriffe ermöglichen.'
+    antworten:
+    - text: Es macht fremdes XML grundsätzlich sicher.
+      richtig: false
+    - text: Es verbietet jeden Zugriff auf das Netzwerk.
+      richtig: false
+    - text: Es kann XXE-Angriffe ermöglichen und gehört nicht zu fremdem XML.
+      richtig: true
+  - frage: Du lehnst Dateien mit `<!DOCTYPE` ab. Welcher Schutz ist das?
+    erklaerung: Eine zusätzliche Schicht. OWASP empfiehlt, DTDs möglichst abzuschalten (eigene Folgerung
+      für den Trick mit `str_contains`).
+    antworten:
+    - text: Er ersetzt alle anderen Schutzmaßnahmen.
+      richtig: false
+    - text: Eine zusätzliche Schicht neben sicheren Optionen und Größenlimit
+      richtig: true
+    - text: Er verhindert jede falsche Eingabe im Puls.
+      richtig: false
+  - frage: Warum prüfst du die gelesenen Pulswerte nach dem Einlesen noch einmal?
+    erklaerung: Das Schema erlaubt weiter gefasste Werte als deine eigene Grenze.
+    antworten:
+    - text: Das Schema erlaubt weitere Werte als deine eigene Grenze von 30 bis 250.
+      richtig: true
+    - text: Weil XML immer falsche Zahlen enthält.
+      richtig: false
+    - text: Weil SimpleXML Zahlen verändert.
+      richtig: false
