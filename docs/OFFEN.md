@@ -2,6 +2,19 @@
 
 Punkte, die eine Entscheidung oder Aktion des Nutzers brauchen.
 
+## 2026-12-16 – Stand und Liste zum späteren Abarbeiten
+
+Der Nutzer will zuerst das Tool fertigstellen und Frontend-Feinschliff, danach weitere Inhaltswochen. Rückfragen sammle ich hier.
+
+- **Stand der App (geprüft 2026-12-16):** Frontend: Lint, Build und 120 Tests grün. Backend: 572 Tests, `ruff` und `mypy` grün. Playwright-Durchläufe in der CI grün.
+- **Woche 22 (Scheduler) ist nur ein Entwurf:** Er liegt lokal als Commit `0da659c` auf `feature/woche-22` (nicht gepusht). Es fehlen: Test `test_woche_22.py`, `quellenpruefer`, `reviewer`, Doku-Einträge. Wochen 23 und 24 folgen danach. Aufgenommen wird das, sobald der Nutzer die Inhalte wieder freigibt.
+- **Unklar: „das Tool bauen“.** Ich habe das als „Tool zuerst, Inhalte danach“ gelesen. Welche Funktionen oder Seiten fehlen konkret? Der Backlog enthält dazu nichts außer G12 (Hosting, wartet auf deine Entscheidung) und den Punkten unter „Später“.
+- **Frontend-Feinschliff:** Bitte Liste der Stellen liefern (Seite, was stört). Bis dahin baue ich nichts ungefragt (CLAUDE.md, Abschnitt 3: nur, was im Backlog steht).
+- **Vorschläge, noch nicht gebaut:**
+  - Der Build meldet ein Bündel über 500 kB (563 kB, gzip 168 kB). Aufteilen mit dynamischen Imports pro Reiter (Code-Splitting) würde die Ladezeit am Handy verbessern.
+  - Antworten im Frontend mischen (steht unter „Später“, löst auch das Problem der erratbaren Positionen).
+- **Quelle prüfen (Woche 21):** Der OWASP-Link `https://owasp.org/Top10/A01_2021-Broken_Access_Control/` leitet auf `top10.owasp.org` weiter. Bei Gelegenheit auf die Zieladresse umstellen und `QUELLEN_PRAEFIXE` in den Wochentests ergänzen.
+
 ## 2026-12-12 – Neuplanung 2027: offene Entscheidungen des Lernenden
 
 - **Hosting:** Render ist zu teuer. Der Lernende sucht eine Alternative (Serverstandort EU). Bis dahin nicht deployen (G12).
