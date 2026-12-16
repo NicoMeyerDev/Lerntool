@@ -9,6 +9,8 @@ from typing import Any
 
 import pytest
 from django.contrib.auth.models import User
+from django.db import connection
+from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from rest_framework.authtoken.models import Token
 from rest_framework.test import APIClient
@@ -331,3 +333,71 @@ def test_abgabe_ohne_antworten_feld_wird_abgelehnt(
 
     assert antwort.status_code == 400
     assert "antworten" in antwort.json()
+
+
+def _woche_im_thema(client: APIClient) -> dict[str, Any]:
+    """Liest die erste Woche der ersten Stufe aus `GET /api/themen/php-laravel/`.
+
+    Args:
+        client: Der angemeldete API-Client.
+
+    Returns:
+        Die Woche als JSON-Objekt.
+    """
+    daten = client.get(reverse("thema", kwargs={"slug": "php-laravel"})).json()
+    woche: dict[str, Any] = daten["phasen"][0]["lektionen"][0]
+    return woche
+
+
+def test_thema_zeigt_kapitelstand_je_woche(
+    client_angemeldet: APIClient, nutzer: User, inhalte: Inhalte
+) -> None:
+    """Die Gliederung nennt je Woche die Kapitel und die erledigten Kapitel des Nutzers."""
+    m.Abschnitt.objects.create(
+        lektion=inhalte.lektion, titel="Zweites Kapitel", inhalt="Text", reihenfolge=2
+    )
+
+    vorher = _woche_im_thema(client_angemeldet)
+    m.Fortschritt.objects.create(nutzer=nutzer, abschnitt=inhalte.abschnitt)
+    gelesen = _woche_im_thema(client_angemeldet)
+    m.Fortschritt.objects.create(nutzer=nutzer, quiz=inhalte.quiz, punkte=1, max_punkte=1)
+    erledigt = _woche_im_thema(client_angemeldet)
+
+    assert (vorher["kapitel_gesamt"], vorher["kapitel_erledigt"]) == (2, 0)
+    # Gelesen, aber Quiz offen: noch nicht erledigt.
+    assert gelesen["kapitel_erledigt"] == 0
+    assert (erledigt["kapitel_gesamt"], erledigt["kapitel_erledigt"]) == (2, 1)
+
+
+def test_kapitelstand_gehoert_dem_angemeldeten_nutzer(
+    client_angemeldet: APIClient, inhalte: Inhalte
+) -> None:
+    """Fortschritt eines anderen Nutzers zählt nicht mit."""
+    fremder = User.objects.create_user(username="anderer", password="geheim-123")
+    m.Fortschritt.objects.create(nutzer=fremder, abschnitt=inhalte.abschnitt)
+    m.Fortschritt.objects.create(nutzer=fremder, quiz=inhalte.quiz, punkte=1, max_punkte=1)
+
+    woche = _woche_im_thema(client_angemeldet)
+
+    assert (woche["kapitel_gesamt"], woche["kapitel_erledigt"]) == (1, 0)
+
+
+def test_kapitelstand_ohne_n_plus_eins(client_angemeldet: APIClient, inhalte: Inhalte) -> None:
+    """Mehr Wochen und Kapitel erzeugen keine zusätzlichen Datenbankabfragen."""
+    url = reverse("thema", kwargs={"slug": "php-laravel"})
+    with CaptureQueriesContext(connection) as wenige:
+        client_angemeldet.get(url)
+
+    for nummer in range(2, 7):
+        woche = m.Lektion.objects.create(
+            phase=inhalte.phase, titel=f"Woche {nummer}", slug=f"w{nummer}", reihenfolge=nummer
+        )
+        for kapitel in range(1, 4):
+            m.Abschnitt.objects.create(
+                lektion=woche, titel=f"K{kapitel}", inhalt="Text", reihenfolge=kapitel
+            )
+    with CaptureQueriesContext(connection) as viele:
+        antwort = client_angemeldet.get(url)
+
+    assert len(antwort.json()["phasen"][0]["lektionen"]) == 6
+    assert len(viele) == len(wenige)

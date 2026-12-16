@@ -189,7 +189,7 @@ Alle Endpunkte außer `health` und `login` brauchen den Header `Authorization: T
 | `POST /api/auth/login/` | Anmeldung, liefert den Token (höchstens 10 Versuche pro Minute) |
 | `POST /api/auth/logout/` | Token ungültig machen |
 | `GET /api/auth/ich/` | angemeldeter Nutzer |
-| `GET /api/themen/`, `GET /api/themen/<slug>/` | Themen, mit Phasen, Lektionen und Projekten |
+| `GET /api/themen/`, `GET /api/themen/<slug>/` | Themen, mit Phasen, Lektionen und Projekten; je Woche `kapitel_gesamt` und `kapitel_erledigt` des angemeldeten Nutzers |
 | `GET /api/lektionen/<id>/` | Lektion mit Abschnitten, Quellen, Quiz und Test |
 | `GET /api/quizze/<id>/`, `POST …/abgabe/` | Quizfragen ohne Lösung, Auswertung |
 | `GET /api/tests/<id>/`, `POST …/start/`, `POST …/abgabe/` | Test mit serverseitiger Uhr, Auswertung (`409` bei abgelaufener Zeit) |

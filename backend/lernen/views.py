@@ -1,5 +1,6 @@
 """API-Views der Lern-App. Nur Ein- und Ausgabe; die Logik liegt in `lernen.services`."""
 
+from collections.abc import Mapping
 from dataclasses import asdict
 from datetime import date
 from typing import Any
@@ -88,7 +89,7 @@ from lernen.services import (
     werte_test_aus,
 )
 from lernen.start import erstelle_startstand
-from lernen.wochenplan import MAX_JAHR, MIN_JAHR, erstelle_wochenplan
+from lernen.wochenplan import MAX_JAHR, MIN_JAHR, erledigte_abschnitte, erstelle_wochenplan
 
 
 class ThemaListeView(generics.ListAPIView[Thema]):
@@ -106,9 +107,18 @@ class ThemaDetailView(generics.RetrieveAPIView[Thema]):
     queryset = Thema.objects.filter(aktiv=True).prefetch_related(
         Prefetch(
             "phasen",
-            queryset=Phase.objects.prefetch_related("lektionen", "projektaufgaben"),
+            queryset=Phase.objects.prefetch_related("lektionen__abschnitte", "projektaufgaben"),
         )
     )
+
+    def get_serializer_context(self) -> Mapping[str, Any]:
+        """Ergänzt den Kontext um die erledigten Kapitel des Nutzers (eine Abfrage je Anfrage).
+
+        Returns:
+            Der Kontext des Serializers mit `erledigte_kapitel`.
+        """
+        erledigt = erledigte_abschnitte(self.request.user)  # type: ignore[arg-type]
+        return {**super().get_serializer_context(), "erledigte_kapitel": erledigt}
 
 
 class LektionDetailView(generics.RetrieveAPIView[Lektion]):

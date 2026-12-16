@@ -30,6 +30,8 @@ export const lektionKurzSchema = z.object({
   slug: z.string(),
   zusammenfassung: z.string(),
   reihenfolge: z.number(),
+  kapitel_gesamt: z.number(),
+  kapitel_erledigt: z.number(),
 })
 
 /** Phase mit Lektionen und Projektaufgaben. */

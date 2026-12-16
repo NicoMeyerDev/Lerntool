@@ -558,3 +558,11 @@ Grundlage: `docs/NEUPLANUNG_2027.md`. Sie ergänzt die `CLAUDE.md`. Wo beide sic
 - **Daten:** Nur `GET /api/jahresprojekt/` (`abgeschlossen`, `gesamt`, `status`). Die Prozentzahl ist reine Darstellung.
 - **Barrierefreiheit:** Der Ring hat einen Text für Screenreader. Der Status steht in den Kacheln zusätzlich als Wort und Zeichen, nicht nur als Farbe.
 - **Weggelassen:** Abzeichen („Deine Erfolge“) – dafür gibt es noch keine Meilenstein-Daten. Streak bleibt ausgeschlossen (Neuplanung 2027).
+
+## 2026-12-16 – H3c Lernpfad mit Status je Woche
+
+- **Entscheidung:** `GET /api/themen/<slug>/` liefert je Woche `kapitel_gesamt` und `kapitel_erledigt` für den angemeldeten Nutzer. Die Regel „erledigt = gelesen und Quiz abgegeben“ bleibt die vorhandene `erledigte_abschnitte` (dieselbe wie auf der Startseite). Der View berechnet die Menge einmal je Anfrage und gibt sie im Serializer-Kontext weiter. Die Kapitel werden vorgeladen (`lektionen__abschnitte`), es gibt keine Abfrage je Woche (Test dazu).
+- **Keine Migration, kein neues Modell:** Alles wird beim Lesen berechnet.
+- **„Als Nächstes“:** Das Frontend nutzt die Woche aus `GET /api/start/` (`woche.lektion_id`) und rechnet nichts selbst aus. Fehlt der Stand, wird keine Woche markiert.
+- **Alternative verworfen:** Eigener Endpunkt für den Stand. Mehr Aufrufe, doppelte Regel, kein Vorteil.
+- **Kompatibilität:** Die Felder sind neu und additiv, bestehende Felder bleiben unverändert.

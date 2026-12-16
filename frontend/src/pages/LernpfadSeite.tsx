@@ -3,16 +3,70 @@
  */
 import { Link } from 'react-router'
 
-import { useThema, useThemen } from '../api/lernen'
+import { useStart, useThema, useThemen } from '../api/lernen'
+import type { ThemaDetail } from '../api/schemas'
+import { Fortschrittsbalken } from '../components/Fortschrittsbalken'
 import { Fehler, Laden } from '../components/Zustand'
+
+/** Eine Woche der Gliederung, wie sie die API liefert. */
+type Woche = ThemaDetail['phasen'][number]['lektionen'][number]
+
+/**
+ * Eine Wochen-Karte mit Status (erledigt, als Nächstes, offen) und Fortschrittsbalken.
+ * Der ganze Kasten ist klickbar; der Link trägt nur den Wochentitel als Namen.
+ *
+ * @param props.woche - Die Woche mit Kapitelzahlen.
+ * @param props.naechste - Ob dies die Woche ist, in der es als Nächstes weitergeht.
+ * @returns Die Karte als Listeneintrag.
+ */
+function WochenKarte({ woche, naechste }: { woche: Woche; naechste: boolean }) {
+  const fertig = woche.kapitel_gesamt > 0 && woche.kapitel_erledigt >= woche.kapitel_gesamt
+  const rahmen = fertig
+    ? 'border-success/60'
+    : naechste
+      ? 'border-accent-cyan'
+      : 'border-border hover:border-accent-cyan'
+  return (
+    <li
+      className={`relative space-y-2 rounded-lg border bg-surface px-4 py-3 ${rahmen}`}
+      aria-current={naechste ? 'step' : undefined}
+    >
+      <div className="flex min-h-12 flex-wrap items-center justify-between gap-2">
+        <Link
+          to={`/lektionen/${String(woche.id)}`}
+          className="font-semibold after:absolute after:inset-0 after:content-['']"
+        >
+          {woche.titel}
+        </Link>
+        <span className={fertig ? 'text-sm text-success' : 'text-sm text-text-muted'}>
+          {fertig ? (
+            <>
+              <span aria-hidden="true">✓ </span>Erledigt
+            </>
+          ) : naechste ? (
+            <span className="font-semibold text-accent-cyan">Als Nächstes</span>
+          ) : null}
+        </span>
+      </div>
+      {woche.kapitel_gesamt > 0 && (
+        <Fortschrittsbalken
+          aktuell={woche.kapitel_erledigt}
+          gesamt={woche.kapitel_gesamt}
+          beschriftung={`${String(woche.kapitel_erledigt)} von ${String(woche.kapitel_gesamt)} Kapiteln`}
+        />
+      )}
+    </li>
+  )
+}
 
 /**
  * Zeigt die Stufen und Wochen eines Themas als Weg.
  *
  * @param props.slug - Kurzname des Themas.
+ * @param props.naechsteWoche - ID der Woche, in der es weitergeht, oder null.
  * @returns Die Stationen des Themas.
  */
-function Weg({ slug }: { slug: string }) {
+function Weg({ slug, naechsteWoche }: { slug: string; naechsteWoche: number | null }) {
   const thema = useThema(slug)
   if (thema.isPending) {
     return <Laden />
@@ -32,14 +86,7 @@ function Weg({ slug }: { slug: string }) {
           </h3>
           <ol className="mt-3 space-y-2 border-l-2 border-border pl-4">
             {stufe.lektionen.map((woche) => (
-              <li key={woche.id}>
-                <Link
-                  to={`/lektionen/${String(woche.id)}`}
-                  className="flex min-h-12 items-center rounded-lg border border-border bg-surface px-4 py-3 hover:border-accent-cyan"
-                >
-                  <span className="font-semibold">{woche.titel}</span>
-                </Link>
-              </li>
+              <WochenKarte key={woche.id} woche={woche} naechste={woche.id === naechsteWoche} />
             ))}
             {stufe.projektaufgaben.map((projekt) => (
               <li key={projekt.id}>
@@ -65,6 +112,9 @@ function Weg({ slug }: { slug: string }) {
  */
 export function LernpfadSeite() {
   const themen = useThemen()
+  // Die Woche, in der es weitergeht, bestimmt das Backend (wie auf der Startseite).
+  const start = useStart()
+  const naechsteWoche = start.data?.woche?.lektion_id ?? null
   return (
     <div className="space-y-8">
       <h1 className="font-display text-3xl font-extrabold">Lernpfad</h1>
@@ -73,7 +123,10 @@ export function LernpfadSeite() {
       {themen.isSuccess && themen.data.length === 0 && (
         <p className="text-text-muted">Noch keine Lerninhalte vorhanden.</p>
       )}
-      {themen.isSuccess && themen.data.map((thema) => <Weg key={thema.id} slug={thema.slug} />)}
+      {themen.isSuccess &&
+        themen.data.map((thema) => (
+          <Weg key={thema.id} slug={thema.slug} naechsteWoche={naechsteWoche} />
+        ))}
     </div>
   )
 }

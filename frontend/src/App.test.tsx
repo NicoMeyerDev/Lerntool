@@ -203,7 +203,15 @@ describe('Themenseite', () => {
               beschreibung: '',
               reihenfolge: 1,
               lektionen: [
-                { id: 7, titel: 'Arrays', slug: 'arrays', zusammenfassung: '', reihenfolge: 1 },
+                {
+                  id: 7,
+                  titel: 'Arrays',
+                  slug: 'arrays',
+                  zusammenfassung: '',
+                  reihenfolge: 1,
+                  kapitel_gesamt: 5,
+                  kapitel_erledigt: 2,
+                },
               ],
               projektaufgaben: [{ id: 3, titel: 'Einkaufsliste', reihenfolge: 1 }],
             },
