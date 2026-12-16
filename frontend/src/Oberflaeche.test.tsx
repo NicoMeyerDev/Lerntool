@@ -326,6 +326,55 @@ describe('Projekt', () => {
     expect(screen.getByRole('button', { name: 'Wieder öffnen' })).toBeInTheDocument()
   })
 
+  it('zeigt Fortschrittsring und je Bauteil eine Kachel mit Status und Sprungziel', async () => {
+    const stand = {
+      ...PROJEKT,
+      abgeschlossen: 1,
+      bauteile: [bauteil(1, 'abgeschlossen'), bauteil(2, 'offen')],
+    }
+    mockeApi({ 'GET /api/jahresprojekt/': { json: stand } })
+    renderMitProvidern(<App />, { pfad: '/projekt' })
+
+    expect(
+      await screen.findByRole('img', { name: '1 von 2 Bauteilen, 50 Prozent' }),
+    ).toBeInTheDocument()
+    const kacheln = within(screen.getByRole('list', { name: 'Übersicht der Bauteile' }))
+    const erste = kacheln.getByRole('link', { name: /1\. Teil 1/ })
+    expect(erste).toHaveAttribute('href', '#bauteil-1')
+    expect(within(erste).getByText('Fertig')).toBeInTheDocument()
+    expect(kacheln.getByRole('link', { name: /2\. Teil 2/ })).toHaveTextContent('Bearbeitbar')
+  })
+
+  it('zeigt 100 Prozent und die Kachel „Gesperrt“', async () => {
+    mockeApi({
+      'GET /api/jahresprojekt/': {
+        json: {
+          ...PROJEKT,
+          abgeschlossen: 2,
+          bauteile: [bauteil(1, 'abgeschlossen'), bauteil(2, 'gesperrt')],
+        },
+      },
+    })
+    renderMitProvidern(<App />, { pfad: '/projekt' })
+
+    expect(
+      await screen.findByRole('img', { name: '2 von 2 Bauteilen, 100 Prozent' }),
+    ).toBeInTheDocument()
+    const kacheln = within(screen.getByRole('list', { name: 'Übersicht der Bauteile' }))
+    expect(kacheln.getByRole('link', { name: /2\. Teil 2/ })).toHaveTextContent('Gesperrt')
+  })
+
+  it('zeigt 0 Prozent, wenn es keine Bauteile gibt', async () => {
+    mockeApi({
+      'GET /api/jahresprojekt/': { json: { ...PROJEKT, gesamt: 0, bauteile: [] } },
+    })
+    renderMitProvidern(<App />, { pfad: '/projekt' })
+
+    expect(
+      await screen.findByRole('img', { name: '0 von 0 Bauteilen, 0 Prozent' }),
+    ).toBeInTheDocument()
+  })
+
   it('meldet, wenn es noch kein Jahresprojekt gibt', async () => {
     mockeApi({ 'GET /api/jahresprojekt/': { status: 404, json: { detail: 'weg' } } })
     renderMitProvidern(<App />, { pfad: '/projekt' })

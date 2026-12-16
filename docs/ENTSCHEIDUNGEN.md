@@ -551,3 +551,10 @@ Grundlage: `docs/NEUPLANUNG_2027.md`. Sie ergänzt die `CLAUDE.md`. Wo beide sic
 - **Anlass:** Zwei Screenshots des Nutzers (Lehrplan und Projekt-Übersicht einer Kursplattform) und Issue #84. Übernommen werden nur die Muster (großer Weiter-Knopf, Fortschritt, Status), nicht Optik oder Logo.
 - **Daten:** Die Karte nutzt `GET /api/start/` (`naechstes`, `woche`), keine neue API. Die Heimweg-Karte nennt die fälligen Karten aus der Statistik.
 - **Weggelassen:** Zahl der Fragen und Dauer einer Heimweg-Runde. Die Rundengröße steht nur im Backend (`heimweg.py`); sie im Frontend zu doppeln wäre Geschäftslogik im Frontend. Eine Anzeige bräuchte ein Feld in der Statistik-API (Vorschlag für später, Backend-Änderung).
+
+## 2026-12-16 – H3b Projekt-Übersicht
+
+- **Entscheidung:** Neue Komponente `FortschrittsRing` (SVG, ohne Bibliothek, ohne Animation) und eine Kachelliste je Bauteil über den bestehenden Karten. Die Karten bleiben unverändert und bekommen nur eine Anker-ID, damit die Kacheln dorthin springen.
+- **Daten:** Nur `GET /api/jahresprojekt/` (`abgeschlossen`, `gesamt`, `status`). Die Prozentzahl ist reine Darstellung.
+- **Barrierefreiheit:** Der Ring hat einen Text für Screenreader. Der Status steht in den Kacheln zusätzlich als Wort und Zeichen, nicht nur als Farbe.
+- **Weggelassen:** Abzeichen („Deine Erfolge“) – dafür gibt es noch keine Meilenstein-Daten. Streak bleibt ausgeschlossen (Neuplanung 2027).
