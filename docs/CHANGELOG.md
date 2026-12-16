@@ -91,3 +91,4 @@
 - feat: Inhalte Woche 21 „Caching“ (Warum zwischenspeichern, Werte schreiben und lesen, `remember` für Wochenwerte, Einträge aktuell halten, Cache mit fremden Daten; 5 Kapitel, 15 Aufgaben, Test mit 15 Fragen, Projekttag „Cache, der fremde Daten zeigt“).
 - feat: Inhalte Woche 22 „Scheduler“ (Warum geplante Aufgaben, Aufgaben anlegen, „Wann läuft die Aufgabe?“, Überschneidungen, mehrere Server und Hooks, gestohlene Tokens und sichere geplante Aufgaben; 5 Kapitel, 15 Aufgaben, Test mit 15 Fragen, Projekttag „Gestohlene Tokens“).
 - fix: Übungen zeigen im Feedback den Text der richtigen Antwort statt des Index (#77); Inline-Code in Backticks wird in Fragen, Antworten und Erklärungen dargestellt (#78); richtige Antwort in Woche 1 bis 3 gleichmäßig verteilt, Test für alle Inhalte (#79).
+- feat: Lernen-Seite mit Karte „Weiter, wo du aufgehört hast“ (nächstes Kapitel, Stand der Woche) und Beschreibung des Heimweg-Quiz mit Zahl der fälligen Karten (#84).

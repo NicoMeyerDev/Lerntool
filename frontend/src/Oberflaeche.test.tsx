@@ -122,9 +122,114 @@ describe('Start', () => {
   })
 })
 
+const HEIMWEG_STATISTIK = {
+  json: { faellig: 4, runden_beendet: 2, beste_serie: 5, themen: [] },
+}
+
 describe('Lernen', () => {
+  it('zeigt die Weiter-Karte mit dem nächsten Kapitel und dem Stand der Woche', async () => {
+    mockeApi({
+      'GET /api/start/': {
+        json: {
+          woche: {
+            lektion_id: 7,
+            titel: 'Woche 1: Variablen',
+            woche: 1,
+            kapitel_erledigt: 2,
+            kapitel_gesamt: 5,
+            projekttag: null,
+          },
+          woche_gesamt: 48,
+          naechstes: { abschnitt_id: 5, lektion_id: 7, nummer: 3, titel: 'Vergleiche' },
+          zuletzt: null,
+          liegen_geblieben: 0,
+        },
+      },
+      'GET /api/heimweg/statistik/': HEIMWEG_STATISTIK,
+      'GET /api/nachholen/': LEER,
+      'GET /api/themen/': { json: [] },
+    })
+    renderMitProvidern(<App />, { pfad: '/lernen' })
+
+    const karte = await screen.findByRole('link', { name: /Kapitel 3: Vergleiche/ })
+    expect(karte).toHaveAttribute('href', '/lektionen/7')
+    expect(within(karte).getByText('Kapitel 3: Vergleiche')).toBeInTheDocument()
+    expect(
+      screen.getByRole('progressbar', { name: /2 von 5 Kapiteln dieser Woche/ }),
+    ).toBeInTheDocument()
+  })
+
+  it('lässt die Weiter-Karte weg, wenn nichts offen ist', async () => {
+    mockeApi({
+      'GET /api/start/': START_LEER,
+      'GET /api/heimweg/statistik/': HEIMWEG_STATISTIK,
+      'GET /api/nachholen/': LEER,
+      'GET /api/themen/': { json: [] },
+    })
+    renderMitProvidern(<App />, { pfad: '/lernen' })
+
+    expect(await screen.findByText('Nichts liegt zurück.')).toBeInTheDocument()
+    expect(screen.queryByText('Weitermachen')).not.toBeInTheDocument()
+  })
+
+  it('erklärt das Heimweg-Quiz und nennt die fälligen Karten', async () => {
+    mockeApi({
+      'GET /api/start/': START_LEER,
+      'GET /api/heimweg/statistik/': HEIMWEG_STATISTIK,
+      'GET /api/nachholen/': LEER,
+      'GET /api/themen/': { json: [] },
+    })
+    renderMitProvidern(<App />, { pfad: '/lernen' })
+
+    const karte = await screen.findByRole('link', { name: /Heimweg-Quiz/ })
+    expect(karte).toHaveAttribute('href', '/heimweg')
+    expect(await within(karte).findByText(/Jetzt fällig: 4 Karten/)).toBeInTheDocument()
+  })
+
+  it('nennt bei einer fälligen Karte den Singular', async () => {
+    mockeApi({
+      'GET /api/start/': START_LEER,
+      'GET /api/heimweg/statistik/': {
+        json: { faellig: 1, runden_beendet: 0, beste_serie: 0, themen: [] },
+      },
+      'GET /api/nachholen/': LEER,
+      'GET /api/themen/': { json: [] },
+    })
+    renderMitProvidern(<App />, { pfad: '/lernen' })
+
+    expect(await screen.findByText(/Jetzt fällig: 1 Karte\./)).toBeInTheDocument()
+  })
+
+  it('zeigt das Heimweg-Quiz auch ohne Statistik, nur ohne Zahl', async () => {
+    mockeApi({
+      'GET /api/start/': START_LEER,
+      'GET /api/heimweg/statistik/': { status: 500, json: {} },
+      'GET /api/nachholen/': LEER,
+      'GET /api/themen/': { json: [] },
+    })
+    renderMitProvidern(<App />, { pfad: '/lernen' })
+
+    const karte = await screen.findByRole('link', { name: /Heimweg-Quiz/ })
+    expect(karte).toHaveAttribute('href', '/heimweg')
+    expect(within(karte).queryByText(/Jetzt fällig/)).not.toBeInTheDocument()
+  })
+
+  it('meldet, wenn der Stand nicht geladen werden kann', async () => {
+    mockeApi({
+      'GET /api/start/': { status: 500, json: {} },
+      'GET /api/heimweg/statistik/': HEIMWEG_STATISTIK,
+      'GET /api/nachholen/': LEER,
+      'GET /api/themen/': { json: [] },
+    })
+    renderMitProvidern(<App />, { pfad: '/lernen' })
+
+    expect(await screen.findByText('Der Stand konnte nicht geladen werden.')).toBeInTheDocument()
+  })
+
   it('zeigt Nachholen und die Themen', async () => {
     mockeApi({
+      'GET /api/start/': START_LEER,
+      'GET /api/heimweg/statistik/': HEIMWEG_STATISTIK,
       'GET /api/nachholen/': { json: { anzahl: 1, eintraege: [EINTRAG] } },
       'GET /api/themen/': {
         json: [{ id: 1, titel: 'PHP', slug: 'php', beschreibung: 'Grundlagen', reihenfolge: 1 }],

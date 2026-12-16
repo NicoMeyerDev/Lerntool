@@ -99,6 +99,7 @@ async function vorbereiten(page: Page, nachholen: number) {
         eintraege: nachholen > 0 ? [EINTRAG] : [],
       },
       '/api/themen/': [THEMA],
+      '/api/heimweg/statistik/': { faellig: 0, runden_beendet: 0, beste_serie: 0, themen: [] },
       '/api/jahresprojekt/': PROJEKT,
       '/api/auswertung/woche/': WOCHE,
       '/api/dashboard/': { detail: 'nicht im Test' },

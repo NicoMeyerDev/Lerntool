@@ -545,3 +545,9 @@ Grundlage: `docs/NEUPLANUNG_2027.md`. Sie ergänzt die `CLAUDE.md`. Wo beide sic
 - **#78:** Neue Komponente `InlineText` stellt nur Inline-Code in Backticks dar. Bewusst nicht der volle Markdown-Renderer, weil Fragen und Antworten kurz sind und keine Absätze, Listen oder Links brauchen.
 - **#79:** Ursache waren die Inhalte, nicht das Frontend: In Woche 1 bis 3 stand die richtige Antwort bei allen 90 Fragen an erster Stelle (alle anderen Dateien sind verteilt). Die Antworten wurden dort umsortiert (je ein Drittel auf Platz 1, 2, 3), Fragen und Antworten blieben unverändert. Der neue Test `test_antwortpositionen.py` verlangt für jede Lektion ab 10 Fragen höchstens 60 % an erster Stelle. Mischen im Frontend bleibt ein Wunsch im Backlog („Später“).
 - **Nicht angefasst:** #80 (Daten des Nutzers) und die Verbesserungsvorschläge #81 bis #86.
+
+## 2026-12-16 – H3a Lernen-Seite
+
+- **Anlass:** Zwei Screenshots des Nutzers (Lehrplan und Projekt-Übersicht einer Kursplattform) und Issue #84. Übernommen werden nur die Muster (großer Weiter-Knopf, Fortschritt, Status), nicht Optik oder Logo.
+- **Daten:** Die Karte nutzt `GET /api/start/` (`naechstes`, `woche`), keine neue API. Die Heimweg-Karte nennt die fälligen Karten aus der Statistik.
+- **Weggelassen:** Zahl der Fragen und Dauer einer Heimweg-Runde. Die Rundengröße steht nur im Backend (`heimweg.py`); sie im Frontend zu doppeln wäre Geschäftslogik im Frontend. Eine Anzeige bräuchte ein Feld in der Statistik-API (Vorschlag für später, Backend-Änderung).
