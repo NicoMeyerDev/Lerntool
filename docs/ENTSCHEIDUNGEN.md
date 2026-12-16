@@ -521,3 +521,11 @@ Grundlage: `docs/NEUPLANUNG_2027.md`. Sie ergänzt die `CLAUDE.md`. Wo beide sic
 - **Folgerungen und Faustregeln:** Gekennzeichnet sind unter anderem „Job sieht den Stand von dann“, „unbegrenzte Versuche sind riskant“, „Job vor dem Commit abholbar“ und die Datensparsamkeit im Job.
 - **Projekttag:** Ein Job scheitert absichtlich, landet in `failed_jobs`, wird geprüft, repariert und per `queue:retry` erneut ausgeführt. Danach wird aufgeräumt (Worker beenden, `queue:flush`).
 - **Prüfung Runde 1:** `quellenpruefer` NACHBESSERN (Aufgabe zu `failed`, kleine Präzisierungen zu Queue-Empfehlung, `ModelNotFoundException`, `queue:restart` und PCNTL), `reviewer` ÜBERARBEITEN (falsche `failed`-Aufgabe, Reihenfolge im Projekttag, Aufräumen, Transaktionsbeispiel mit Woche 12, Listener und Job). Umgesetzt. Runde 2: `quellenpruefer` und `reviewer` haben freigegeben.
+
+## 2026-12-16 – G14 Woche 21 (Stufe 3)
+
+- **Quellen:** Laravel 13.x Cache (vollständig gelesen bis „Cache Failover“), dazu Konfiguration, Queues und Autorisierung für Verweise sowie OWASP Top 10 A01 für die Einordnung.
+- **Weggelassen, weil nicht belegt:** `php artisan cache:clear`, die Variable `CACHE_STORE`, Standardwert und Einstellung des Prefix (der Standard-Treiber `database` ist dagegen belegt), Schlüsselschemata, `serializable_classes`, Failover, eigene Treiber und Cache-Events (der Rest der Seite lag nur als Zusammenfassung vor). `make:cache-table` statt `cache:table`.
+- **Folgerungen und Faustregeln:** Gekennzeichnet sind die Schlüsselbildung mit Spieler-ID und Woche, „Autorisieren vor dem Cache-Zugriff“ und „nur berechnete Zahlen ablegen“. Die Doku sagt dazu nichts.
+- **Projekttag:** Ein fester Schlüssel lässt Ben die Werte von Anna sehen. Der Schlüssel wird repariert, `Gate::authorize` steht vor dem Cache-Zugriff, `CalculateLoadJob` nutzt `Cache::forget` statt `flush`.
+- **Prüfung:** `quellenpruefer`: FREIGABE (alle Doku-Aussagen gegen die Cache-Seite belegt). `reviewer`: Runde 1 ÜBERARBEITEN (zu lange richtige Antworten, schwache Treiber-Optionen, Gesundheitsdaten als Einschätzung kennzeichnen, Hilfsfunktion für den Schlüssel im Projekttag, Schlüssel im Puzzle mit Woche, Formulierung `flexible`), Runde 2 FREIGABE. Die Änderungen nach der Quellenprüfung betrafen nur Antwortformulierungen.
