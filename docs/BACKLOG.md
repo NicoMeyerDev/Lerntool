@@ -46,7 +46,9 @@ Danach: Stufe 2 bis 6 jeweils als eigene Aufgaben, immer einen Monat im Voraus.
 - [x] **H1 Anzeige in Übungen und Quiz** (Issues #77, #78, #79): Übung zeigt im Feedback den Antworttext statt des Index, Inline-Code in Backticks wird in Fragen, Antworten und Erklärungen dargestellt, Antwortpositionen in Woche 1 bis 3 verteilt und per Test abgesichert. Fertig, wenn: Frontend- und Backend-Tests grün, `reviewer` FREIGABE.
 - [ ] **H2 Absichtlich falsche Übungsantworten aus dem Test zurücksetzen** (Issue #80): Prüfen, ob sie in die Auswertung eingeflossen sind. Betrifft Daten des Nutzers, deshalb nur nach seiner Freigabe.
 
-- [ ] **H3 Lehrplan-Ansicht und Projekt-Übersicht nach Vorbild zweier Screenshots des Nutzers** (2026-12-16, Issues #83 und #84): Fortschrittsring mit Prozent und Anzahl, Kacheln für Projekte, Abzeichen („Deine Erfolge“), Lehrplan-Liste je Woche mit Haken und Dauer, Fortschrittsbalken je Woche, großer Knopf „Nächste Lektion beginnen“. Eigenes dunkles Design, kein Nachbau der Vorlage. Vorher klären, welche Daten das Backend schon liefert (siehe `docs/OFFEN.md`).
+- [x] **H3a Lernen-Seite: „Weiter, wo du aufgehört hast“ und Erklärung zum Heimweg-Quiz** (Issue #84, nach Vorbild zweier Screenshots des Nutzers vom 2026-12-16): große Karte mit dem nächsten Kapitel und dem Stand der Woche, Heimweg-Quiz mit Beschreibung und Zahl der fälligen Karten. Nur Frontend, Daten aus `GET /api/start/` und der Heimweg-Statistik.
+- [ ] **H3b Projekt-Übersicht mit Fortschrittsring und Kacheln:** Ring mit Prozent der abgeschlossenen Bauteile, Kachel je Bauteil. Nur Frontend, Daten aus `GET /api/jahresprojekt/`. Eigenes dunkles Design, kein Nachbau der Vorlage.
+- [ ] **H3c Lernpfad mit Status je Woche** (Issue #83): Haken, Fortschrittsbalken und „Als Nächstes“ je Woche. Braucht im Backend Kapitelzahlen je Woche (erledigt/gesamt) im Themen-Detail, mit Tests im Service.
 
 Vorschläge aus dem manuellen Test (Issues #81 bis #86, Syntax-Highlighting, Sofort-Feedback, Wochenübersicht, Lernen-Seite, Motivation, Kopier-Button) sind noch nicht im Backlog. Der Nutzer entscheidet über die Aufnahme. Die Streak-Anzeige widerspricht der Neuplanung 2027.
 
