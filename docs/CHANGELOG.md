@@ -94,3 +94,4 @@
 - feat: Lernen-Seite mit Karte „Weiter, wo du aufgehört hast“ (nächstes Kapitel, Stand der Woche) und Beschreibung des Heimweg-Quiz mit Zahl der fälligen Karten (#84).
 - feat: Projekt-Seite mit Fortschrittsring (Prozent der abgeschlossenen Bauteile) und Kachel-Übersicht je Bauteil mit Status und Sprung zur Karte (H3b).
 - feat: Lernpfad zeigt je Woche Status (Erledigt, Als Nächstes) und Fortschrittsbalken. Die Themen-API liefert dafür `kapitel_gesamt` und `kapitel_erledigt` je Woche (H3c, #83).
+- feat: Inhalte Woche 23 (Unit-, Feature- und Integrationstests) mit Projekttag „Sicherheitstests schreiben“, Test und Doku.
