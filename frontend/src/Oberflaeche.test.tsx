@@ -249,6 +249,7 @@ describe('Lernen', () => {
 describe('Lernpfad', () => {
   it('zeigt Stufen mit Wochen und Meilensteinen', async () => {
     mockeApi({
+      'GET /api/start/': START_LEER,
       'GET /api/themen/': {
         json: [{ id: 1, titel: 'PHP', slug: 'php', beschreibung: '', reihenfolge: 1 }],
       },
@@ -267,7 +268,15 @@ describe('Lernpfad', () => {
               beschreibung: '',
               reihenfolge: 1,
               lektionen: [
-                { id: 7, titel: 'Woche 1', slug: 'w1', zusammenfassung: '', reihenfolge: 1 },
+                {
+                  id: 7,
+                  titel: 'Woche 1',
+                  slug: 'w1',
+                  zusammenfassung: '',
+                  reihenfolge: 1,
+                  kapitel_gesamt: 5,
+                  kapitel_erledigt: 2,
+                },
               ],
               projektaufgaben: [{ id: 3, titel: 'Einkaufsliste', reihenfolge: 1 }],
             },
@@ -380,5 +389,107 @@ describe('Projekt', () => {
     renderMitProvidern(<App />, { pfad: '/projekt' })
 
     expect(await screen.findByText('Es ist noch kein Jahresprojekt vorhanden.')).toBeInTheDocument()
+  })
+
+  /**
+   * Antworten für einen Lernpfad mit drei Wochen: eine erledigt, eine angefangen, eine offen.
+   *
+   * @param naechste - Woche, in der es laut `GET /api/start/` weitergeht (oder null).
+   * @returns Die Mock-Routen.
+   */
+  function pfadMitStand(naechste: number | null) {
+    const woche = (id: number, erledigt: number) => ({
+      id,
+      titel: `Woche ${String(id)}`,
+      slug: `w${String(id)}`,
+      zusammenfassung: '',
+      reihenfolge: id,
+      kapitel_gesamt: 5,
+      kapitel_erledigt: erledigt,
+    })
+    return {
+      'GET /api/start/': {
+        json:
+          naechste === null
+            ? START_LEER.json
+            : {
+                woche: {
+                  lektion_id: naechste,
+                  titel: `Woche ${String(naechste)}`,
+                  woche: naechste,
+                  kapitel_erledigt: 2,
+                  kapitel_gesamt: 5,
+                  projekttag: null,
+                },
+                woche_gesamt: 48,
+                naechstes: { abschnitt_id: 9, lektion_id: naechste, nummer: 3, titel: 'X' },
+                zuletzt: null,
+                liegen_geblieben: 0,
+              },
+      },
+      'GET /api/themen/': {
+        json: [{ id: 1, titel: 'PHP', slug: 'php', beschreibung: '', reihenfolge: 1 }],
+      },
+      'GET /api/themen/php/': {
+        json: {
+          id: 1,
+          titel: 'PHP',
+          slug: 'php',
+          beschreibung: '',
+          reihenfolge: 1,
+          phasen: [
+            {
+              id: 1,
+              titel: 'Grundlagen',
+              slug: 'g',
+              beschreibung: '',
+              reihenfolge: 1,
+              lektionen: [woche(1, 5), woche(2, 2), woche(3, 0)],
+              projektaufgaben: [],
+            },
+          ],
+        },
+      },
+    }
+  }
+
+  it('zeigt je Woche Status und Fortschritt und markiert die nächste Woche', async () => {
+    mockeApi(pfadMitStand(2))
+    renderMitProvidern(<App />, { pfad: '/lernpfad' })
+
+    const erste = (await screen.findByRole('link', { name: 'Woche 1' })).closest('li')
+    const zweite = screen.getByRole('link', { name: 'Woche 2' }).closest('li')
+    const dritte = screen.getByRole('link', { name: 'Woche 3' }).closest('li')
+    expect(erste).not.toBeNull()
+    expect(zweite).not.toBeNull()
+    expect(dritte).not.toBeNull()
+    if (erste === null || zweite === null || dritte === null) return
+
+    expect(within(erste).getByText('Erledigt')).toBeInTheDocument()
+    expect(within(erste).getByRole('progressbar', { name: '5 von 5 Kapiteln' })).toBeInTheDocument()
+    expect(within(zweite).getByText('Als Nächstes')).toBeInTheDocument()
+    expect(zweite).toHaveAttribute('aria-current', 'step')
+    expect(
+      within(zweite).getByRole('progressbar', { name: '2 von 5 Kapiteln' }),
+    ).toBeInTheDocument()
+    expect(within(dritte).queryByText('Als Nächstes')).not.toBeInTheDocument()
+    expect(within(dritte).queryByText('Erledigt')).not.toBeInTheDocument()
+    expect(dritte).not.toHaveAttribute('aria-current')
+  })
+
+  it('markiert keine Woche, wenn der Stand fehlt', async () => {
+    mockeApi({ ...pfadMitStand(null), 'GET /api/start/': { status: 500, json: {} } })
+    renderMitProvidern(<App />, { pfad: '/lernpfad' })
+
+    expect(await screen.findByRole('link', { name: 'Woche 2' })).toBeInTheDocument()
+    expect(screen.queryByText('Als Nächstes')).not.toBeInTheDocument()
+  })
+
+  it('markiert nichts, wenn alles erledigt ist', async () => {
+    mockeApi(pfadMitStand(null))
+    renderMitProvidern(<App />, { pfad: '/lernpfad' })
+
+    expect(await screen.findByRole('link', { name: 'Woche 1' })).toBeInTheDocument()
+    expect(screen.queryByText('Als Nächstes')).not.toBeInTheDocument()
   })
 })

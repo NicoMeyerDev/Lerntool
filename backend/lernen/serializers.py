@@ -41,13 +41,56 @@ class ThemaSerializer(serializers.ModelSerializer[Thema]):
 
 
 class LektionKurzSerializer(serializers.ModelSerializer[Lektion]):
-    """Kurzform einer Lektion für die Gliederung einer Phase."""
+    """Kurzform einer Lektion für die Gliederung einer Phase.
+
+    Enthält den Stand des angemeldeten Nutzers: Zahl der Kapitel und der erledigten Kapitel.
+    Ein Kapitel ist erledigt, wenn es gelesen und sein Quiz abgegeben ist (wie auf der Startseite).
+    """
+
+    kapitel_gesamt = serializers.SerializerMethodField()
+    kapitel_erledigt = serializers.SerializerMethodField()
+
+    def _erledigt(self) -> set[int]:
+        """Liest die erledigten Kapitel des Nutzers aus dem Kontext.
+
+        Der View legt die Menge einmal je Anfrage unter `erledigte_kapitel` ab.
+
+        Returns:
+            Die IDs der erledigten Kapitel. Fehlt der Eintrag, eine leere Menge.
+        """
+        erledigt: set[int] = self.context.get("erledigte_kapitel", set())
+        return erledigt
+
+    def get_kapitel_gesamt(self, lektion: Lektion) -> int:
+        """Zählt die Kapitel der Woche.
+
+        Args:
+            lektion: Die Woche.
+
+        Returns:
+            Die Zahl ihrer Kapitel.
+        """
+        return len(lektion.abschnitte.all())
+
+    def get_kapitel_erledigt(self, lektion: Lektion) -> int:
+        """Zählt die erledigten Kapitel der Woche für den angemeldeten Nutzer.
+
+        Args:
+            lektion: Die Woche.
+
+        Returns:
+            Die Zahl der erledigten Kapitel.
+        """
+        erledigt = self._erledigt()
+        return sum(1 for abschnitt in lektion.abschnitte.all() if abschnitt.pk in erledigt)
 
     class Meta:
         """Felder der Kurzform."""
 
         model = Lektion
         fields = [
+            "kapitel_gesamt",
+            "kapitel_erledigt",
             "id",
             "titel",
             "slug",

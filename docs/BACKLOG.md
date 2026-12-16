@@ -48,7 +48,7 @@ Danach: Stufe 2 bis 6 jeweils als eigene Aufgaben, immer einen Monat im Voraus.
 
 - [x] **H3a Lernen-Seite: „Weiter, wo du aufgehört hast“ und Erklärung zum Heimweg-Quiz** (Issue #84, nach Vorbild zweier Screenshots des Nutzers vom 2026-12-16): große Karte mit dem nächsten Kapitel und dem Stand der Woche, Heimweg-Quiz mit Beschreibung und Zahl der fälligen Karten. Nur Frontend, Daten aus `GET /api/start/` und der Heimweg-Statistik.
 - [x] **H3b Projekt-Übersicht mit Fortschrittsring und Kacheln:** Ring mit Prozent der abgeschlossenen Bauteile, Kachel je Bauteil. Nur Frontend, Daten aus `GET /api/jahresprojekt/`. Eigenes dunkles Design, kein Nachbau der Vorlage.
-- [ ] **H3c Lernpfad mit Status je Woche** (Issue #83): Haken, Fortschrittsbalken und „Als Nächstes“ je Woche. Braucht im Backend Kapitelzahlen je Woche (erledigt/gesamt) im Themen-Detail, mit Tests im Service.
+- [x] **H3c Lernpfad mit Status je Woche** (Issue #83): Haken, Fortschrittsbalken und „Als Nächstes“ je Woche. Braucht im Backend Kapitelzahlen je Woche (erledigt/gesamt) im Themen-Detail, mit Tests im Service.
 
 Vorschläge aus dem manuellen Test (Issues #81 bis #86, Syntax-Highlighting, Sofort-Feedback, Wochenübersicht, Lernen-Seite, Motivation, Kopier-Button) sind noch nicht im Backlog. Der Nutzer entscheidet über die Aufnahme. Die Streak-Anzeige widerspricht der Neuplanung 2027.
 
