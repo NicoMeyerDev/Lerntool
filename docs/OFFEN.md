@@ -2,21 +2,17 @@
 
 Punkte, die eine Entscheidung oder Aktion des Nutzers brauchen.
 
-## 2026-12-16 – Stand und Liste zum späteren Abarbeiten
+## 2026-12-16 – Fragen zum späteren Abarbeiten
 
-Der Nutzer will zuerst das Tool fertigstellen und Frontend-Feinschliff, danach weitere Inhaltswochen. Rückfragen sammle ich hier.
+Der Nutzer will zuerst das Tool fertigstellen und Frontend-Feinschliff, danach weitere Inhaltswochen. Jede Frage hat eine Standardannahme: Ohne Antwort handle ich danach.
 
-- **Stand der App (geprüft 2026-12-16, nach Merge von #87 und #88):** Frontend: Lint, Typprüfung, Build und 133 Tests grün. Backend: 578 Tests, `ruff` und `mypy` grün. Playwright-Durchläufe in der CI grün. Woche 17 bis 22 sind gebaut und gemergt (Woche 22 als PR #76).
-- **Woche 22 (Scheduler) ist erledigt** (PR #76, gemergt). Wochen 23 und 24 folgen laut Backlog G14.
-- **Unklar: „das Tool bauen“.** Ich habe das als „Tool zuerst, Inhalte danach“ gelesen. Welche Funktionen oder Seiten fehlen konkret? Der Backlog enthält dazu nichts außer G12 (Hosting, wartet auf deine Entscheidung) und den Punkten unter „Später“.
-- **Als Tool-Arbeit umgesetzt (Entscheidung des Assistenten, bitte bestätigen oder korrigieren):** Fehler aus dem manuellen Test (#77 bis #79, PR #87), Lernen-Seite mit „Weiter“-Karte (PR #88), Projekt-Übersicht mit Fortschrittsring (PR #89). Noch offen aus dem Backlog: H3c Lernpfad mit Status je Woche (braucht Kapitelzahlen im Backend), Abzeichen („Erfolge“, braucht Meilenstein-Daten im Backend), Issues #80 bis #82, #85, #86.
-- **Frontend-Feinschliff:** Bitte Liste der Stellen liefern (Seite, was stört). Bis dahin baue ich nichts ungefragt (CLAUDE.md, Abschnitt 3: nur, was im Backlog steht).
-- **Vorschläge, noch nicht gebaut:**
-  - Der Build meldet ein Bündel über 500 kB (563 kB, gzip 168 kB). Aufteilen mit dynamischen Imports pro Reiter (Code-Splitting) würde die Ladezeit am Handy verbessern.
-  - Antworten im Frontend mischen (steht unter „Später“, löst auch das Problem der erratbaren Positionen).
-- **Quelle prüfen (Woche 21):** Der OWASP-Link `https://owasp.org/Top10/A01_2021-Broken_Access_Control/` leitet auf `top10.owasp.org` weiter. Bei Gelegenheit auf die Zieladresse umstellen und `QUELLEN_PRAEFIXE` in den Wochentests ergänzen.
-- **Entscheidung nötig (Nutzer): „Serie“ im Heimweg-Quiz.** Die Seite `HeimwegSeite.tsx` zeigt eine Serie (richtige Antworten in Folge innerhalb einer Runde). CLAUDE.md Abschnitt 4 und die Neuplanung 2027 sehen keine Serien vor. Soll die Anzeige bleiben oder entfallen? Das gilt auch für Issue #85 (Streak).
-- **Entscheidung nötig (Nutzer): Issue #80** (falsche Übungsantworten aus dem manuellen Test zurücksetzen) betrifft Daten des Nutzers und wird nur nach ausdrücklicher Freigabe angefasst.
+- **Entscheidung (Nutzer): Was heißt „das Tool bauen“?** Umgesetzt habe ich bisher die Fehler aus dem manuellen Test (#77 bis #79, PR #87), die Lernen-Seite mit „Weiter“-Karte (PR #88) und die Projekt-Übersicht mit Fortschrittsring (PR #89). Standardannahme: Als Nächstes baue ich H3c (Lernpfad mit Status je Woche, braucht Kapitelzahlen im Backend, mit Tests), danach die Issues #81, #82 und #86, danach Woche 23 und 24 (Backlog G14).
+- **Entscheidung (Nutzer): Frontend-Feinschliff.** Bitte eine Liste der Stellen (Seite, was stört). Standardannahme: Ohne Liste baue ich nichts dazu (CLAUDE.md, Abschnitt 3: nur, was im Backlog steht).
+- **Entscheidung (Nutzer): „Serie“ im Heimweg-Quiz (nur die Anzeige).** `HeimwegSeite.tsx` zeigt die richtigen Antworten in Folge innerhalb einer Runde. CLAUDE.md Abschnitt 4 und die Neuplanung 2027 sehen keine Serien vor. Standardannahme: Die Anzeige bleibt, weil sie nur innerhalb einer Runde zählt. Issue #85 (Streak über Tage) ist ein anderer Fall und bleibt ohne ausdrückliches Ja ungebaut.
+- **Entscheidung (Nutzer): Issue #80** (falsche Übungsantworten aus dem manuellen Test zurücksetzen) betrifft Daten des Nutzers. Standardannahme: Ich fasse sie nicht an, bis du es ausdrücklich freigibst.
+- **Ja oder Nein (Nutzer): Code-Splitting aufnehmen?** Der Build meldet ein Bündel von 563 kB (gzip 168 kB). Aufteilen pro Reiter würde die Ladezeit am Handy verbessern. Standardannahme: Nein, nicht im Backlog.
+- **Ja oder Nein (Nutzer): Antworten im Frontend mischen?** Die Positionen der richtigen Antworten sind inzwischen im Inhalt verteilt (Test `test_antwortpositionen.py`). Mischen würde es zusätzlich absichern. Standardannahme: Nein.
+- **Reine Notiz (Assistent): OWASP-Link in Woche 21.** `https://owasp.org/Top10/A01_2021-Broken_Access_Control/` leitet laut früherer Prüfung auf `top10.owasp.org` weiter. Beim nächsten Durchgang durch die Quellen auf die Zieladresse umstellen und `QUELLEN_PRAEFIXE` in den Wochentests ergänzen.
 
 ## 2026-12-12 – Neuplanung 2027: offene Entscheidungen des Lernenden
 
