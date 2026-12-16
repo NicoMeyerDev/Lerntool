@@ -84,8 +84,8 @@ abschnitte:
       - frage: "Womit beginnt der Name einer Variablen in PHP?"
         erklaerung: "Variablennamen beginnen immer mit einem Dollarzeichen."
         antworten:
-          - { text: "mit einem $", richtig: true }
           - { text: "mit einem @", richtig: false }
+          - { text: "mit einem $", richtig: true }
           - { text: "mit einem #", richtig: false }
       - frage: "Welchen Typ hat der Wert `1.82`?"
         erklaerung: "Zahlen mit Dezimalpunkt sind `float`."
@@ -96,9 +96,9 @@ abschnitte:
       - frage: "Was ist `null`?"
         erklaerung: "`null` ist ein eigener Typ und steht für „kein Wert“."
         antworten:
-          - { text: "ein eigener Typ für „kein Wert“", richtig: true }
           - { text: "die Zahl Null", richtig: false }
           - { text: "ein leerer Text", richtig: false }
+          - { text: "ein eigener Typ für „kein Wert“", richtig: true }
     aufgaben:
       - typ: ausgabe_vorhersagen
         anweisung: Welche Typangabe gibt PHP aus?
@@ -156,8 +156,8 @@ abschnitte:
       - frage: "Was gibt `$name = \"Nico\"; echo 'Hallo $name';` aus?"
         erklaerung: "In einfachen Anführungszeichen wird die Variable nicht eingesetzt."
         antworten:
-          - { text: "Hallo $name", richtig: true }
           - { text: "Hallo Nico", richtig: false }
+          - { text: "Hallo $name", richtig: true }
           - { text: "Hallo name", richtig: false }
       - frage: "Mit welchem Zeichen verbindest du in PHP zwei Texte?"
         erklaerung: "Der Punkt ist der Verbindungsoperator für Texte."
@@ -168,9 +168,9 @@ abschnitte:
       - frage: "Was liefert `strlen(\"Hallo\")`?"
         erklaerung: "`strlen` zählt die Zeichen. „Hallo“ hat 5."
         antworten:
-          - { text: "5", richtig: true }
           - { text: "4", richtig: false }
           - { text: "6", richtig: false }
+          - { text: "5", richtig: true }
     aufgaben:
       - typ: ausgabe_vorhersagen
         anweisung: Was gibt das Skript aus?
@@ -227,8 +227,8 @@ abschnitte:
       - frage: "Was ergibt `1 === 1.0`?"
         erklaerung: "`===` prüft auch den Typ. `int` und `float` sind verschieden."
         antworten:
-          - { text: "false", richtig: true }
           - { text: "true", richtig: false }
+          - { text: "false", richtig: true }
           - { text: "null", richtig: false }
       - frage: "Was ergibt `\"1\" == \"01\"`?"
         erklaerung: "Beide Texte sehen aus wie Zahlen, deshalb vergleicht PHP die Zahlenwerte."
@@ -239,9 +239,9 @@ abschnitte:
       - frage: "Was ergibt in PHP 8 `0 == \"a\"`?"
         erklaerung: "Seit PHP 8 ist ein Text ohne Zahl nicht mehr gleich 0."
         antworten:
-          - { text: "false", richtig: true }
           - { text: "true", richtig: false }
           - { text: "einen Fehler", richtig: false }
+          - { text: "false", richtig: true }
     aufgaben:
       - typ: ausgabe_vorhersagen
         anweisung: Was gibt `var_dump` aus?
@@ -322,8 +322,8 @@ abschnitte:
       - frage: "Was gibt `match(\"2\") { 2 => \"Zahl\", \"2\" => \"Text\", default => \"?\" }` aus?"
         erklaerung: "`match` vergleicht strikt. Der Text `\"2\"` passt zum zweiten Zweig."
         antworten:
-          - { text: "Text", richtig: true }
           - { text: "Zahl", richtig: false }
+          - { text: "Text", richtig: true }
           - { text: "?", richtig: false }
       - frage: "Was passiert bei `match`, wenn kein Zweig passt und es kein `default` gibt?"
         erklaerung: "PHP wirft einen `UnhandledMatchError`."
@@ -334,9 +334,9 @@ abschnitte:
       - frage: "Mit welchem Wort prüfst du in einer Kette von Bedingungen den zweiten Fall?"
         erklaerung: "Nach `if` folgt `elseif` für weitere Bedingungen."
         antworten:
-          - { text: "elseif", richtig: true }
           - { text: "elif", richtig: false }
           - { text: "otherwise", richtig: false }
+          - { text: "elseif", richtig: true }
     aufgaben:
       - typ: ausgabe_vorhersagen
         anweisung: Was wird ausgegeben?
@@ -409,8 +409,8 @@ abschnitte:
       - frage: "Was gibt `for ($i = 0; $i < 3; $i++) { echo $i; }` aus?"
         erklaerung: "`$i` läuft von 0 bis 2, die 3 ist nicht mehr kleiner als 3."
         antworten:
-          - { text: "012", richtig: true }
           - { text: "123", richtig: false }
+          - { text: "012", richtig: true }
           - { text: "0123", richtig: false }
       - frage: "Wozu dient `break` in einer Schleife?"
         erklaerung: "`break` beendet die Schleife sofort."
@@ -421,9 +421,9 @@ abschnitte:
       - frage: "Welche Schleife geht ein Array Element für Element durch?"
         erklaerung: "`foreach` ist dafür gemacht."
         antworten:
-          - { text: "foreach", richtig: true }
           - { text: "repeat", richtig: false }
           - { text: "each", richtig: false }
+          - { text: "foreach", richtig: true }
     aufgaben:
       - typ: ausgabe_vorhersagen
         anweisung: Was gibt das Skript aus?
@@ -461,8 +461,8 @@ test:
     - frage: "Womit beginnt der Name einer Variablen in PHP?"
       erklaerung: "Variablennamen beginnen mit einem Dollarzeichen."
       antworten:
-        - { text: "mit einem $", richtig: true }
         - { text: "mit einem &", richtig: false }
+        - { text: "mit einem $", richtig: true }
         - { text: "mit einem %", richtig: false }
     - frage: "Welcher Typ gehört zum Wert `true`?"
       erklaerung: "`true` und `false` sind vom Typ `bool`."
@@ -473,14 +473,14 @@ test:
     - frage: "Wie startest du die Datei `skript.php` im Terminal?"
       erklaerung: "Der Befehl `php` führt die Datei aus."
       antworten:
-        - { text: "php skript.php", richtig: true }
         - { text: "start skript.php", richtig: false }
         - { text: "skript.php run", richtig: false }
+        - { text: "php skript.php", richtig: true }
     - frage: "Was ergibt `\"Wert: \" . 5`?"
       erklaerung: "Der Punkt verbindet beide Werte zu einem Text: „Wert: 5“."
       antworten:
-        - { text: "Wert: 5", richtig: true }
         - { text: "Wert: + 5", richtig: false }
+        - { text: "Wert: 5", richtig: true }
         - { text: "einen Fehler", richtig: false }
     - frage: "Was gibt `$x = 7; echo \"Zahl $x\";` aus?"
       erklaerung: "In doppelten Anführungszeichen wird `$x` durch 7 ersetzt."
@@ -491,14 +491,14 @@ test:
     - frage: "Was gibt `echo 'Hallo $name';` aus?"
       erklaerung: "In einfachen Anführungszeichen wird nichts eingesetzt."
       antworten:
-        - { text: "Hallo $name", richtig: true }
         - { text: "Hallo Nico", richtig: false }
         - { text: "Hallo", richtig: false }
+        - { text: "Hallo $name", richtig: true }
     - frage: "Was liefert `str_contains(\"Laravel\", \"ave\")`?"
       erklaerung: "Der Text „ave“ steckt in „Laravel“, also `true`."
       antworten:
-        - { text: "true", richtig: true }
         - { text: "false", richtig: false }
+        - { text: "true", richtig: true }
         - { text: "3", richtig: false }
     - frage: "Was ergibt `1 == 1.0`?"
       erklaerung: "Beim losen Vergleich zählt nur der Zahlenwert."
@@ -509,14 +509,14 @@ test:
     - frage: "Was ergibt `\"abc\" === \"ABC\"`?"
       erklaerung: "Der strikte Vergleich unterscheidet Groß- und Kleinschreibung."
       antworten:
-        - { text: "false", richtig: true }
         - { text: "true", richtig: false }
         - { text: "null", richtig: false }
+        - { text: "false", richtig: true }
     - frage: "Welchen Vergleich nimmst du im Alltag meist?"
       erklaerung: "`===` prüft Wert und Typ und vermeidet Überraschungen durch Typumwandlung."
       antworten:
-        - { text: "===", richtig: true }
         - { text: "==", richtig: false }
+        - { text: "===", richtig: true }
         - { text: "=", richtig: false }
     - frage: "Was ergibt in PHP 8 `0 == \"a\"`?"
       erklaerung: "Seit PHP 8 ist ein Text ohne Zahl nicht gleich 0."
@@ -527,14 +527,14 @@ test:
     - frage: "Womit vergleichst du Passwort-Hashes oder Tokens am sichersten?"
       erklaerung: "`hash_equals` vergleicht in gleichbleibender Zeit und ohne Typtricks."
       antworten:
-        - { text: "mit hash_equals", richtig: true }
         - { text: "mit ==", richtig: false }
         - { text: "mit strlen", richtig: false }
+        - { text: "mit hash_equals", richtig: true }
     - frage: "Was passiert bei `match`, wenn nichts passt und es kein `default` gibt?"
       erklaerung: "PHP wirft einen `UnhandledMatchError`."
       antworten:
-        - { text: "Ein UnhandledMatchError wird geworfen.", richtig: true }
         - { text: "Es wird null zurückgegeben.", richtig: false }
+        - { text: "Ein UnhandledMatchError wird geworfen.", richtig: true }
         - { text: "Der letzte Zweig läuft.", richtig: false }
     - frage: "Wie vergleicht `match`?"
       erklaerung: "`match` vergleicht strikt, wie `===`."
@@ -545,6 +545,6 @@ test:
     - frage: "Welche Schleife läuft, solange eine Bedingung stimmt?"
       erklaerung: "`while` prüft die Bedingung vor jedem Durchlauf."
       antworten:
-        - { text: "while", richtig: true }
         - { text: "foreach", richtig: false }
         - { text: "until", richtig: false }
+        - { text: "while", richtig: true }

@@ -7,6 +7,7 @@ import { z } from 'zod'
 
 import { useAufgabePruefen, useAufgaben } from '../api/lernen'
 import type { Aufgabe } from '../api/schemas'
+import { InlineText } from './InlineText'
 import { Fehler } from './Zustand'
 
 const codeSchema = z.union([z.string(), z.array(z.string())])
@@ -42,6 +43,37 @@ function Code({ code }: { code: string | string[] }) {
       {Array.isArray(code) ? code.join('\n') : code}
     </pre>
   )
+}
+
+/**
+ * Macht aus der Lösung des Backends einen lesbaren Text. Das Backend liefert bei „Ausgabe
+ * vorhersagen“ den Index der Option und bei „Fehler finden“ die Zeilennummer ab 1.
+ *
+ * @param loesung - Die Lösung aus der Antwort des Backends.
+ * @param optionen - Die Optionen bei „Ausgabe vorhersagen“, sonst nichts.
+ * @param zeilen - Die Codezeilen bei „Fehler finden“, sonst nichts.
+ * @returns Der Text, der angezeigt wird.
+ */
+function loesungText(
+  loesung: unknown,
+  optionen: string[] | undefined,
+  zeilen: string[] | undefined,
+): string {
+  if (typeof loesung === 'number' && optionen !== undefined) {
+    const option = loesung >= 0 ? optionen.at(loesung) : undefined
+    return option ?? String(loesung)
+  }
+  if (typeof loesung === 'number' && zeilen !== undefined) {
+    const zeile = loesung >= 1 ? zeilen.at(loesung - 1) : undefined
+    return zeile === undefined ? `Zeile ${String(loesung)}` : `Zeile ${String(loesung)}: ${zeile}`
+  }
+  if (typeof loesung === 'string') {
+    return loesung
+  }
+  if (Array.isArray(loesung)) {
+    return loesung.map(String).join('\n')
+  }
+  return JSON.stringify(loesung)
 }
 
 /**
@@ -88,7 +120,9 @@ function AufgabeKarte({ aufgabe }: { aufgabe: Aufgabe }) {
       <h4 className="text-sm font-semibold text-accent-cyan">
         {TYP_NAME[aufgabe.typ] ?? 'Aufgabe'}
       </h4>
-      <p>{aufgabe.anweisung}</p>
+      <p>
+        <InlineText text={aufgabe.anweisung} />
+      </p>
       {!bereit && <Fehler text="Diese Aufgabe kann nicht angezeigt werden." />}
 
       {ausgabe?.success === true && (
@@ -177,7 +211,9 @@ function AufgabeKarte({ aufgabe }: { aufgabe: Aufgabe }) {
 
       {begriff?.success === true && (
         <>
-          <p>{begriff.data.beschreibung}</p>
+          <p>
+            <InlineText text={begriff.data.beschreibung} />
+          </p>
           {hatAuswahl ? (
             <div role="radiogroup" aria-label="Begriffe" className="space-y-2">
               {(begriff.data.optionen ?? []).map((option) => (
@@ -218,9 +254,20 @@ function AufgabeKarte({ aufgabe }: { aufgabe: Aufgabe }) {
         >
           <p className="font-bold">{ergebnis.ist_richtig ? 'Richtig!' : 'Nicht ganz.'}</p>
           {!ergebnis.ist_richtig && (
-            <p className="mt-1 font-mono text-sm">Lösung: {JSON.stringify(ergebnis.loesung)}</p>
+            <p className="mt-1 font-mono text-sm whitespace-pre-wrap">
+              Lösung:{' '}
+              {loesungText(
+                ergebnis.loesung,
+                ausgabe?.success === true ? ausgabe.data.optionen : undefined,
+                fehler?.success === true ? fehler.data.code : undefined,
+              )}
+            </p>
           )}
-          {ergebnis.erklaerung !== '' && <p className="mt-1">{ergebnis.erklaerung}</p>}
+          {ergebnis.erklaerung !== '' && (
+            <p className="mt-1">
+              <InlineText text={ergebnis.erklaerung} />
+            </p>
+          )}
         </div>
       )}
       <div className="flex gap-3">
