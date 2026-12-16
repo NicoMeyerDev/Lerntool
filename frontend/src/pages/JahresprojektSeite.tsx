@@ -4,6 +4,7 @@
 import { useBauteilAbschluss, useJahresprojekt } from '../api/lernen'
 import type { Bauteil } from '../api/schemas'
 import { ApiError } from '../api/client'
+import { FortschrittsRing } from '../components/FortschrittsRing'
 import { Fehler, Laden } from '../components/Zustand'
 
 /** Beschriftung je Status. */
@@ -11,6 +12,56 @@ const STATUS_TEXT: Record<Bauteil['status'], string> = {
   abgeschlossen: 'Abgeschlossen',
   offen: 'Bearbeitbar',
   gesperrt: 'Gesperrt bis das vorherige Bauteil fertig ist',
+}
+
+/** Kurzbeschriftung je Status für die Kacheln. */
+const STATUS_KURZ: Record<Bauteil['status'], string> = {
+  abgeschlossen: 'Fertig',
+  offen: 'Bearbeitbar',
+  gesperrt: 'Gesperrt',
+}
+
+/** Rahmen- und Textfarbe der Kachel je Status. */
+const KACHEL_STIL: Record<Bauteil['status'], string> = {
+  abgeschlossen: 'border-success/60 text-success',
+  offen: 'border-accent-cyan/60 text-accent-cyan',
+  gesperrt: 'border-border text-text-muted',
+}
+
+/** Kurzes Zeichen je Status (zusätzlich zur Farbe, damit Farbe nicht allein trägt). */
+const KACHEL_ZEICHEN: Record<Bauteil['status'], string> = {
+  abgeschlossen: '✓',
+  offen: '→',
+  gesperrt: '🔒',
+}
+
+/**
+ * Kachel-Übersicht: ein Feld je Bauteil, springt zur zugehörigen Karte.
+ *
+ * @param props.bauteile - Alle Bauteile des Jahresprojekts.
+ * @returns Die Kachelliste.
+ */
+function Kacheln({ bauteile }: { bauteile: Bauteil[] }) {
+  return (
+    <ul aria-label="Übersicht der Bauteile" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      {bauteile.map((bauteil) => (
+        <li key={bauteil.id}>
+          <a
+            href={`#bauteil-${String(bauteil.nummer)}`}
+            className={`flex min-h-20 flex-col justify-between rounded-card border bg-surface p-3 hover:bg-surface-raised ${KACHEL_STIL[bauteil.status]}`}
+          >
+            <span className="text-sm font-semibold text-text">
+              {bauteil.nummer}. {bauteil.titel}
+            </span>
+            <span className="text-sm">
+              <span aria-hidden="true">{KACHEL_ZEICHEN[bauteil.status]} </span>
+              {STATUS_KURZ[bauteil.status]}
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  )
 }
 
 /**
@@ -22,7 +73,10 @@ const STATUS_TEXT: Record<Bauteil['status'], string> = {
 function BauteilKarte({ bauteil }: { bauteil: Bauteil }) {
   const abschluss = useBauteilAbschluss()
   return (
-    <li className="rounded-card border border-border bg-surface p-5">
+    <li
+      id={`bauteil-${String(bauteil.nummer)}`}
+      className="scroll-mt-4 rounded-card border border-border bg-surface p-5"
+    >
       <details>
         <summary className="flex min-h-12 cursor-pointer flex-wrap items-center justify-between gap-2">
           <span className="font-bold">
@@ -120,6 +174,23 @@ export function JahresprojektSeite() {
           {daten.abgeschlossen} von {daten.gesamt} Bauteilen abgeschlossen
         </p>
       </div>
+      <section
+        aria-label="Fortschritt"
+        className="flex flex-wrap items-center gap-6 rounded-card border border-border bg-surface p-5"
+      >
+        <FortschrittsRing
+          aktuell={daten.abgeschlossen}
+          gesamt={daten.gesamt}
+          beschriftung={`${String(daten.abgeschlossen)} von ${String(daten.gesamt)} Bauteilen`}
+        />
+        <div className="min-w-0 flex-1">
+          <p className="font-display text-2xl font-bold">
+            {daten.abgeschlossen} von {daten.gesamt}
+          </p>
+          <p className="text-text-muted">Bauteile abgeschlossen</p>
+        </div>
+      </section>
+      <Kacheln bauteile={daten.bauteile} />
       <section className="space-y-3 rounded-card border border-border bg-surface p-5">
         <h2 className="text-lg font-bold">Gesamtsteckbrief</h2>
         <p>
