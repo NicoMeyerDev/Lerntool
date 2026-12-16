@@ -140,6 +140,63 @@ describe('Übungsaufgaben', () => {
     })
   })
 
+  it('stellt Backticks in der Anweisung als Code dar', async () => {
+    mitAufgabe(
+      {
+        id: 5,
+        typ: 'ausgabe_vorhersagen',
+        anweisung: 'Was liefert `1.82` hier?',
+        reihenfolge: 1,
+        daten: { code: 'echo 1;', optionen: ['1', '2'] },
+      },
+      { ist_richtig: true, loesung: 0, erklaerung: '' },
+    )
+    renderMitProvidern(<App />, { pfad: '/lektionen/7' })
+
+    const code = await screen.findByText('1.82')
+
+    expect(code.tagName).toBe('CODE')
+    expect(screen.queryByText(/`1\.82`/)).not.toBeInTheDocument()
+  })
+
+  it('Ausgabe vorhersagen: zeigt bei falscher Antwort den Text der richtigen Option, nicht den Index', async () => {
+    mitAufgabe(
+      {
+        id: 5,
+        typ: 'ausgabe_vorhersagen',
+        anweisung: 'Was wird ausgegeben?',
+        reihenfolge: 1,
+        daten: { code: 'echo 1 + 1;', optionen: ['1', 'zwei', '3'] },
+      },
+      { ist_richtig: false, loesung: 1, erklaerung: '' },
+    )
+    renderMitProvidern(<App />, { pfad: '/lektionen/7' })
+
+    await userEvent.click(await screen.findByRole('radio', { name: '3' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Prüfen' }))
+
+    expect(await screen.findByText(/Lösung:\s*zwei/)).toBeInTheDocument()
+  })
+
+  it('Fehler finden: zeigt bei falscher Antwort Zeilennummer und Zeile', async () => {
+    mitAufgabe(
+      {
+        id: 5,
+        typ: 'fehler_finden',
+        anweisung: 'Wo ist der Fehler?',
+        reihenfolge: 1,
+        daten: { code: ['$a = 1', 'echo $a;'] },
+      },
+      { ist_richtig: false, loesung: 1, erklaerung: '' },
+    )
+    renderMitProvidern(<App />, { pfad: '/lektionen/7' })
+
+    await userEvent.click(await screen.findByRole('radio', { name: /echo \$a;$/ }))
+    await userEvent.click(screen.getByRole('button', { name: 'Prüfen' }))
+
+    expect(await screen.findByText(/Lösung:\s*Zeile 1: \$a = 1/)).toBeInTheDocument()
+  })
+
   it('Fehler finden: sendet die Zeilennummer ab 1', async () => {
     const attrappe = mitAufgabe(
       {

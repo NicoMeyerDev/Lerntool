@@ -6,6 +6,7 @@ import { useState } from 'react'
 import { useHeimwegAntwort, useHeimwegStart, useHeimwegStatistik } from '../api/lernen'
 import { ApiError } from '../api/client'
 import type { HeimwegRunde } from '../api/schemas'
+import { InlineText } from '../components/InlineText'
 import { Fehler, Laden } from '../components/Zustand'
 
 /**
@@ -37,7 +38,9 @@ function Runde({ runde }: { runde: HeimwegRunde }) {
         Frage {index + 1} von {runde.fragen.length}
         {ergebnis !== undefined && ` · Serie ${String(ergebnis.serie)}`}
       </p>
-      <h2 className="text-xl font-bold">{frage.text}</h2>
+      <h2 className="text-xl font-bold">
+        <InlineText text={frage.text} />
+      </h2>
       <ul className="space-y-2">
         {frage.antworten.map((antwort) => {
           const richtig = ergebnis?.richtige_antwort_id === antwort.id
@@ -60,7 +63,7 @@ function Runde({ runde }: { runde: HeimwegRunde }) {
                 }}
                 className={`min-h-12 w-full rounded-lg border px-4 py-2 text-left ${richtig ? 'border-success bg-success/10' : 'border-border bg-bg'}`}
               >
-                {antwort.text}
+                <InlineText text={antwort.text} />
               </button>
             </li>
           )
@@ -70,7 +73,11 @@ function Runde({ runde }: { runde: HeimwegRunde }) {
       {ergebnis !== undefined && (
         <div role="status" className="space-y-2">
           <p className="font-bold">{ergebnis.ist_richtig ? 'Richtig!' : 'Nicht ganz.'}</p>
-          {ergebnis.erklaerung !== '' && <p>{ergebnis.erklaerung}</p>}
+          {ergebnis.erklaerung !== '' && (
+            <p>
+              <InlineText text={ergebnis.erklaerung} />
+            </p>
+          )}
           <button
             type="button"
             onClick={() => {

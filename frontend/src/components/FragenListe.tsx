@@ -6,6 +6,7 @@
  * vollständig vom Backend.
  */
 import type { Quiz, QuizErgebnis } from '../api/schemas'
+import { InlineText } from './InlineText'
 
 /** Zustand einer Antwortmöglichkeit nach der Auswertung. */
 type Markierung = 'richtig' | 'falsch-gewaehlt' | 'neutral'
@@ -93,7 +94,7 @@ export function FragenListe({
         return (
           <fieldset key={frage.id} className="space-y-2">
             <legend className="mb-2 font-semibold">
-              {index + 1}. {frage.text}
+              {index + 1}. <InlineText text={frage.text} />
             </legend>
             {frage.antworten.map((antwort) => {
               const art = markierung(antwort.id, auswertung)
@@ -113,7 +114,9 @@ export function FragenListe({
                     }}
                     className="size-5 accent-accent-cyan"
                   />
-                  <span className="flex-1">{antwort.text}</span>
+                  <span className="flex-1">
+                    <InlineText text={antwort.text} />
+                  </span>
                   {art === 'richtig' && <span className="text-sm text-success">✓ richtig</span>}
                   {art === 'falsch-gewaehlt' && (
                     <span className="text-sm text-danger">✗ deine Antwort</span>
@@ -124,7 +127,7 @@ export function FragenListe({
             {auswertung !== undefined && auswertung.erklaerung !== '' && (
               <p className="rounded-lg bg-surface-raised p-3 text-sm text-text-muted">
                 <span className="font-semibold text-text">Erklärung: </span>
-                {auswertung.erklaerung}
+                <InlineText text={auswertung.erklaerung} />
               </p>
             )}
           </fieldset>

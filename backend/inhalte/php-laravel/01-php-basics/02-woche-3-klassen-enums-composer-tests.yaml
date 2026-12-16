@@ -106,8 +106,8 @@ abschnitte:
       - frage: "Was ist ein Objekt?"
         erklaerung: "Ein Objekt entsteht aus einer Klasse, dem Bauplan, mit `new`."
         antworten:
-          - { text: "ein Exemplar, das nach dem Bauplan einer Klasse entsteht", richtig: true }
           - { text: "eine Datei mit PHP-Code", richtig: false }
+          - { text: "ein Exemplar, das nach dem Bauplan einer Klasse entsteht", richtig: true }
           - { text: "ein anderer Name für eine Funktion", richtig: false }
       - frage: "Was bewirkt `readonly` bei einer Eigenschaft?"
         erklaerung: "Der Wert wird einmal gesetzt und kann danach nicht mehr geändert werden."
@@ -118,9 +118,9 @@ abschnitte:
       - frage: "Womit greifst du innerhalb einer Klasse auf die Eigenschaft `$puls` des eigenen Objekts zu?"
         erklaerung: "`$this` steht für das eigene Objekt, `->` führt zur Eigenschaft."
         antworten:
-          - { text: "`$this->puls`", richtig: true }
           - { text: "`self.puls`", richtig: false }
           - { text: "`this.puls`", richtig: false }
+          - { text: "`$this->puls`", richtig: true }
     aufgaben:
       - typ: ausgabe_vorhersagen
         anweisung: Was gibt dieses Skript aus?
@@ -208,8 +208,8 @@ abschnitte:
       - frage: "Was legt ein Interface fest?"
         erklaerung: "Ein Interface nennt die Methoden, die eine Klasse haben muss. Es enthält keine Umsetzung."
         antworten:
-          - { text: "welche Methoden eine Klasse haben muss", richtig: true }
           - { text: "wie schnell eine Methode läuft", richtig: false }
+          - { text: "welche Methoden eine Klasse haben muss", richtig: true }
           - { text: "in welcher Datei eine Klasse liegt", richtig: false }
       - frage: "Mit welchem Schlüsselwort erfüllt eine Klasse ein Interface?"
         erklaerung: "`implements` verbindet die Klasse mit dem Interface."
@@ -220,9 +220,9 @@ abschnitte:
       - frage: "Was passiert, wenn eine Klasse `implements Bewerter` sagt, aber die Methode `bewerte` fehlt?"
         erklaerung: "PHP meldet einen Fehler, weil der Vertrag nicht erfüllt ist."
         antworten:
-          - { text: "Es gibt einen Fehler.", richtig: true }
           - { text: "PHP legt die Methode leer an.", richtig: false }
           - { text: "Nichts, der Vertrag ist freiwillig.", richtig: false }
+          - { text: "Es gibt einen Fehler.", richtig: true }
     aufgaben:
       - typ: ausgabe_vorhersagen
         anweisung: Was gibt dieses Skript aus?
@@ -317,8 +317,8 @@ abschnitte:
       - frage: "Was ist ein Enum?"
         erklaerung: "Ein Enum ist eine feste Liste erlaubter Werte."
         antworten:
-          - { text: "eine feste Liste erlaubter Werte", richtig: true }
           - { text: "eine Schleife über ein Array", richtig: false }
+          - { text: "eine feste Liste erlaubter Werte", richtig: true }
           - { text: "eine Datei mit Einstellungen", richtig: false }
       - frage: "Was liefert `Belastung::tryFrom('xyz')`, wenn es den Wert `xyz` nicht gibt?"
         erklaerung: "`tryFrom` gibt in dem Fall `null` zurück. `from` würde einen `ValueError` werfen."
@@ -329,9 +329,9 @@ abschnitte:
       - frage: "Wie liest du den festen Wert eines Falls `Belastung::Hart` aus?"
         erklaerung: "Backed Enums haben die Eigenschaft `value`."
         antworten:
-          - { text: "`Belastung::Hart->value`", richtig: true }
           - { text: "`Belastung::Hart.text`", richtig: false }
           - { text: "`Belastung::Hart()`", richtig: false }
+          - { text: "`Belastung::Hart->value`", richtig: true }
     aufgaben:
       - typ: ausgabe_vorhersagen
         anweisung: Was gibt dieses Skript aus?
@@ -427,8 +427,8 @@ abschnitte:
       - frage: "Wofür sind Namespaces da?"
         erklaerung: "Sie ordnen Klassennamen, so dass sich gleiche Namen nicht in die Quere kommen."
         antworten:
-          - { text: "um Namen zu ordnen und Namenskonflikte zu vermeiden", richtig: true }
           - { text: "um Dateien zu verschlüsseln", richtig: false }
+          - { text: "um Namen zu ordnen und Namenskonflikte zu vermeiden", richtig: true }
           - { text: "um Code schneller zu machen", richtig: false }
       - frage: "Welche Datei hält die genauen Paketversionen fest?"
         erklaerung: "`composer.lock` speichert die genauen Versionen und gehört ins Repository."
@@ -439,9 +439,9 @@ abschnitte:
       - frage: "Was zeigt `composer audit`?"
         erklaerung: "Der Befehl meldet bekannte Sicherheitslücken in den verwendeten Paketen."
         antworten:
-          - { text: "bekannte Sicherheitslücken in deinen Paketen", richtig: true }
           - { text: "die Laufzeit deiner Tests", richtig: false }
           - { text: "die Größe deines Projekts", richtig: false }
+          - { text: "bekannte Sicherheitslücken in deinen Paketen", richtig: true }
     aufgaben:
       - typ: begriff_finden
         anweisung: Welches Wort ist gemeint?
@@ -537,8 +537,8 @@ abschnitte:
       - frage: "Welches dieser Werkzeuge ist ein PHP-Test-Framework, das Laravel von Haus aus unterstützt?"
         erklaerung: "Laravel unterstützt PHPUnit und Pest. pytest und JUnit gehören zu Python und Java."
         antworten:
-          - { text: "PHPUnit", richtig: true }
           - { text: "pytest", richtig: false }
+          - { text: "PHPUnit", richtig: true }
           - { text: "JUnit", richtig: false }
       - frage: "Welche Prüfung vergleicht strikt wie `===`?"
         erklaerung: "`assertSame` prüft Wert und Typ. `assertEquals` vergleicht locker."
@@ -549,9 +549,9 @@ abschnitte:
       - frage: "Warum testest du auch Fehlerfälle wie eine leere Datei?"
         erklaerung: "Fehlerfälle verstecken die Fehler, die später Abstürze oder Sicherheitslücken verursachen."
         antworten:
-          - { text: "Dort verstecken sich Fehler, die später Probleme machen.", richtig: true }
           - { text: "Weil PHPUnit nur Fehlerfälle prüfen kann.", richtig: false }
           - { text: "Weil normale Fälle nie falsch sein können.", richtig: false }
+          - { text: "Dort verstecken sich Fehler, die später Probleme machen.", richtig: true }
     aufgaben:
       - typ: ausgabe_vorhersagen
         anweisung: "Welche Aussage über diesen Test stimmt?"
@@ -590,8 +590,8 @@ test:
     - frage: "Wie erzeugst du aus einer Klasse ein Objekt?"
       erklaerung: "Mit `new` und dem Klassennamen."
       antworten:
-        - { text: "mit `new Klassenname()`", richtig: true }
         - { text: "mit `make Klassenname`", richtig: false }
+        - { text: "mit `new Klassenname()`", richtig: true }
         - { text: "mit `Klassenname = class`", richtig: false }
     - frage: "Was ist `$this` innerhalb einer Methode?"
       erklaerung: "`$this` steht für das aktuelle Objekt."
@@ -602,14 +602,14 @@ test:
     - frage: "Was bedeutet `private` bei einer Eigenschaft?"
       erklaerung: "Nur die Klasse selbst darf zugreifen."
       antworten:
-        - { text: "Nur die Klasse selbst darf zugreifen.", richtig: true }
         - { text: "Jeder darf lesen, niemand schreiben.", richtig: false }
         - { text: "Der Wert wird verschlüsselt.", richtig: false }
+        - { text: "Nur die Klasse selbst darf zugreifen.", richtig: true }
     - frage: "Was macht `public function __construct(public readonly int $minuten)`?"
       erklaerung: "Constructor Promotion legt die Eigenschaft gleich an und setzt sie. `readonly` verhindert spätere Änderungen."
       antworten:
-        - { text: "Es legt die Eigenschaft an und setzt sie. Sie ist danach unveränderlich.", richtig: true }
         - { text: "Es löscht die Eigenschaft nach dem Aufruf.", richtig: false }
+        - { text: "Es legt die Eigenschaft an und setzt sie. Sie ist danach unveränderlich.", richtig: true }
         - { text: "Es erzeugt eine neue Klasse.", richtig: false }
     - frage: "Wie erfüllt eine Klasse ein Interface?"
       erklaerung: "Mit `implements` und indem sie alle Methoden des Interface umsetzt."
@@ -620,14 +620,14 @@ test:
     - frage: "Wozu nutzt du `instanceof`?"
       erklaerung: "Der Operator prüft, ob ein Objekt zu einer Klasse oder einem Interface gehört."
       antworten:
-        - { text: "um zu prüfen, ob ein Objekt zu einer Klasse oder einem Interface gehört", richtig: true }
         - { text: "um ein Objekt zu kopieren", richtig: false }
         - { text: "um eine Klasse zu löschen", richtig: false }
+        - { text: "um zu prüfen, ob ein Objekt zu einer Klasse oder einem Interface gehört", richtig: true }
     - frage: "Seit welcher PHP-Version gibt es Enums?"
       erklaerung: "Enums gibt es seit PHP 8.1."
       antworten:
-        - { text: "seit PHP 8.1", richtig: true }
         - { text: "seit PHP 5", richtig: false }
+        - { text: "seit PHP 8.1", richtig: true }
         - { text: "seit PHP 7.0", richtig: false }
     - frage: "Was passiert bei `Belastung::from('xyz')` mit einem unbekannten Wert?"
       erklaerung: "`from` wirft einen `ValueError`. Das Gegenstück `tryFrom` liefert `null`."
@@ -638,14 +638,14 @@ test:
     - frage: "Warum ist ein Enum besser als ein freier Text wie `\"hart\"`?"
       erklaerung: "Ein Enum erlaubt nur Werte aus der Liste, ein Tippfehler fällt sofort auf."
       antworten:
-        - { text: "Er erlaubt nur gültige Werte, Tippfehler fallen sofort auf.", richtig: true }
         - { text: "Er ist immer schneller.", richtig: false }
         - { text: "Er braucht keinen Namespace.", richtig: false }
+        - { text: "Er erlaubt nur gültige Werte, Tippfehler fallen sofort auf.", richtig: true }
     - frage: "Was ist der volle Name der Klasse `Trainingseinheit` im Namespace `App\\Trainings`?"
       erklaerung: "Namespace und Klassenname werden mit einem Backslash verbunden."
       antworten:
-        - { text: "App\\Trainings\\Trainingseinheit", richtig: true }
         - { text: "App.Trainings.Trainingseinheit", richtig: false }
+        - { text: "App\\Trainings\\Trainingseinheit", richtig: true }
         - { text: "App/Trainings/Trainingseinheit", richtig: false }
     - frage: "Welche Composer-Datei gehört ins Repository, damit alle dieselben Paketversionen nutzen?"
       erklaerung: "`composer.lock` hält die genauen Versionen fest."
@@ -656,14 +656,14 @@ test:
     - frage: "Welcher Ordner gehört nicht ins Repository?"
       erklaerung: "`vendor/` wird mit `composer install` aus der `composer.lock` erzeugt."
       antworten:
-        - { text: "vendor/", richtig: true }
         - { text: "src/", richtig: false }
         - { text: "tests/", richtig: false }
+        - { text: "vendor/", richtig: true }
     - frage: "Was prüft `composer audit`?"
       erklaerung: "Es meldet bekannte Sicherheitslücken in den installierten Paketen."
       antworten:
-        - { text: "bekannte Sicherheitslücken in den Paketen", richtig: true }
         - { text: "den Stil deines Codes", richtig: false }
+        - { text: "bekannte Sicherheitslücken in den Paketen", richtig: true }
         - { text: "ob deine Tests grün sind", richtig: false }
     - frage: "Welche Prüfung nimmst du im Test, wenn Typ-Tricks stören sollen?"
       erklaerung: "`assertSame` vergleicht strikt wie `===`."
@@ -674,6 +674,6 @@ test:
     - frage: "Warum solltest du ein Paket vor dem Holen prüfen?"
       erklaerung: "Ein Paket ist fremder Code, der in deiner Anwendung läuft. Du solltest wissen, wer es pflegt und wie aktuell es ist."
       antworten:
-        - { text: "Es ist fremder Code, der in deiner Anwendung läuft.", richtig: true }
         - { text: "Composer akzeptiert nur Namen mit Großbuchstaben.", richtig: false }
         - { text: "Der Name bestimmt die PHP-Version.", richtig: false }
+        - { text: "Es ist fremder Code, der in deiner Anwendung läuft.", richtig: true }

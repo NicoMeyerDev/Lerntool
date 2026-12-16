@@ -107,8 +107,8 @@ abschnitte:
       - frage: "Mit welchem Schlüsselwort gibt eine Funktion einen Wert zurück?"
         erklaerung: "`return` beendet die Funktion und liefert den Wert."
         antworten:
-          - { text: "return", richtig: true }
           - { text: "yield all", richtig: false }
+          - { text: "return", richtig: true }
           - { text: "give", richtig: false }
       - frage: "Sieht eine Funktion Variablen, die außerhalb von ihr angelegt wurden?"
         erklaerung: "Eine Funktion hat ihren eigenen Gültigkeitsbereich. Werte gibst du als Parameter hinein."
@@ -119,9 +119,9 @@ abschnitte:
       - frage: "Was bewirkt `string $einheit = \"bpm\"` in der Parameterliste?"
         erklaerung: "Der Parameter hat einen Standardwert und darf beim Aufruf fehlen."
         antworten:
-          - { text: "Der Parameter ist optional und hat den Standardwert „bpm“.", richtig: true }
           - { text: "Der Parameter darf nie geändert werden.", richtig: false }
           - { text: "Der Parameter ist ein Pflichtfeld.", richtig: false }
+          - { text: "Der Parameter ist optional und hat den Standardwert „bpm“.", richtig: true }
     aufgaben:
       - typ: ausgabe_vorhersagen
         anweisung: Was gibt dieses Skript aus?
@@ -190,8 +190,8 @@ abschnitte:
       - frage: "Mit welchem Index beginnt ein Array wie `[140, 152, 160]`?"
         erklaerung: "Die Zählung beginnt bei 0."
         antworten:
-          - { text: "mit 0", richtig: true }
           - { text: "mit 1", richtig: false }
+          - { text: "mit 0", richtig: true }
           - { text: "mit -1", richtig: false }
       - frage: "Was passiert bei `$werte[10]`, wenn es den Eintrag nicht gibt?"
         erklaerung: "PHP gibt eine Warnung aus und liefert `null`. Es gibt keinen `KeyError` wie in Python."
@@ -202,9 +202,9 @@ abschnitte:
       - frage: "Was liefert `count([5, 6, 7])`?"
         erklaerung: "`count` zählt die Einträge."
         antworten:
-          - { text: "3", richtig: true }
           - { text: "18", richtig: false }
           - { text: "7", richtig: false }
+          - { text: "3", richtig: true }
     aufgaben:
       - typ: ausgabe_vorhersagen
         anweisung: Was gibt dieses Skript aus?
@@ -276,8 +276,8 @@ abschnitte:
       - frage: "Was passiert mit `strict_types=1` bei `minutenZuStunden(\"90\")`, wenn der Parameter `int` ist?"
         erklaerung: "Im strikten Modus wird der Text nicht umgewandelt, PHP wirft einen `TypeError`."
         antworten:
-          - { text: "Ein TypeError wird geworfen.", richtig: true }
           - { text: "Der Text wird zu 90.", richtig: false }
+          - { text: "Ein TypeError wird geworfen.", richtig: true }
           - { text: "Es wird `null` übergeben.", richtig: false }
       - frage: "Was bedeutet `?int`?"
         erklaerung: "Das Fragezeichen erlaubt zusätzlich `null`."
@@ -288,9 +288,9 @@ abschnitte:
       - frage: "Wo steht `declare(strict_types=1);`?"
         erklaerung: "Die Anweisung muss ganz oben in der Datei stehen und gilt für diese Datei."
         antworten:
-          - { text: "ganz oben in der Datei", richtig: true }
           - { text: "in der `.env`-Datei", richtig: false }
           - { text: "hinter jeder Funktion", richtig: false }
+          - { text: "ganz oben in der Datei", richtig: true }
     aufgaben:
       - typ: ausgabe_vorhersagen
         anweisung: "Es steht kein `declare(strict_types=1);` in der Datei. Was gibt das Skript aus?"
@@ -368,8 +368,8 @@ abschnitte:
       - frage: "Mit welchem Schlüsselwort löst du eine Exception aus?"
         erklaerung: "`throw` wirft das Exception-Objekt."
         antworten:
-          - { text: "throw", richtig: true }
           - { text: "raise", richtig: false }
+          - { text: "throw", richtig: true }
           - { text: "emit", richtig: false }
       - frage: "Wann läuft ein `finally`-Block?"
         erklaerung: "`finally` läuft immer, mit oder ohne Fehler."
@@ -380,9 +380,9 @@ abschnitte:
       - frage: "Was solltest du Nutzern bei einem Fehler nicht zeigen?"
         erklaerung: "Der Stack-Trace verrät Pfade und den Aufbau der Anwendung."
         antworten:
-          - { text: "den rohen Stack-Trace", richtig: true }
           - { text: "eine kurze verständliche Meldung", richtig: false }
           - { text: "einen Hinweis, wie es weitergeht", richtig: false }
+          - { text: "den rohen Stack-Trace", richtig: true }
     aufgaben:
       - typ: ausgabe_vorhersagen
         anweisung: Was gibt dieses Skript aus?
@@ -480,8 +480,8 @@ abschnitte:
       - frage: "Was liefert `file_get_contents`, wenn die Datei nicht gelesen werden kann?"
         erklaerung: "Die Funktion gibt `false` zurück und meldet eine Warnung."
         antworten:
-          - { text: "`false`", richtig: true }
           - { text: "einen leeren Text", richtig: false }
+          - { text: "`false`", richtig: true }
           - { text: "eine Exception, immer", richtig: false }
       - frage: "Was ergibt `(int) \"abc\"`?"
         erklaerung: "Die Umwandlung ergibt still die Zahl 0. Prüfe Werte lieber mit `filter_var`."
@@ -492,9 +492,9 @@ abschnitte:
       - frage: "Warum setzt du keinen Dateinamen aus einer Nutzereingabe in einen Pfad?"
         erklaerung: "Mit `../` könnte jemand an Dateien außerhalb des Ordners kommen."
         antworten:
-          - { text: "Mit `../` kämen Fremde an andere Dateien.", richtig: true }
           - { text: "PHP kann keine Dateinamen verarbeiten.", richtig: false }
           - { text: "Dateinamen sind immer zu lang.", richtig: false }
+          - { text: "Mit `../` kämen Fremde an andere Dateien.", richtig: true }
     aufgaben:
       - typ: ausgabe_vorhersagen
         anweisung: Was gibt dieses Skript aus?
@@ -533,8 +533,8 @@ test:
     - frage: "Mit welchem Schlüsselwort gibt eine Funktion einen Wert zurück?"
       erklaerung: "`return` liefert den Wert an den Aufrufer."
       antworten:
-        - { text: "return", richtig: true }
         - { text: "send", richtig: false }
+        - { text: "return", richtig: true }
         - { text: "back", richtig: false }
     - frage: "Was heißt der Rückgabetyp einer Funktion, die nichts zurückgibt?"
       erklaerung: "`void` steht für „kein Rückgabewert“."
@@ -545,14 +545,14 @@ test:
     - frage: "Welche Zahl liefert `count([4, 8, 15])`?"
       erklaerung: "Das Array hat drei Einträge."
       antworten:
-        - { text: "3", richtig: true }
         - { text: "15", richtig: false }
         - { text: "27", richtig: false }
+        - { text: "3", richtig: true }
     - frage: "Welchen Index hat der erste Eintrag eines Arrays wie `[7, 8, 9]`?"
       erklaerung: "Die Zählung beginnt bei 0."
       antworten:
-        - { text: "0", richtig: true }
         - { text: "1", richtig: false }
+        - { text: "0", richtig: true }
         - { text: "-1", richtig: false }
     - frage: "Was passiert, wenn du auf einen nicht vorhandenen Array-Schlüssel zugreifst?"
       erklaerung: "PHP gibt eine Warnung aus und liefert `null`."
@@ -563,14 +563,14 @@ test:
     - frage: "Was liefert `array_sum([140, 150, 160])`?"
       erklaerung: "140 + 150 + 160 ergibt 450."
       antworten:
-        - { text: "450", richtig: true }
         - { text: "150", richtig: false }
         - { text: "3", richtig: false }
+        - { text: "450", richtig: true }
     - frage: "Was fällt bei `array_filter` im Ergebnis auf?"
       erklaerung: "`array_filter` behält die ursprünglichen Schlüssel. Mit `array_values` zählst du neu ab 0."
       antworten:
-        - { text: "Die alten Schlüssel bleiben erhalten.", richtig: true }
         - { text: "Die Schlüssel werden neu ab 0 gezählt.", richtig: false }
+        - { text: "Die alten Schlüssel bleiben erhalten.", richtig: true }
         - { text: "Es entsteht immer ein Text.", richtig: false }
     - frage: "Was ergibt `minutenZuStunden(\"abc\")` bei einem `int`-Parameter?"
       erklaerung: "Ein Text ohne Zahl kann nicht umgewandelt werden, PHP wirft einen `TypeError`."
@@ -581,14 +581,14 @@ test:
     - frage: "Was macht `declare(strict_types=1);`?"
       erklaerung: "Die Datei prüft Typen bei Funktionsaufrufen streng, ohne stille Umwandlung."
       antworten:
-        - { text: "Es schaltet die strenge Typprüfung für die Datei ein.", richtig: true }
         - { text: "Es lädt alle Klassen vorab.", richtig: false }
         - { text: "Es verbietet `echo`.", richtig: false }
+        - { text: "Es schaltet die strenge Typprüfung für die Datei ein.", richtig: true }
     - frage: "Was bedeutet `int|string` als Typ?"
       erklaerung: "Der senkrechte Strich bedeutet „eines von beiden“."
       antworten:
-        - { text: "ein `int` oder ein `string`", richtig: true }
         - { text: "ein `int` mit dem Wert „string“", richtig: false }
+        - { text: "ein `int` oder ein `string`", richtig: true }
         - { text: "beide gleichzeitig", richtig: false }
     - frage: "Wann läuft ein `finally`-Block?"
       erklaerung: "`finally` läuft immer."
@@ -599,14 +599,14 @@ test:
     - frage: "Was passiert seit PHP 8 bei `10 / 0`?"
       erklaerung: "PHP wirft einen `DivisionByZeroError`."
       antworten:
-        - { text: "Ein DivisionByZeroError wird geworfen.", richtig: true }
         - { text: "Das Ergebnis ist 0.", richtig: false }
         - { text: "Das Ergebnis ist `null`.", richtig: false }
+        - { text: "Ein DivisionByZeroError wird geworfen.", richtig: true }
     - frage: "Warum ist ein leerer `catch`-Block schlecht?"
       erklaerung: "Der Fehler verschwindet still und fällt erst später auf."
       antworten:
-        - { text: "Er verschluckt den Fehler.", richtig: true }
         - { text: "Er ist in PHP verboten.", richtig: false }
+        - { text: "Er verschluckt den Fehler.", richtig: true }
         - { text: "Er macht das Skript langsam.", richtig: false }
     - frage: "Womit prüfst du, ob ein Text eine ganze Zahl ist, ohne still auf 0 zu fallen?"
       erklaerung: "`filter_var` mit `FILTER_VALIDATE_INT` liefert `false`, wenn es keine ganze Zahl ist."
@@ -617,6 +617,6 @@ test:
     - frage: "Warum setzt du keinen Dateinamen aus einer Anfrage in einen Pfad?"
       erklaerung: "Mit `../` könnte jemand den erlaubten Ordner verlassen."
       antworten:
-        - { text: "Mit `../` kämen Fremde an andere Dateien.", richtig: true }
         - { text: "Dateinamen dürfen keine Buchstaben enthalten.", richtig: false }
         - { text: "PHP liest nur feste Dateinamen.", richtig: false }
+        - { text: "Mit `../` kämen Fremde an andere Dateien.", richtig: true }

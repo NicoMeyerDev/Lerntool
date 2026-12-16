@@ -538,3 +538,10 @@ Grundlage: `docs/NEUPLANUNG_2027.md`. Sie ergänzt die `CLAUDE.md`. Wo beide sic
 - **Projekttag:** Ein Token wird „gestohlen“, mit `curl.exe` benutzt, eingegrenzt, widerrufen und das Aufräumen als geplante Aufgabe eingerichtet. Danach werden Ausgaben und Job-Konstruktor auf Geheimnisse geprüft.
 - **Fehler beim Bau:** Eine Zeile mit Backtick am Anfang ohne Anführungszeichen ließ den Import scheitern. Der Test hat es gezeigt, behoben.
 - **Prüfung:** `quellenpruefer`: Runde 1 NACHBESSERN (9 kleine Punkte: Zuschreibung „laut Doku“, prune-expired-Wortlaut, Ausgabe-Methoden nur bei command/exec, withoutOverlapping bei Jobs, Accept-Header), Runde 2 FREIGABE; die Closure ohne Namen bei `onOneServer` ist wörtlich belegt. `reviewer`: Runde 1 ÜBERARBEITEN (fehlender `WochenberichtJob` im Projekttag, zu simple Ausgabe-Aufgaben, schwache Antwortoptionen, Test zu schwach auf Kapitel 5), Runde 2 FREIGABE.
+
+## 2026-12-16 – H1 Anzeigefehler aus dem manuellen Test
+
+- **#77:** Das Backend liefert die Lösung als Index (Ausgabe vorhersagen) oder als Zeilennummer ab 1 (Fehler finden). Das Frontend übersetzt sie in Text. Das Backend blieb unverändert, weil die API-Antwort genutzt wird, wie dokumentiert.
+- **#78:** Neue Komponente `InlineText` stellt nur Inline-Code in Backticks dar. Bewusst nicht der volle Markdown-Renderer, weil Fragen und Antworten kurz sind und keine Absätze, Listen oder Links brauchen.
+- **#79:** Ursache waren die Inhalte, nicht das Frontend: In Woche 1 bis 3 stand die richtige Antwort bei allen 90 Fragen an erster Stelle (alle anderen Dateien sind verteilt). Die Antworten wurden dort umsortiert (je ein Drittel auf Platz 1, 2, 3), Fragen und Antworten blieben unverändert. Der neue Test `test_antwortpositionen.py` verlangt für jede Lektion ab 10 Fragen höchstens 60 % an erster Stelle. Mischen im Frontend bleibt ein Wunsch im Backlog („Später“).
+- **Nicht angefasst:** #80 (Daten des Nutzers) und die Verbesserungsvorschläge #81 bis #86.
