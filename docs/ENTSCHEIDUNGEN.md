@@ -566,3 +566,13 @@ Grundlage: `docs/NEUPLANUNG_2027.md`. Sie ergänzt die `CLAUDE.md`. Wo beide sic
 - **„Als Nächstes“:** Das Frontend nutzt die Woche aus `GET /api/start/` (`woche.lektion_id`) und rechnet nichts selbst aus. Fehlt der Stand, wird keine Woche markiert.
 - **Alternative verworfen:** Eigener Endpunkt für den Stand. Mehr Aufrufe, doppelte Regel, kein Vorteil.
 - **Kompatibilität:** Die Felder sind neu und additiv, bestehende Felder bleiben unverändert.
+
+## 2026-12-16 – G14 Woche 23
+
+- **Inhalt:** Fünf Kapitel (Unit und Feature, erster Test und Datenbank, HTTP-Tests, Fakes, Sicherheitstests), Projekttag „Sicherheitstests schreiben“ (Bauteil `login-rollen-queue-wochenbericht`).
+- **Begriff „Integrationstest“:** Laravel kennt nur die Ordner `tests/Unit` und `tests/Feature`. Der Integrationstest wird im Text als Folgerung eingeordnet (mehrere echte Teile zusammen, in Laravel typischerweise ein Feature-Test) und nicht als Doku-Aussage dargestellt.
+- **Pest oder PHPUnit:** Die Beispiele zeigen PHPUnit-Klassen (`test_…`). Der Text nennt, dass Laravel beides unterstützt. Pest-Seiten sind keine zugelassene Quelle (`QUELLEN_PRAEFIXE`), deshalb steht nur die Laravel-Doku in den Quellen.
+- **Faustregeln gekennzeichnet:** „Vorbereiten, Ausführen, Prüfen“, die Gegenprobe und „zuerst der rote Test“ sind als Faustregel oder Folgerung markiert, nicht als Doku.
+- **Weitere Quelle:** OWASP Authorization Testing Automation Cheat Sheet. Es belegt nur das Prinzip, Zugriffsregeln automatisiert zu testen, nicht die Statuscodes oder IDOR. Die Codes stammen aus der Laravel-Doku (HTTP-Tests).
+- **Quellenprüfung:** Runde 1 NACHBESSERN (keine sachlichen Fehler), Runde 2 FREIGABE. Gestrichen oder als Folgerung gekennzeichnet: die Option `--filter` (nicht in der Testing-Doku, jetzt nur „Argumente werden an Pest oder PHPUnit weitergereicht“), die Aussage zum Accept-Header, die Reihenfolge Fake, Aktion, Prüfung, die Zeitreise für Tokens und Caches. Die Fakes stehen in den Doku-Seiten zu Queues, Events, Mail, Benachrichtigungen, Dateispeicher und HTTP-Client, nicht auf der Mocking-Seite; deshalb stehen diese Seiten in der Quellenliste.
+- **Review:** `reviewer` FREIGABE. Eingearbeitet: Beispielnamen aus den Wochen 19 und 20 (`SessionImported`, `CalculateLoadJob`), Faustregel zur Testdatenbank in `phpunit.xml`, Hinweis auf `git diff` bei der Gegenprobe. Die Ergänzungen nach der Quellenprüfung sind Kennzeichnungen als Folgerung oder Faustregel und Namen aus früheren Wochen, keine neuen Doku-Aussagen.

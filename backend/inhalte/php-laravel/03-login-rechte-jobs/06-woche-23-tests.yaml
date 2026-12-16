@@ -1,0 +1,716 @@
+titel: 'Woche 23: Unit-, Feature- und Integrationstests'
+zusammenfassung: 'Die siebte Woche der Stufe 3. Du baust die Testsuite aus. Du schreibst Tests für deine API, ersetzt
+  Jobs und Ereignisse durch Fakes und beweist mit Sicherheitstests, dass fremde Daten geschützt sind.'
+woche: 23
+ziel: Du kannst Unit- und Feature-Tests schreiben und ausführen, die Datenbank im Test zurücksetzen, API-Antworten
+  prüfen, Jobs und Ereignisse faken und Sicherheitsfälle (401, 403, 422, 429) als Tests festhalten.
+sinn: Ein Test sagt dir sofort, wenn eine Änderung etwas Altes kaputtmacht. Bei Zugriffsregeln ist das besonders
+  wichtig, denn ein vergessener Check fällt im normalen Gebrauch nicht auf. Ein Sicherheitstest hält fest, dass
+  fremde Daten geschützt bleiben.
+zeit: 5 Kapitel à 20 bis 30 Minuten, dazu der Projekttag am Freitag
+quellen:
+- titel: Laravel – Testing (Einstieg)
+  url: https://laravel.com/docs/13.x/testing
+- titel: Laravel – HTTP-Tests
+  url: https://laravel.com/docs/13.x/http-tests
+- titel: Laravel – Datenbank-Tests
+  url: https://laravel.com/docs/13.x/database-testing
+- titel: Laravel – Mocking
+  url: https://laravel.com/docs/13.x/mocking
+- titel: Laravel – Sanctum
+  url: https://laravel.com/docs/13.x/sanctum
+- titel: Laravel – Authentifizierung
+  url: https://laravel.com/docs/13.x/authentication
+- titel: Laravel – Eloquent-Factories
+  url: https://laravel.com/docs/13.x/eloquent-factories
+- titel: Laravel – Queues
+  url: https://laravel.com/docs/13.x/queues
+- titel: Laravel – Events
+  url: https://laravel.com/docs/13.x/events
+- titel: Laravel – Mail
+  url: https://laravel.com/docs/13.x/mail
+- titel: Laravel – Benachrichtigungen
+  url: https://laravel.com/docs/13.x/notifications
+- titel: Laravel – Dateispeicher
+  url: https://laravel.com/docs/13.x/filesystem
+- titel: Laravel – HTTP-Client
+  url: https://laravel.com/docs/13.x/http-client
+- titel: OWASP – Authorization Testing Automation Cheat Sheet
+  url: https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Testing_Automation_Cheat_Sheet.html
+projekttag:
+  titel: Sicherheitstests schreiben
+  bauteil: login-rollen-queue-wochenbericht
+  beschreibung: |
+    Du schreibst Tests, die beweisen, dass dein Login und deine Rechte halten. Alles läuft **nur auf deinem eigenen
+    Rechner** mit erfundenen Daten und einer eigenen Testdatenbank. Echte Spieler- oder Gesundheitsdaten gehören
+    nicht in Tests.
+
+    **Aufgabe 1 – Testumgebung prüfen:** Öffne `phpunit.xml` und prüfe, welche Datenbank die Tests nutzen. Sie darf
+    **nicht** deine Entwicklungsdaten oder gar eine echte Datenbank sein. Führe `php artisan test` aus. Alle
+    vorhandenen Tests sollen grün sein, bevor du neue schreibst.
+
+    **Aufgabe 2 – Gast abweisen:** Lege `php artisan make:test ZugriffTest` an. Schreibe einen Test, der ohne
+    Anmeldung `/api/me` mit `getJson` abruft und `assertUnauthorized()` erwartet (Woche 17).
+
+    **Aufgabe 3 – Falsche Rolle:** Lege mit Factories einen Spieler an. Rufe als dieser Spieler mit `actingAs` eine
+    Route auf, die nur Trainer nutzen dürfen, und erwarte `assertForbidden()` (Woche 18).
+
+    **Aufgabe 4 – Fremde Daten (IDOR):** Lege zwei Trainer mit je einem Team an. Der erste Trainer ruft das Team des
+    zweiten ab. Erwarte eine Ablehnung (zum Beispiel 403) und prüfe, dass im Body keine Daten des fremden Teams
+    stehen (Woche 18).
+
+    **Aufgabe 5 – Zu viele Versuche:** Schicke mehr Login-Versuche, als dein Limit erlaubt, und erwarte
+    `assertTooManyRequests()` (Woche 17).
+
+    **Aufgabe 6 – Ungültige Eingabe:** Schicke einen Request mit fehlenden oder falschen Feldern und erwarte
+    `assertUnprocessable()` mit `assertJsonValidationErrors(...)`.
+
+    **Aufgabe 7 – Gegenprobe:** Nimm die Policy-Prüfung oder die Middleware für kurze Zeit heraus. Der passende Test
+    muss jetzt **rot** werden. Setze die Prüfung wieder ein, der Test wird grün. Mit `git diff` siehst du, ob du alles zurückgestellt hast. Nur so weißt du, dass der Test
+    wirklich etwas prüft.
+
+    **Aufgabe 8 – Bericht und Aufräumen:** Schreibe eine Tabelle mit *Test*, *Was er schützt*, *Erwartung* und
+    *Lücke* (was ist noch nicht getestet?). Prüfe mit `git status`, dass keine Zugangsdaten, keine `.env` und keine
+    echten Daten in Dateien stehen.
+abschnitte:
+- titel: Warum testen? Unit und Feature
+  schwierigkeit: 1
+  inhalt: |
+    Ein Test ist Code, der prüft, ob anderer Code tut, was er soll. Ändert sich etwas, führst du die Tests aus und
+    siehst sofort, ob etwas kaputtgegangen ist. Ein Fehler, der nach einer Änderung zurückkommt, heißt
+    **Regression**.
+
+    **Zwei Arten laut Laravel-Doku:** Neue Projekte haben die Ordner `tests/Unit` und `tests/Feature`.
+
+    * **Unit-Test:** prüft einen sehr kleinen Teil des Codes, oft eine einzelne Methode. Laut Doku starten Tests im
+      Ordner `tests/Unit` die Anwendung nicht. Sie kommen deshalb weder an die Datenbank noch an andere Dienste des
+      Frameworks.
+    * **Feature-Test:** prüft einen größeren Teil, also mehrere Objekte im Zusammenspiel, bis hin zu einer
+      ganzen HTTP-Anfrage an einen JSON-Endpunkt. Laut Doku sollten die meisten deiner Tests Feature-Tests sein,
+      weil sie das meiste Vertrauen geben.
+
+    **Und der Integrationstest?** Den Begriff nutzt man oft für Tests, die mehrere echte Teile zusammen prüfen
+    (zum Beispiel Controller, Datenbank und Job). Einen eigenen Ordner dafür kennt Laravel nicht. **Folgerung:** Du
+    schreibst sie als Feature-Tests.
+
+    **Dein Projektschritt:** Du baust die Testsuite aus. Jeder Test hält eine Regel fest, die später nicht mehr
+    versehentlich brechen darf.
+
+    **Bild:** Ein Unit-Test prüft, ob eine einzelne Schraube passt. Ein Feature-Test ist die Probefahrt mit dem
+    ganzen Auto.
+  quiz:
+  - frage: In welchen Ordner gehört ein Test, der eine HTTP-Anfrage an deine API schickt?
+    erklaerung: Tests mit mehreren zusammenarbeitenden Teilen und HTTP-Anfragen sind Feature-Tests, sie liegen in `tests/Feature`.
+    antworten:
+    - text: '`tests/Unit`'
+      richtig: false
+    - text: '`tests/Feature`'
+      richtig: true
+    - text: '`app/Tests`'
+      richtig: false
+  - frage: Was gilt laut Doku für Tests in `tests/Unit`?
+    erklaerung: Sie starten die Anwendung nicht und haben deshalb keinen Zugriff auf Datenbank oder Framework-Dienste.
+    antworten:
+    - text: Sie laufen immer gegen die echte Datenbank
+      richtig: false
+    - text: Sie dürfen keine Methoden aufrufen
+      richtig: false
+    - text: Sie starten die Anwendung nicht
+      richtig: true
+  - frage: Was ist eine Regression?
+    erklaerung: Ein Fehler, der nach einer Änderung wieder auftritt.
+    antworten:
+    - text: Ein Fehler, der durch eine Änderung zurückkommt
+      richtig: true
+    - text: Ein Test, der immer grün bleibt, egal was passiert
+      richtig: false
+    - text: Ein Befehl, der die ganze Datenbank löscht
+      richtig: false
+  aufgaben:
+  - typ: begriff_finden
+    anweisung: Welches Wort ist gemeint?
+    erklaerung: Ein Feature-Test prüft mehrere Teile zusammen, auch eine ganze HTTP-Anfrage.
+    beschreibung: Ein Test, der mehrere Teile im Zusammenspiel prüft, bis hin zu einer ganzen HTTP-Anfrage.
+    begriff: Feature-Test
+    modus: auswahl
+    optionen:
+    - Unit-Test
+    - Seeder
+    - Feature-Test
+  - typ: ausgabe_vorhersagen
+    anweisung: Was gibt dieser Code aus? (Er ahmt nach, wie ein Test grün oder rot wird.)
+    erklaerung: '`summe(2, 3)` ist 5, die Erwartung stimmt, also „grün“.'
+    code: |-
+      function summe(int $a, int $b): int {
+          return $a + $b;
+      }
+      echo summe(2, 3) === 5 ? 'grün' : 'rot';
+    optionen:
+    - grün
+    - rot
+    - '5'
+    richtig: 0
+  - typ: fehler_finden
+    anweisung: Die Summe von 2 und 3 soll geprüft werden. Tippe die Zeile an, deren Erwartung falsch ist.
+    erklaerung: 2 + 3 ist 5. Die Erwartung 6 lässt den Test rot werden.
+    code:
+    - 'public function test_summe(): void'
+    - '{'
+    - '    $ergebnis = 2 + 3;'
+    - '    $this->assertSame(6, $ergebnis);'
+    - '}'
+    fehlerzeile: 4
+- titel: Der erste Test und die Datenbank
+  schwierigkeit: 1
+  inhalt: |
+    **Test anlegen:** Laut Doku erzeugt `php artisan make:test SpielerTest` einen Feature-Test. Mit der Option
+    `--unit` entsteht ein Unit-Test.
+
+    **Tests ausführen:** `php artisan test` startet alle Tests und zeigt grün oder rot. Zusätzliche Argumente reicht der
+    Befehl laut Doku an Pest oder PHPUnit weiter. Laravel unterstützt laut Doku sowohl **Pest** als auch **PHPUnit**. In
+    diesem Kurs sehen die Beispiele wie PHPUnit-Klassen aus: Methoden beginnen mit `test_`.
+
+    ```php
+    public function test_rechnen(): void
+    {
+        $this->assertSame(5, 2 + 3);
+    }
+    ```
+
+    **Eigene Testdatenbank:** Tests laufen mit einer eigenen Konfiguration. Die steht typischerweise in
+    `phpunit.xml`. Dort kannst du zum Beispiel eine andere Datenbank wählen. **Wichtig:** Tests dürfen nie gegen deine
+    echten Daten laufen. **Faustregel:** Prüfe `phpunit.xml`, bevor du `RefreshDatabase` einsetzt. Zeigt die
+    Testumgebung auf deine Entwicklungsdatenbank, können die Tests dort Daten gefährden.
+
+    **Datenbank zurücksetzen:** Mit `use RefreshDatabase;` in der Testklasse setzt Laravel die Datenbank zwischen den
+    Tests zurück (technisch läuft jeder Test in einer Transaktion). Jeder Test startet dadurch mit einem sauberen
+    Zustand.
+
+    **Testdaten per Factory:** Du erzeugst erfundene Daten, zum Beispiel `User::factory()->create()`.
+
+    * `create()` speichert das Modell in der Datenbank.
+    * `make()` baut es nur im Arbeitsspeicher.
+    * `count(3)` zusammen mit `create()` oder `make()` erzeugt drei Modelle auf einmal.
+
+    **Datenschutz:** Deine Testdaten sind erfunden. Echte Namen oder Gesundheitsdaten haben in Tests nichts zu
+    suchen.
+
+    **Typischer Fehler:** Ohne `RefreshDatabase` bleiben Daten aus einem Test liegen. Der nächste Test sieht sie und
+    wird unberechenbar.
+
+    **Bild:** Ein Labor, in dem nach jedem Versuch der Tisch abgeräumt wird. So beeinflusst ein Versuch den nächsten
+    nicht.
+  quiz:
+  - frage: Welcher Befehl führt deine Tests aus?
+    erklaerung: '`php artisan test` startet alle Tests.'
+    antworten:
+    - text: '`php artisan test`'
+      richtig: true
+    - text: '`php artisan serve`'
+      richtig: false
+    - text: '`php artisan migrate:fresh --seed`'
+      richtig: false
+  - frage: Wofür nutzt du `RefreshDatabase` in einer Testklasse?
+    erklaerung: Es setzt die Datenbank zwischen den Tests zurück, damit jeder Test sauber startet.
+    antworten:
+    - text: Um die echte Datenbank zu sichern
+      richtig: false
+    - text: Um Migrationen dauerhaft zu löschen
+      richtig: false
+    - text: Um die Datenbank zurückzusetzen
+      richtig: true
+  - frage: Was ist der Unterschied zwischen `create()` und `make()` bei einer Factory?
+    erklaerung: '`create()` speichert in der Datenbank, `make()` baut das Modell nur im Arbeitsspeicher.'
+    antworten:
+    - text: '`make()` speichert, `create()` nicht'
+      richtig: false
+    - text: '`create()` speichert, `make()` nicht'
+      richtig: true
+    - text: Es gibt keinen Unterschied
+      richtig: false
+  aufgaben:
+  - typ: begriff_finden
+    anweisung: Welches Wort ist gemeint?
+    erklaerung: Eine Factory erzeugt erfundene Testdaten für ein Modell.
+    beschreibung: Erzeugt erfundene Testdaten für ein Modell, zum Beispiel einen Benutzer.
+    begriff: Factory
+    modus: auswahl
+    optionen:
+    - Factory
+    - Policy
+    - Middleware
+  - typ: ausgabe_vorhersagen
+    anweisung: Was gibt dieser Code aus? (Er ahmt `make()` und `create()` nach.)
+    erklaerung: Erst nur im Speicher (wie `make()`), die Datenbank hat 0 Einträge. Dann gespeichert (wie `create()`), also 1. Ausgabe „01“.
+    code: |-
+      $datenbank = [];
+      $spieler = ['name' => 'Test'];
+      echo count($datenbank);
+      $datenbank[] = $spieler;
+      echo count($datenbank);
+    optionen:
+    - '10'
+    - '11'
+    - '01'
+    richtig: 2
+  - typ: code_puzzle
+    anweisung: Ordne die Zeilen der Testklasse in der richtigen Reihenfolge.
+    erklaerung: Erst die Klasse, dann der Rumpf, darin die Zeile mit `RefreshDatabase`, dann die schließende Klammer.
+    zeilen:
+    - class SpielerTest extends TestCase
+    - '{'
+    - '    use RefreshDatabase;'
+    - '}'
+    ablenker:
+    - php artisan migrate:fresh
+- titel: HTTP-Tests für deine API
+  schwierigkeit: 2
+  inhalt: |
+    Mit einem Feature-Test spielst du einen Client nach. Du schickst Anfragen an deine eigene App und prüfst die
+    Antwort.
+
+    **JSON-Anfragen laut Doku:** `getJson`, `postJson`, `putJson`, `deleteJson` schicken die Anfrage mit
+    JSON-Kopfzeilen. **Folgerung aus der Doku:** Die
+    `auth`-Middleware leitet nicht angemeldete Nutzer auf die Login-Route um, und ob Laravel mit JSON oder mit einer
+    Seite antwortet, richtet sich nach dem Header `Accept` (Woche 22). Mit `getJson` setzt der Test diesen Header
+    und bekommt die JSON-Antwort.
+
+    **Antwort prüfen:**
+
+    * `assertOk()` (200), `assertCreated()` (201), `assertNotFound()` (404)
+    * `assertUnauthorized()` (401): nicht angemeldet
+    * `assertForbidden()` (403): angemeldet, aber nicht erlaubt (Woche 18)
+    * `assertUnprocessable()` (422): Validierung ist durchgefallen
+    * `assertJsonPath('data.name', 'Mia')` prüft einen einzelnen Wert in der Antwort
+    * `assertJsonValidationErrors(['name'])` prüft, dass es für das Feld einen Validierungsfehler gibt
+
+    **Anmelden im Test:** `$this->actingAs($user)` tut so, als wäre der Nutzer angemeldet. Mit Sanctum-Tokens nutzt du
+    laut Sanctum-Doku `Sanctum::actingAs($user, ['spieler:lesen'])` und legst fest, welche Fähigkeiten (`abilities`)
+    das Token hat (Woche 17).
+
+    ```php
+    public function test_spieler_liste(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->getJson('/api/spieler')
+            ->assertOk();
+    }
+    ```
+
+    **Faustregel:** Ein Test hat drei Teile: **Vorbereiten** (Daten anlegen), **Ausführen** (Anfrage schicken),
+    **Prüfen** (Antwort bewerten). Das ist eine übliche Regel, kein Pflichtteil der Doku.
+
+    **Typischer Fehler:** Der Test erwartet das Falsche, zum Beispiel `assertOk()` für einen Gast. Dann ist der
+    Test grün, obwohl die Absicherung fehlt oder die Erwartung gar nicht dem Ziel entspricht.
+
+    **Bild:** Ein Prüfer, der an der Tür klopft und aufschreibt, was ihm geantwortet wird.
+  quiz:
+  - frage: Welche Methode schickt eine GET-Anfrage mit JSON-Kopfzeilen?
+    erklaerung: '`getJson` schickt eine GET-Anfrage mit JSON-Kopfzeilen.'
+    antworten:
+    - text: '`postJson`'
+      richtig: false
+    - text: '`assertOk`'
+      richtig: false
+    - text: '`getJson`'
+      richtig: true
+  - frage: Welche Prüfung erwartet „nicht angemeldet“?
+    erklaerung: 401 steht für nicht angemeldet, dafür gibt es `assertUnauthorized()`.
+    antworten:
+    - text: '`assertUnauthorized()`'
+      richtig: true
+    - text: '`assertForbidden()`'
+      richtig: false
+    - text: '`assertCreated()`'
+      richtig: false
+  - frage: Wie meldest du im Test einen Nutzer an?
+    erklaerung: Mit `$this->actingAs($user)`.
+    antworten:
+    - text: '`$this->login($user)`'
+      richtig: false
+    - text: '`$this->actingAs($user)`'
+      richtig: true
+    - text: '`$this->Auth($user)`'
+      richtig: false
+  aufgaben:
+  - typ: begriff_finden
+    anweisung: Welches Wort ist gemeint?
+    erklaerung: 403 heißt „angemeldet, aber nicht erlaubt“, dafür steht `assertForbidden`.
+    beschreibung: Prüft, dass die Antwort 403 ist, also angemeldet, aber nicht erlaubt.
+    begriff: assertForbidden
+    modus: auswahl
+    optionen:
+    - assertUnauthorized
+    - assertNotFound
+    - assertForbidden
+  - typ: ausgabe_vorhersagen
+    anweisung: Was gibt dieser Code aus? (Er ordnet Prüfmethoden ihren Statuscodes zu.)
+    erklaerung: '`assertCreated` steht für 201.'
+    code: |-
+      $codes = ['assertOk' => 200, 'assertCreated' => 201, 'assertUnauthorized' => 401];
+      echo $codes['assertCreated'];
+    optionen:
+    - '200'
+    - '201'
+    - '401'
+    richtig: 1
+  - typ: fehler_finden
+    anweisung: Ein Gast soll abgewiesen werden. Tippe die Zeile an, deren Erwartung dazu nicht passt.
+    erklaerung: Ein Gast hat keinen Zugang. Passend wäre `assertUnauthorized()`. `assertOk()` würde einen Zugang bestätigen.
+    code:
+    - 'public function test_gast_wird_abgewiesen(): void'
+    - '{'
+    - '    $antwort = $this->getJson(''/api/spieler'');'
+    - '    $antwort->assertOk();'
+    - '}'
+    fehlerzeile: 4
+- titel: Fakes für Jobs, Ereignisse, Cache und Zeit
+  schwierigkeit: 2
+  inhalt: |
+    Ein Test soll nicht wirklich E-Mails verschicken, externe Dienste anrufen oder einen Job starten. Dafür gibt es
+    **Fakes**: Sie ersetzen die echte Arbeit und zeichnen nur auf, was passiert wäre.
+
+    **Typische Fakes laut Doku:**
+
+    * `Queue::fake()` stellt Jobs nicht wirklich in die Warteschlange, sondern merkt sie sich.
+      Danach prüfst du mit `Queue::assertPushed(CalculateLoadJob::class)` (Queues, Woche 20).
+    * `Event::fake()` und `Event::assertDispatched(SessionImported::class)` (Ereignisse, Woche 19).
+    * `Mail::fake()`, `Notification::fake()`, `Storage::fake('public')`.
+    * `Http::fake()` ersetzt Aufrufe an externe Web-Dienste durch erfundene Antworten.
+
+    **Reihenfolge (Folgerung):** Erst `Queue::fake()`, dann die Aktion, dann die Prüfung. Wer den Fake zu spät aufruft,
+    hat nichts aufgezeichnet.
+
+    ```php
+    public function test_bericht_wird_eingereiht(): void
+    {
+        Queue::fake();
+
+        $this->postJson('/api/berichte')->assertCreated();
+
+        Queue::assertPushed(WochenberichtJob::class);
+    }
+    ```
+
+    **Was der Fake nicht prüft (Folgerung):** Er zeigt nur, dass der Job eingereiht wurde. Was im Job passiert, testest du
+    getrennt, zum Beispiel indem du den Job direkt ausführst.
+
+    **Zeit im Test:** Laut Doku verschiebt `$this->travel(2)->days();` die Uhr um zwei Tage. **Folgerung:** Damit kannst du
+    prüfen, ob ein Token (Woche 17) oder ein Cache-Eintrag (Woche 21) nach Ablauf nicht mehr gilt, sofern die Ablaufzeit
+    von der Laravel-Uhr abhängt. Mit `$this->travelBack();` stellst
+    du die Zeit zurück.
+
+    **Typischer Fehler:** Echte Dienste im Test aufrufen. Der Test wird langsam, hängt vom Netz ab und kann echte
+    Daten senden.
+
+    **Bild:** Eine Generalprobe mit Statisten. Alles läuft wie echt, aber niemand wird wirklich angerufen.
+  quiz:
+  - frage: Was bewirkt `Queue::fake()`?
+    erklaerung: Jobs werden nicht ausgeführt, sondern nur aufgezeichnet. Danach prüfst du mit `assertPushed`.
+    antworten:
+    - text: Jobs werden schneller ausgeführt
+      richtig: false
+    - text: Jobs werden gelöscht, ohne Spur
+      richtig: false
+    - text: Jobs werden nur aufgezeichnet
+      richtig: true
+  - frage: Welche Prüfung nutzt du nach `Queue::fake()`, um zu sehen, ob ein Job eingereiht wurde?
+    erklaerung: '`Queue::assertPushed(MeinJob::class)` prüft, ob der Job eingereiht wurde.'
+    antworten:
+    - text: '`Queue::assertPushed(MeinJob::class)`'
+      richtig: true
+    - text: '`Queue::flush()`'
+      richtig: false
+    - text: '`Queue::work(MeinJob::class)`'
+      richtig: false
+  - frage: Wie simulierst du im Test, dass zwei Tage vergangen sind?
+    erklaerung: Mit `$this->travel(2)->days();`.
+    antworten:
+    - text: '`sleep(172800)`'
+      richtig: false
+    - text: '`$this->travel(2)->days();`'
+      richtig: true
+    - text: '`Cache::forget(''zeit'')`'
+      richtig: false
+  aufgaben:
+  - typ: begriff_finden
+    anweisung: Welches Wort ist gemeint?
+    erklaerung: Ein Fake ersetzt die echte Arbeit und zeichnet nur auf, was passiert wäre.
+    beschreibung: Ein Ersatz, der die echte Arbeit nicht ausführt und nur aufzeichnet, was aufgerufen wurde.
+    begriff: Fake
+    modus: auswahl
+    optionen:
+    - Seeder
+    - Fake
+    - Gate
+  - typ: ausgabe_vorhersagen
+    anweisung: 'Was gibt dieser Code aus? (Er ahmt `Queue::fake()` nach: Aufrufe werden nur aufgezeichnet.)'
+    erklaerung: Der Ersatz zeichnet jeden Aufruf auf. Zwei Aufrufe, also 2. Ausgeführt wurde nichts.
+    code: |-
+      $aufgezeichnet = [];
+      $fakeQueue = function (string $job) use (&$aufgezeichnet) {
+          $aufgezeichnet[] = $job;
+      };
+      $fakeQueue('Bericht');
+      $fakeQueue('Bericht');
+      echo count($aufgezeichnet);
+    optionen:
+    - '0'
+    - '1'
+    - '2'
+    richtig: 2
+  - typ: fehler_finden
+    anweisung: Der Test prüft, ob ein Job eingereiht wurde. Tippe die Zeile an, die zu spät steht.
+    erklaerung: '`Queue::fake()` muss vor der Aktion stehen. Sonst hat der Fake nichts aufgezeichnet.'
+    code:
+    - 'public function test_bericht_wird_eingereiht(): void'
+    - '{'
+    - '    $this->postJson(''/api/berichte'');'
+    - '    Queue::fake();'
+    - '    Queue::assertPushed(WochenberichtJob::class);'
+    - '}'
+    fehlerzeile: 4
+- titel: Sicherheitstests schreiben
+  schwierigkeit: 3
+  inhalt: |
+    Ein Sicherheitstest ist ein ganz normaler Feature-Test. Er beweist aber, dass etwas **nicht** geht: Ein Gast kommt
+    nicht hinein, ein fremder Nutzer sieht nichts Fremdes. Solche Tests nennt man auch **negative Tests**.
+
+    **Fünf Standardfälle für deine API:**
+
+    1. **Ohne Anmeldung:** Die Antwort ist 401 (Woche 17).
+    2. **Falsche Rolle:** Die Antwort ist 403 (Policies, Woche 18).
+    3. **Fremde Daten (IDOR):** Ein Nutzer ruft Daten ab, die einem anderen gehören. Er bekommt eine Ablehnung
+       (je nach deinem Entwurf 403 oder 404), nie die fremden Daten (Woche 18).
+    4. **Ungültige Eingabe:** Die Antwort ist 422 mit Validierungsfehlern.
+    5. **Zu viele Versuche:** Die Antwort ist 429 (Rate Limiting, Woche 17). Dafür gibt es `assertTooManyRequests()`.
+
+    ```php
+    public function test_trainer_sieht_fremdes_team_nicht(): void
+    {
+        $trainer = User::factory()->create();
+        $fremdesTeam = Team::factory()->create();
+
+        $this->actingAs($trainer)
+            ->getJson("/api/teams/{$fremdesTeam->id}")
+            ->assertForbidden();
+    }
+    ```
+
+    **Gegenprobe (Folgerung):** Ein Test, der nie rot werden kann, schützt nichts. Nimm die Prüfung (Policy oder
+    Middleware) kurz heraus. Der Test muss jetzt scheitern. Setze sie wieder ein, er wird grün.
+
+    **Fehler gefunden?** Schreibe zuerst einen Test, der den Fehler sichtbar macht (rot). Dann behebst du ihn, bis der
+    Test grün ist. So wird aus dem Fund eine **Regressionssicherung**, die den Fehler nicht zurückkommen lässt.
+
+    **Grenzen:** Tests beweisen nur, was sie prüfen. Sie ersetzen kein Nachdenken über Rechte und keine Durchsicht
+    des Codes. Faustregel: Teste die Regeln, die wehtun würden, wenn sie brächen.
+
+    **Datenschutz:** Tests brauchen erfundene Daten, keine echten Spieler- oder Gesundheitsdaten. Tests laufen nie
+    gegen die Produktionsdatenbank.
+
+    **Bild:** Ein Einbruchstest auf dem eigenen Grundstück: Du probierst, ob die Tür wirklich zu ist, und hältst die
+    Antwort schriftlich fest.
+  quiz:
+  - frage: Was erwartest du, wenn Trainer A die Daten des Teams von Trainer B abruft?
+    erklaerung: Eine Ablehnung, zum Beispiel 403. Auf keinen Fall bekommt er die fremden Daten.
+    antworten:
+    - text: Eine Ablehnung, zum Beispiel 403
+      richtig: true
+    - text: 200 mit den Daten des fremden Teams
+      richtig: false
+    - text: 500, weil das Team fehlt
+      richtig: false
+  - frage: Was machst du zuerst, wenn du einen Fehler in der Rechteprüfung gefunden hast?
+    erklaerung: Du schreibst einen Test, der den Fehler zeigt. Er ist rot, bis der Fehler behoben ist.
+    antworten:
+    - text: Den Code ändern und hoffen, dass es klappt
+      richtig: false
+    - text: Alle Tests vorsichtshalber löschen
+      richtig: false
+    - text: Einen Test schreiben, der ihn zeigt
+      richtig: true
+  - frage: Welche Antwort erwartest du bei zu vielen Login-Versuchen?
+    erklaerung: 429 steht für zu viele Anfragen. Dafür gibt es `assertTooManyRequests()`.
+    antworten:
+    - text: '429'
+      richtig: true
+    - text: '201'
+      richtig: false
+    - text: '301'
+      richtig: false
+  aufgaben:
+  - typ: begriff_finden
+    anweisung: Welches Wort ist gemeint?
+    erklaerung: IDOR heißt Zugriff auf fremde Daten, nur weil die ID geändert wurde und eine Prüfung fehlt.
+    beschreibung: Zugriff auf fremde Daten, weil nur die ID geändert wurde und niemand die Berechtigung prüft.
+    begriff: IDOR
+    modus: auswahl
+    optionen:
+    - CSRF
+    - IDOR
+    - Cron
+  - typ: ausgabe_vorhersagen
+    anweisung: Was gibt dieser Code aus? (Er ahmt die Prüfung „gehört das Team dem Nutzer?“ nach.)
+    erklaerung: Nutzer 7 ist nicht der Besitzer 9, also kommt die Ablehnung 403.
+    code: |-
+      function abrufen(int $nutzerId, int $besitzerId): int {
+          return $nutzerId === $besitzerId ? 200 : 403;
+      }
+      echo abrufen(7, 9);
+    optionen:
+    - '200'
+    - '404'
+    - '403'
+    richtig: 2
+  - typ: code_puzzle
+    anweisung: Ordne die Zeilen des Sicherheitstests in der richtigen Reihenfolge.
+    erklaerung: Erst die Methode, dann die Klammer, dann die Anfrage ohne Anmeldung, dann die Prüfung auf 401, dann die schließende Klammer.
+    zeilen:
+    - 'public function test_gast_wird_abgewiesen(): void'
+    - '{'
+    - '    $this->getJson(''/api/spieler'')'
+    - '        ->assertUnauthorized();'
+    - '}'
+    ablenker:
+    - '        ->assertOk();'
+test:
+  zeitlimit_minuten: 30
+  fragen:
+  - frage: Was gilt laut Doku für Tests in `tests/Unit`?
+    erklaerung: Sie starten die Anwendung nicht und haben keinen Zugriff auf Datenbank oder Framework-Dienste.
+    antworten:
+    - text: Sie starten die Anwendung nicht
+      richtig: true
+    - text: Sie sind für ganze HTTP-Anfragen gedacht
+      richtig: false
+    - text: Sie laufen nur auf dem Server
+      richtig: false
+  - frage: Wohin gehört ein Test, der eine HTTP-Anfrage an die API schickt?
+    erklaerung: In `tests/Feature`.
+    antworten:
+    - text: '`tests/Unit`'
+      richtig: false
+    - text: '`tests/Feature`'
+      richtig: true
+    - text: '`routes/console.php`'
+      richtig: false
+  - frage: Welcher Befehl führt die Tests aus?
+    erklaerung: '`php artisan test`.'
+    antworten:
+    - text: '`php artisan schedule:work`'
+      richtig: false
+    - text: '`php artisan queue:work`'
+      richtig: false
+    - text: '`php artisan test`'
+      richtig: true
+  - frage: Was ist eine Regression?
+    erklaerung: Ein Fehler, der nach einer Änderung wieder auftritt.
+    antworten:
+    - text: Ein Fehler, der zurückkehrt
+      richtig: true
+    - text: Ein besonders schneller und kurzer Test
+      richtig: false
+    - text: Ein Fehler in der Datenbankverbindung
+      richtig: false
+  - frage: Wofür ist `RefreshDatabase` da?
+    erklaerung: Es setzt die Datenbank zwischen den Tests zurück.
+    antworten:
+    - text: Es sichert die Produktionsdatenbank
+      richtig: false
+    - text: Es setzt die Datenbank zurück
+      richtig: true
+    - text: Es startet den Scheduler
+      richtig: false
+  - frage: Was macht `User::factory()->make()`?
+    erklaerung: Es baut das Modell nur im Arbeitsspeicher, ohne es zu speichern.
+    antworten:
+    - text: Es löscht alle Benutzer aus der Datenbank
+      richtig: false
+    - text: Es speichert den Benutzer in der Datenbank
+      richtig: false
+    - text: Es baut ihn nur im Speicher
+      richtig: true
+  - frage: Welche Methode schickt eine POST-Anfrage mit JSON-Kopfzeilen?
+    erklaerung: '`postJson`.'
+    antworten:
+    - text: '`postJson`'
+      richtig: true
+    - text: '`assertJson`'
+      richtig: false
+    - text: '`getJson`'
+      richtig: false
+  - frage: Welche Prüfung steht für „angemeldet, aber nicht erlaubt“?
+    erklaerung: 403, dafür gibt es `assertForbidden()`.
+    antworten:
+    - text: '`assertUnauthorized()`'
+      richtig: false
+    - text: '`assertForbidden()`'
+      richtig: true
+    - text: '`assertCreated()`'
+      richtig: false
+  - frage: Wie meldest du einen Nutzer mit einem Sanctum-Token und bestimmten Fähigkeiten im Test an?
+    erklaerung: Mit `Sanctum::actingAs($user, ['spieler:lesen'])` legst du die Fähigkeiten fest.
+    antworten:
+    - text: '`$this->token($user)`'
+      richtig: false
+    - text: '`Sanctum::login($user)`'
+      richtig: false
+    - text: '`Sanctum::actingAs($user, [''spieler:lesen''])`'
+      richtig: true
+  - frage: Was zeichnet `Queue::fake()` auf?
+    erklaerung: Welche Jobs eingereiht worden wären. Ausgeführt werden sie nicht.
+    antworten:
+    - text: Welche Jobs eingereiht wurden
+      richtig: true
+    - text: Welche Tabellen es gibt
+      richtig: false
+    - text: Welche Tokens abgelaufen sind
+      richtig: false
+  - frage: In welcher Reihenfolge arbeitest du mit einem Fake?
+    erklaerung: Erst den Fake einschalten, dann die Aktion ausführen, dann prüfen.
+    antworten:
+    - text: Erst prüfen, dann die Aktion, dann der Fake
+      richtig: false
+    - text: Erst die Aktion, dann der Fake, dann prüfen
+      richtig: false
+    - text: Erst der Fake, dann die Aktion, dann prüfen
+      richtig: true
+  - frage: Wie prüfst du im Test, was nach zwei Tagen passiert?
+    erklaerung: Mit `$this->travel(2)->days();` verschiebst du die Uhr.
+    antworten:
+    - text: '`$this->travel(2)->days();`'
+      richtig: true
+    - text: '`sleep(172800);`'
+      richtig: false
+    - text: '`Queue::fake();`'
+      richtig: false
+  - frage: Ein Trainer ruft das Team eines anderen Trainers ab. Was erwartet dein Sicherheitstest?
+    erklaerung: Eine Ablehnung, zum Beispiel 403. Die fremden Daten dürfen nicht herauskommen.
+    antworten:
+    - text: 200 mit den fremden Daten
+      richtig: false
+    - text: Eine Ablehnung, etwa 403
+      richtig: true
+    - text: Eine leere Seite mit 500
+      richtig: false
+  - frage: Was machst du mit der Gegenprobe?
+    erklaerung: Du nimmst die Prüfung kurz heraus. Der Test muss dann rot werden, sonst schützt er nichts.
+    antworten:
+    - text: Du machst den Test dadurch schneller
+      richtig: false
+    - text: Du löschst den Test, sobald er rot wird
+      richtig: false
+    - text: Du prüfst, dass er ohne Absicherung scheitert
+      richtig: true
+  - frage: Welche Daten gehören in einen Test?
+    erklaerung: Erfundene Daten. Echte Spieler- oder Gesundheitsdaten haben in Tests nichts zu suchen.
+    antworten:
+    - text: Ein Auszug aus der Produktionsdatenbank
+      richtig: false
+    - text: Erfundene Daten aus Factories
+      richtig: true
+    - text: Die echten Daten der Spieler
+      richtig: false
