@@ -1,0 +1,673 @@
+titel: 'Woche 21: Caching'
+zusammenfassung: Die fünfte Woche der Stufe 3. Du speicherst Wochenwerte zwischen und lernst, warum ein Cache
+  ohne sauberen Schlüssel fremde Daten zeigen kann.
+woche: 21
+ziel: Du kannst Werte in den Cache schreiben und lesen, Wochenwerte mit `remember` zwischenspeichern, Einträge
+  gezielt entfernen und einen Cache-Schlüssel so bauen, dass er nie fremde Daten ausliefert.
+sinn: Ein Cache macht Antworten schnell, aber er merkt sich genau das, was zuerst hineingelegt wurde. Ohne
+  sauberen Schlüssel sieht ein Spieler die Werte eines anderen. Das ist eine Sicherheitslücke, kein Schönheitsfehler.
+zeit: 5 Kapitel à 20 bis 30 Minuten, dazu der Projekttag am Freitag
+quellen:
+- titel: Laravel – Cache
+  url: https://laravel.com/docs/13.x/cache
+- titel: Laravel – Konfiguration (Umgebungsvariablen)
+  url: https://laravel.com/docs/13.x/configuration
+- titel: Laravel – Queues
+  url: https://laravel.com/docs/13.x/queues
+- titel: Laravel – Autorisierung
+  url: https://laravel.com/docs/13.x/authorization
+- titel: OWASP Top 10 – A01 Broken Access Control
+  url: https://owasp.org/Top10/A01_2021-Broken_Access_Control/
+projekttag:
+  titel: Cache, der fremde Daten zeigt
+  bauteil: login-rollen-queue-wochenbericht
+  beschreibung: |
+    Du prüfst, ob dein Cache fremde Daten ausliefern kann. Alles läuft **nur auf deinem eigenen
+    Rechner** mit erfundenen Daten. Unter Windows PowerShell schreibst du `curl.exe`.
+
+    **Aufgabe 1 – Tabelle prüfen:** Stelle sicher, dass die Tabelle `cache` existiert
+    (`php artisan migrate:status`). Fehlt sie, erzeuge sie wie in Kapitel 1 und führe
+    `php artisan migrate` aus.
+
+    **Aufgabe 2 – Wochenwerte zwischenspeichern:** Der Endpunkt für die Wochenbelastung eines Spielers
+    nutzt `Cache::remember` mit einer Stunde Laufzeit (Kapitel 3). Baue **vorübergehend** einen
+    absichtlich schlechten Schlüssel ein: `'wochenlast'`, ohne Spieler-ID.
+
+    **Aufgabe 3 – Fremde Daten sehen:** Lege zwei erfundene Spieler an (Anna und Ben) und melde dich mit den
+    Tokens aus Woche 17 an. Rufe die Wochenbelastung zuerst als Anna ab, danach als Ben. Schau dir an, welche
+    Werte Ben bekommt. Notiere, warum das passiert.
+
+    **Aufgabe 4 – Reparieren:** Baue den Schlüssel so um, dass die Spieler-ID und die Kalenderwoche darin
+    stehen (Kapitel 5). Ruf die Abrufe erneut ab. Ben darf jetzt nur seine eigenen Werte sehen. Prüfe außerdem,
+    dass `Gate::authorize` **vor** dem Cache-Zugriff steht.
+
+    **Aufgabe 5 – Aktuell halten:** Baue den Schlüssel in einer gemeinsamen Hilfsfunktion (zum Beispiel
+    `wochenlastSchluessel($spielerId, $woche)`), die Controller und Job nutzen. Der Job `CalculateLoadJob`
+    aus Woche 20 leitet die Woche aus dem Datum der importierten Einheit ab und entfernt am Ende mit
+    `Cache::forget` genau den Eintrag des betroffenen Spielers. Importiere eine erfundene Einheit und prüfe, dass
+    die Wochenwerte danach neu berechnet werden. Nutze kein `Cache::flush()`.
+
+    **Aufgabe 6 – Bericht:** Schreibe eine Tabelle mit *Befund*, *Ort*, *Schwere* (hoch, mittel, niedrig) und
+    *Maßnahme*. Prüfe auch: Steht in einem Cache-Wert etwas, das dort nicht hingehört (Passwörter, Tokens,
+    Belastungswerte, die als Gesundheitsdaten gelten können und der Aufrufer nicht sehen darf)? Teilen sich mehrere Anwendungen denselben Cache?
+
+    **Aufgabe 7 – Aufräumen:** Entferne deine Test-Einträge mit `Cache::forget`. Prüfe mit `git status`, dass
+    keine Zugangsdaten in Dateien stehen.
+abschnitte:
+- titel: Warum zwischenspeichern?
+  schwierigkeit: 1
+  inhalt: |
+    Manche Werte sind teuer zu berechnen: die Belastung eines Spielers für eine ganze Woche, zusammengesetzt
+    aus vielen Einheiten. Fragt der Trainer sie zehnmal ab, rechnest du zehnmal dasselbe. Ein **Cache**
+    (Zwischenspeicher) legt das Ergebnis einmal ab und liefert es danach direkt aus.
+
+    **Der Ablauf:**
+
+    1. Die Anwendung schaut im Cache nach dem Wert.
+    2. Ist er da, wird er sofort zurückgegeben.
+    3. Fehlt er, wird er berechnet, im Cache abgelegt und zurückgegeben.
+
+    **Was Laravel mitbringt:** Laut Doku bietet Laravel eine einheitliche Schnittstelle für verschiedene
+    Speicher. Die Einstellungen stehen in `config/cache.php`. Die Doku nennt unter anderem diese Treiber:
+
+    * `database`: Laut Doku der Standard. Die Werte liegen serialisiert in einer Datenbanktabelle.
+    * `redis` und `memcached`: eigene Cache-Server.
+    * `file`: ein dateibasierter Treiber.
+    * `array` und `null`: laut Doku praktisch für automatische Tests.
+
+    **Die Tabelle für `database`:** Normalerweise liegt sie schon in der Migration
+    `0001_01_01_000001_create_cache_table.php`. Fehlt sie, erzeugst du sie so:
+
+    ```
+    php artisan make:cache-table
+    php artisan migrate
+    ```
+
+    **Dein Projektschritt:** Die Wochenwerte eines Spielers werden zwischengespeichert, damit nicht jede
+    Abfrage neu rechnet.
+
+    **Bild:** Ein Spickzettel am Rand des Heftes. Statt die Aufgabe neu zu rechnen, liest du das Ergebnis ab.
+    Der Zettel stimmt aber nur, solange sich die Aufgabe nicht geändert hat.
+  quiz:
+  - frage: Wofür ist ein Cache gedacht?
+    erklaerung: Ein Cache legt ein Ergebnis ab, damit es nicht jedes Mal neu berechnet werden muss.
+    antworten:
+    - text: Zugriffe auf Routen prüfen
+      richtig: false
+    - text: Berechnete Werte bereithalten
+      richtig: true
+    - text: Passwörter sicher hashen
+      richtig: false
+  - frage: Welcher Treiber ist laut Doku der Standard?
+    erklaerung: Laut Doku ist Laravel standardmäßig auf den Treiber `database` eingestellt.
+    antworten:
+    - text: '`database`'
+      richtig: true
+    - text: '`redis`'
+      richtig: false
+    - text: '`null`'
+      richtig: false
+  - frage: Welcher Befehl erzeugt die Tabelle für den Treiber `database`, falls sie fehlt?
+    erklaerung: '`php artisan make:cache-table`, danach `php artisan migrate`.'
+    antworten:
+    - text: '`php artisan make:queue-table`'
+      richtig: false
+    - text: '`php artisan make:session-table`'
+      richtig: false
+    - text: '`php artisan make:cache-table`'
+      richtig: true
+  aufgaben:
+  - typ: begriff_finden
+    anweisung: Welches Wort ist gemeint?
+    erklaerung: Ein Cache ist ein Zwischenspeicher für bereits berechnete Werte.
+    beschreibung: Ein Zwischenspeicher, der schon berechnete Werte für spätere Zugriffe bereithält.
+    begriff: Cache
+    modus: auswahl
+    optionen:
+    - Worker
+    - Cache
+    - Policy
+  - typ: ausgabe_vorhersagen
+    anweisung: Was gibt dieser Code aus?
+    erklaerung: Der Schlüssel `woche-1` existiert, deshalb wird 42 ausgegeben. Der Wert hinter `??` bleibt unbenutzt.
+    code: |-
+      $cache = ['woche-1' => 42];
+      echo $cache['woche-1'] ?? 'leer';
+    optionen:
+    - '42'
+    - leer
+    - woche-1
+    richtig: 0
+  - typ: code_puzzle
+    anweisung: Ordne die Zeilen in der richtigen Reihenfolge.
+    erklaerung: Erst die Tabelle erzeugen, dann die Migration ausführen.
+    zeilen:
+    - php artisan make:cache-table
+    - php artisan migrate
+    ablenker:
+    - php artisan queue:work
+- titel: Werte schreiben und lesen
+  schwierigkeit: 1
+  inhalt: |
+    Du erreichst den Cache über die Fassade `Cache`:
+
+    ```php
+    use Illuminate\Support\Facades\Cache;
+
+    Cache::put('wochenlast', 120, 3600);   // 3600 Sekunden
+    $wert = Cache::get('wochenlast');       // 120
+    ```
+
+    **Die wichtigsten Methoden laut Doku:**
+
+    * `Cache::get('key')` liefert den Wert. Fehlt er, kommt `null` zurück. Als zweites Argument gibst du einen
+      Standardwert an.
+    * `Cache::has('key')` prüft, ob ein Eintrag vorhanden ist. Ist der Wert `null`, liefert es `false`.
+    * `Cache::put('key', $wert, $sekunden)` speichert einen Wert. Statt Sekunden kannst du einen Zeitpunkt
+      angeben, zum Beispiel `now()->plus(minutes: 10)`. Ohne Zeitangabe bleibt der Eintrag laut Doku
+      unbegrenzt.
+    * **Achtung:** Ist die Zeit `0` oder negativ, wird der Eintrag laut Doku entfernt statt gespeichert.
+    * `Cache::add('key', $wert, $sekunden)` speichert nur, wenn der Eintrag noch **fehlt**. Es gibt `true` oder
+      `false` zurück und ist laut Doku eine atomare Operation.
+    * `Cache::forever('key', $wert)` speichert ohne Ablauf. Du musst den Eintrag mit `forget` selbst entfernen.
+    * `Cache::forget('key')` entfernt einen Eintrag.
+    * `Cache::pull('key')` liest einen Wert und entfernt ihn im selben Schritt.
+
+    **Typischer Fehler:** `Cache::get` ohne Prüfung weiterzuverwenden. Fehlt der Eintrag, ist das Ergebnis `null`,
+    und ein Zugriff wie `$wert->summe` schlägt fehl.
+
+    **Merkhilfe:** `put` überschreibt, `add` nur bei Fehlen, `forget` räumt auf.
+
+    **Bild:** Ein Schließfach. Du wählst die Nummer (den Schlüssel), legst etwas hinein und holst es später
+    wieder ab.
+  quiz:
+  - frage: Was liefert `Cache::get('key')`, wenn der Eintrag fehlt?
+    erklaerung: Laut Doku `null`, außer du gibst einen Standardwert an.
+    antworten:
+    - text: Eine Exception
+      richtig: false
+    - text: Den Wert `0`
+      richtig: false
+    - text: '`null`'
+      richtig: true
+  - frage: Was bewirkt `Cache::add`?
+    erklaerung: Es speichert den Wert nur, wenn der Eintrag noch nicht existiert.
+    antworten:
+    - text: Es speichert nur bei Fehlen.
+      richtig: true
+    - text: Es überschreibt den alten Wert.
+      richtig: false
+    - text: Es löscht alle Einträge.
+      richtig: false
+  - frage: Was passiert laut Doku bei `Cache::put('key', $wert, 0)`?
+    erklaerung: Bei `0` oder einem negativen Wert wird der Eintrag laut Doku entfernt.
+    antworten:
+    - text: Der Wert wird unbegrenzt gespeichert.
+      richtig: false
+    - text: Der Eintrag wird entfernt.
+      richtig: true
+    - text: Der Wert wird nur verschlüsselt.
+      richtig: false
+  aufgaben:
+  - typ: begriff_finden
+    anweisung: Welches Wort ist gemeint?
+    erklaerung: '`add` speichert nur, wenn der Eintrag fehlt.'
+    beschreibung: Speichert einen Wert nur dann, wenn unter diesem Schlüssel noch nichts liegt.
+    begriff: add
+    modus: auswahl
+    optionen:
+    - put
+    - forever
+    - add
+  - typ: ausgabe_vorhersagen
+    anweisung: Was gibt dieser Code aus?
+    erklaerung: '`??=` setzt den Wert nur, wenn der Schlüssel fehlt, wie `add`. Der erste Wert 1 bleibt.'
+    code: |-
+      $cache = [];
+      $cache['a'] = 1;
+      $cache['a'] ??= 2;
+      echo $cache['a'];
+    optionen:
+    - '3'
+    - '2'
+    - '1'
+    richtig: 2
+  - typ: fehler_finden
+    anweisung: Der Wert soll gespeichert werden. Tippe die Zeile an, die ihn stattdessen entfernt.
+    erklaerung: Bei einer Zeit von `0` wird der Eintrag laut Doku entfernt, nicht gespeichert.
+    code:
+    - Cache::put('wochenlast', $summe, 0);
+    - return Cache::get('wochenlast');
+    fehlerzeile: 1
+- titel: Wochenwerte mit remember zwischenspeichern
+  schwierigkeit: 2
+  inhalt: |
+    Das Muster „erst nachsehen, bei Fehlen berechnen und speichern“ hat Laravel als eigene Methode:
+
+    ```php
+    $summe = Cache::remember("wochenlast:{$spieler->id}:{$woche}", 3600, function () use ($spieler, $woche) {
+        return $this->berechne($spieler, $woche);
+    });
+    ```
+
+    * Der erste Parameter ist der **Schlüssel**, der zweite die Laufzeit in Sekunden, der dritte eine Funktion.
+    * Laut Doku läuft die Funktion nur, wenn der Eintrag **fehlt**. Dann speichert Laravel das Ergebnis und gibt es
+      zurück. Sonst kommt direkt der gespeicherte Wert.
+    * `Cache::rememberForever(...)` macht dasselbe ohne Ablauf.
+
+    **Veraltete Werte kurz erlauben:** `Cache::flexible` nimmt zwei Zeiten, zum Beispiel `[5, 10]`. Laut Doku
+    gilt der Wert in der ersten Zeitspanne als frisch. In der zweiten darf ein veralteter Wert noch ausgeliefert
+    werden, und die Neuberechnung wird nach der Antwort angestoßen. Ist auch die zweite Zeitspanne vorbei, wird sofort neu berechnet, und die Antwort kann länger dauern.
+
+    **Zum Schlüssel (Faustregel, kein Doku-Beleg):** Die Doku sagt nichts zur Benennung. Baue den Schlüssel aus
+    allem, was den Wert eindeutig macht: Art des Werts, Spieler-ID, Woche. Alles, was den Wert verändert, gehört in den Schlüssel.
+
+    **Typischer Fehler:** Ein Schlüssel wie `wochenlast` für alle. Dann bekommen alle denselben Wert, auch wenn er
+    nur zu einem Spieler passt (mehr dazu in Kapitel 5).
+
+    **Bild:** Ein Schließfach pro Spieler, mit der Spielernummer an der Tür. Nur dann findet jeder sein eigenes.
+  quiz:
+  - frage: Wann führt `Cache::remember` die übergebene Funktion aus?
+    erklaerung: Nur wenn der Eintrag fehlt. Dann wird das Ergebnis gespeichert und zurückgegeben.
+    antworten:
+    - text: Bei jedem einzelnen Aufruf
+      richtig: false
+    - text: Nur, wenn er fehlt
+      richtig: true
+    - text: Nur beim Start der Anwendung
+      richtig: false
+  - frage: Welche Methode speichert ohne Ablauf und berechnet bei Fehlen?
+    erklaerung: '`rememberForever` ist `remember` ohne Ablaufzeit.'
+    antworten:
+    - text: '`Cache::pull`'
+      richtig: false
+    - text: '`Cache::forget`'
+      richtig: false
+    - text: '`Cache::rememberForever`'
+      richtig: true
+  - frage: Was bedeuten die zwei Zeiten bei `Cache::flexible('key', [5, 10], ...)` laut Doku?
+    erklaerung: Die erste Zeit gilt als frisch, in der zweiten darf ein veralteter Wert noch ausgeliefert werden.
+    antworten:
+    - text: 5 Sekunden frisch, dann 10 veraltet erlaubt
+      richtig: true
+    - text: Erst 5 Versuche, dann 10 Sekunden Pause
+      richtig: false
+    - text: Erst 5 Sekunden Pause, dann 10 Versuche
+      richtig: false
+  aufgaben:
+  - typ: begriff_finden
+    anweisung: Welches Wort ist gemeint?
+    erklaerung: '`remember` holt den Wert oder berechnet ihn bei Fehlen und speichert ihn.'
+    beschreibung: Holt einen Wert aus dem Cache oder berechnet und speichert ihn, wenn er fehlt.
+    begriff: remember
+    modus: auswahl
+    optionen:
+    - pull
+    - forget
+    - remember
+  - typ: ausgabe_vorhersagen
+    anweisung: Was gibt dieser Code aus? (Er ahmt `remember` bei einem fehlenden Eintrag nach.)
+    erklaerung: Der Schlüssel fehlt, also wird 99 berechnet, abgelegt und ausgegeben.
+    code: |-
+      $cache = [];
+      $wert = $cache['last'] ?? 99;
+      $cache['last'] = $wert;
+      echo $cache['last'];
+    optionen:
+    - '99'
+    - '0'
+    - last
+    richtig: 0
+  - typ: code_puzzle
+    anweisung: Ordne die Zeilen eines `remember`-Aufrufs in der richtigen Reihenfolge.
+    erklaerung: Erst Schlüssel, dann Laufzeit, dann die Funktion, die bei Fehlen rechnet.
+    zeilen:
+    - '$summe = Cache::remember('
+    - '    "wochenlast:{$spieler->id}:{$woche}",'
+    - '    3600,'
+    - '    fn () => $this->berechne($spieler, $woche)'
+    - ');'
+    ablenker:
+    - Cache::flush();
+- titel: Einträge aktuell halten
+  schwierigkeit: 2
+  inhalt: |
+    Ein Cache ist nur so gut wie sein Verfallsdatum. Wird eine neue Einheit importiert, stimmen die Wochenwerte
+    nicht mehr. Du hast zwei Möglichkeiten, das zu lösen.
+
+    **1. Ablaufzeit:** Die Werte laufen nach einer Zeit ab (`put` und `remember` mit Sekunden). Einfach, aber der
+    Wert kann bis dahin veraltet sein.
+
+    **2. Gezielt entfernen:** Beim Ereignis „Einheit importiert“ (Woche 19) oder am Ende des Jobs (Woche 20) löschst
+    du genau den betroffenen Eintrag:
+
+    ```php
+    Cache::forget("wochenlast:{$spieler->id}:{$woche}");
+    ```
+
+    **Vorsicht mit `Cache::flush()`:** Laut Doku entfernt es **alle** Einträge und beachtet den eingestellten
+    Prefix nicht. Teilen sich mehrere Anwendungen denselben Cache, leerst du auch deren Einträge.
+    Für einen einzelnen Spieler ist `forget` richtig.
+
+    **Tags:** Mit `Cache::tags([...])` kannst du Einträge gruppieren und eine Gruppe auf einmal leeren.
+    Laut Doku werden Tags aber bei den Treibern `file`, `dynamodb`, `database` und `storage` **nicht**
+    unterstützt. Da `database` der Standard ist, brauchst du für Tags einen anderen Treiber.
+
+    **Atomic Locks:** Rechnen zwei Prozesse gleichzeitig denselben Wert, verschwendest du Arbeit. Ein Lock lässt
+    nur einen durch:
+
+    ```php
+    $lock = Cache::lock('wochenlast-berechnen', 10);
+
+    if ($lock->get()) {
+        // Sperre für höchstens 10 Sekunden
+        $lock->release();
+    }
+    ```
+
+    * `block(5)` wartet bis zu 5 Sekunden und wirft bei Ablauf eine `LockTimeoutException`.
+    * Laut Doku unterstützen Locks unter anderem die Treiber `database`, `redis` und `memcached`.
+
+    **Zählen:** `Cache::increment('key')` und `Cache::decrement('key')` zählen Ganzzahlen hoch oder runter.
+
+    **Bild:** Ein Whiteboard mit Ergebnissen. Wenn sich ein Ergebnis ändert, wischst du genau diese Zeile weg, nicht
+    das ganze Board.
+  quiz:
+  - frage: Welche Methode entfernt genau einen Eintrag?
+    erklaerung: '`Cache::forget` entfernt einen einzelnen Eintrag.'
+    antworten:
+    - text: '`Cache::flush`'
+      richtig: false
+    - text: '`Cache::forget`'
+      richtig: true
+    - text: '`Cache::add`'
+      richtig: false
+  - frage: Was passiert laut Doku bei `Cache::flush()`?
+    erklaerung: Es entfernt alle Einträge und beachtet den Prefix nicht.
+    antworten:
+    - text: Es entfernt nur Einträge dieser Anwendung.
+      richtig: false
+    - text: Es entfernt alles, ohne Prefix zu beachten.
+      richtig: true
+    - text: Es verlängert alle Einträge um eine Stunde.
+      richtig: false
+  - frage: Welcher Treiber unterstützt laut Doku keine Cache-Tags?
+    erklaerung: Tags werden laut Doku bei `file`, `dynamodb`, `database` und `storage` nicht unterstützt.
+    antworten:
+    - text: '`database`'
+      richtig: true
+    - text: '`redis`'
+      richtig: false
+    - text: '`memcached`'
+      richtig: false
+  aufgaben:
+  - typ: begriff_finden
+    anweisung: Welches Wort ist gemeint?
+    erklaerung: Ein Lock sorgt dafür, dass nur ein Prozess einen Abschnitt gleichzeitig ausführt.
+    beschreibung: Eine Sperre, die verhindert, dass zwei Prozesse gleichzeitig denselben Abschnitt ausführen.
+    begriff: Lock
+    modus: auswahl
+    optionen:
+    - Tag
+    - Prefix
+    - Lock
+  - typ: ausgabe_vorhersagen
+    anweisung: Was gibt dieser Code aus? (Er ahmt `increment` nach.)
+    erklaerung: 0, dann plus 1, dann plus 2 ergibt 3.
+    code: |-
+      $zaehler = 0;
+      $zaehler++;
+      $zaehler += 2;
+      echo $zaehler;
+    optionen:
+    - '2'
+    - '3'
+    - '1'
+    richtig: 1
+  - typ: fehler_finden
+    anweisung: Nach dem Import soll nur der Wert dieses Spielers verschwinden. Tippe die Zeile an, die den ganzen
+      Cache leert.
+    erklaerung: '`Cache::flush()` entfernt alle Einträge. Für einen Spieler passt `Cache::forget` mit seinem Schlüssel.'
+    code:
+    - $spieler = $event->session->player;
+    - Cache::flush();
+    - return;
+    fehlerzeile: 2
+- titel: Cache, der fremde Daten zeigt
+  schwierigkeit: 3
+  inhalt: |
+    Jetzt der gefährliche Teil. Ein Cache kennt keinen Nutzer. Er liefert genau das aus, was unter dem
+    **Schlüssel** liegt, und zwar an jeden, der denselben Schlüssel benutzt.
+
+    **Das Muster des Fehlers:**
+
+    ```php
+    // Falsch: derselbe Schlüssel für alle Spieler
+    return Cache::remember('wochenlast', 3600, fn () => $this->berechne($spieler));
+    ```
+
+    1. Anna ruft ihre Wochenlast ab. Der Wert wird unter `wochenlast` gespeichert.
+    2. Ben ruft seine ab. Der Schlüssel existiert schon, also bekommt er Annas Wert.
+
+    Das ist genau die Kategorie „Broken Access Control“ aus der OWASP-Top-10: Jemand sieht Daten, auf die er keinen
+    Zugriff haben darf. Hier können es zudem Gesundheitsdaten sein (Einschätzung: Belastungswerte von Spielern können dazu zählen).
+
+    **So machst du es richtig (Folgerungen, keine Doku-Aussagen):**
+
+    * **Alles Wertbestimmende in den Schlüssel:** Spieler-ID, Woche, gegebenenfalls Rolle. Zum Beispiel
+      `"wochenlast:{$spieler->id}:{$woche}"`.
+    * **Autorisieren vor dem Lesen:** Prüfe zuerst mit `Gate::authorize('view', $spieler)` (Woche 18). Ein Treffer im
+      Cache ersetzt die Prüfung nicht. Wer den Schlüssel nicht sehen darf, soll ihn auch nicht lesen.
+    * **Nicht aus der Eingabe den Schlüssel bauen, ohne zu prüfen:** Kommt die ID aus der URL, ist sie nicht
+      vertrauenswürdig (Woche 18, IDOR).
+    * **Wenig hineinlegen:** Laut Doku speichert der Treiber `database` serialisierte Objekte in der Datenbank.
+      Lege nur die berechneten Zahlen ab, keine ganzen Modelle mit Passwort-Hashes oder Tokens.
+    * **Geteilter Cache:** Teilen sich mehrere Anwendungen einen Cache, kann `Cache::flush()` auch deren Daten
+      löschen (Kapitel 4).
+
+    **Merkhilfe:** *Erst darf er, dann sieht er, und der Schlüssel sagt, wem es gehört.*
+
+    **Bild:** Ein Schließfach ohne Namensschild. Wer zuerst kommt, legt etwas hinein, und der Nächste öffnet
+    dasselbe Fach und findet fremde Sachen.
+  quiz:
+  - frage: Warum ist der Schlüssel `'wochenlast'` für alle Spieler gefährlich?
+    erklaerung: Alle Spieler lesen denselben Eintrag, also sieht der Zweite die Werte des Ersten.
+    antworten:
+    - text: Der Schlüssel wird zu lang.
+      richtig: false
+    - text: Alle lesen denselben Eintrag.
+      richtig: true
+    - text: Der Cache läuft sofort ab.
+      richtig: false
+  - frage: Was gehört in den Schlüssel, damit jeder Spieler seinen eigenen Wert bekommt?
+    erklaerung: Alles, was den Wert bestimmt, zum Beispiel Spieler-ID und Woche.
+    antworten:
+    - text: Nur den Namen der Methode
+      richtig: false
+    - text: Spieler-ID und Woche
+      richtig: true
+    - text: Das Passwort des Spielers
+      richtig: false
+  - frage: Was gilt für die Prüfung der Berechtigung bei einem Cache-Treffer?
+    erklaerung: Ein Treffer ersetzt die Prüfung nicht. Die Autorisierung kommt vor dem Cache-Zugriff.
+    antworten:
+    - text: Ein Treffer ersetzt die Prüfung, sie entfällt.
+      richtig: false
+    - text: Die Prüfung kommt erst nach dem Lesen.
+      richtig: false
+    - text: Die Prüfung steht vor dem Cache-Zugriff.
+      richtig: true
+  aufgaben:
+  - typ: begriff_finden
+    anweisung: Welches Wort ist gemeint?
+    erklaerung: Der Schlüssel ist der Name, unter dem ein Wert im Cache liegt.
+    beschreibung: Der eindeutige Name, unter dem ein Wert im Cache abgelegt und wiedergefunden wird.
+    begriff: Schlüssel
+    modus: auswahl
+    optionen:
+    - Schlüssel
+    - Worker
+    - Token
+  - typ: ausgabe_vorhersagen
+    anweisung: Was gibt dieser Code aus? (Er zeigt den Fehler mit einem gemeinsamen Schlüssel.)
+    erklaerung: Anna legt den Wert zuerst ab. Bei Ben ist der Schlüssel schon belegt, also bekommt er Annas Wert.
+    code: |-
+      $cache = [];
+      $nutzer = 'Anna';
+      $cache['wochenlast'] ??= "Last von $nutzer";
+      $nutzer = 'Ben';
+      $cache['wochenlast'] ??= "Last von $nutzer";
+      echo $cache['wochenlast'];
+    optionen:
+    - Last von Ben
+    - Last von Anna
+    - Last von Anna und Ben
+    richtig: 1
+  - typ: fehler_finden
+    anweisung: Der Endpunkt zeigt Spielern fremde Wochenwerte. Tippe die Zeile an, die den Fehler verursacht.
+    erklaerung: Der feste Schlüssel `wochenlast` gilt für alle Spieler. Die ID gehört in den Schlüssel.
+    code:
+    - public function show(Player $player)
+    - '{'
+    - '    Gate::authorize(''view'', $player);'
+    - '    return Cache::remember(''wochenlast'', 3600, fn () => $this->berechne($player));'
+    - '}'
+    fehlerzeile: 4
+test:
+  zeitlimit_minuten: 30
+  fragen:
+  - frage: Wofür ist ein Cache gedacht?
+    erklaerung: Berechnete Werte werden abgelegt, damit sie nicht jedes Mal neu entstehen müssen.
+    antworten:
+    - text: Routen mit einem Token schützen
+      richtig: false
+    - text: Berechnete Werte bereithalten
+      richtig: true
+    - text: Jobs im Hintergrund ausführen
+      richtig: false
+  - frage: Welcher Treiber ist laut Doku der Standard?
+    erklaerung: '`database`.'
+    antworten:
+    - text: '`redis`'
+      richtig: false
+    - text: '`memcached`'
+      richtig: false
+    - text: '`database`'
+      richtig: true
+  - frage: Welcher Befehl erzeugt die Cache-Tabelle, falls sie fehlt?
+    erklaerung: '`php artisan make:cache-table`, danach `migrate`.'
+    antworten:
+    - text: '`php artisan make:cache-table`'
+      richtig: true
+    - text: '`php artisan cache:create`'
+      richtig: false
+    - text: '`php artisan make:job-table`'
+      richtig: false
+  - frage: Was liefert `Cache::get('key')` bei einem fehlenden Eintrag?
+    erklaerung: '`null`, wenn du keinen Standardwert angibst.'
+    antworten:
+    - text: Eine Fehlermeldung
+      richtig: false
+    - text: '`null`'
+      richtig: true
+    - text: Eine leere Liste
+      richtig: false
+  - frage: Was bewirkt `Cache::add`?
+    erklaerung: Es speichert nur, wenn unter dem Schlüssel noch nichts liegt.
+    antworten:
+    - text: Es überschreibt den alten Wert.
+      richtig: false
+    - text: Es leert den ganzen Cache.
+      richtig: false
+    - text: Es speichert nur bei Fehlen.
+      richtig: true
+  - frage: Was passiert bei `Cache::put('key', $wert, 0)`?
+    erklaerung: Laut Doku wird der Eintrag bei `0` oder negativer Zeit entfernt.
+    antworten:
+    - text: Der Eintrag wird entfernt.
+      richtig: true
+    - text: Der Wert wird unbegrenzt gespeichert.
+      richtig: false
+    - text: Es wird ein Fehler geworfen.
+      richtig: false
+  - frage: Wann läuft die Funktion in `Cache::remember`?
+    erklaerung: Nur wenn der Eintrag fehlt.
+    antworten:
+    - text: Immer vor dem Lesen
+      richtig: false
+    - text: Nur wenn der Eintrag fehlt
+      richtig: true
+    - text: Nie, sie ist nur ein Kommentar
+      richtig: false
+  - frage: Was macht `Cache::rememberForever`?
+    erklaerung: Wie `remember`, aber ohne Ablaufzeit.
+    antworten:
+    - text: Es löscht den Eintrag sofort.
+      richtig: false
+    - text: Wie `remember`, aber ohne Ablauf.
+      richtig: true
+    - text: Es wartet auf einen Lock.
+      richtig: false
+  - frage: Was ist bei `Cache::flush()` laut Doku zu beachten?
+    erklaerung: Es entfernt alle Einträge und beachtet den Prefix nicht.
+    antworten:
+    - text: Es entfernt alles, ohne Prefix zu beachten.
+      richtig: true
+    - text: Es entfernt nur abgelaufene Einträge.
+      richtig: false
+    - text: Es betrifft nur den aktuellen Nutzer.
+      richtig: false
+  - frage: Welche Methode entfernt gezielt einen einzelnen Eintrag?
+    erklaerung: '`Cache::forget`.'
+    antworten:
+    - text: '`Cache::forget`'
+      richtig: true
+    - text: '`Cache::flush`'
+      richtig: false
+    - text: '`Cache::forever`'
+      richtig: false
+  - frage: Welcher Treiber unterstützt laut Doku keine Cache-Tags?
+    erklaerung: '`database` gehört laut Doku zu den Treibern ohne Tags.'
+    antworten:
+    - text: '`memcached`'
+      richtig: false
+    - text: '`redis`'
+      richtig: false
+    - text: '`database`'
+      richtig: true
+  - frage: Wofür dient ein Atomic Lock?
+    erklaerung: Er sorgt dafür, dass nur ein Prozess den geschützten Abschnitt gleichzeitig ausführt.
+    antworten:
+    - text: Um Passwörter sicher zu hashen
+      richtig: false
+    - text: Um Tokens für Spieler zu erzeugen
+      richtig: false
+    - text: Um parallele Zugriffe zu begrenzen
+      richtig: true
+  - frage: Warum ist ein gemeinsamer Schlüssel für alle Spieler gefährlich?
+    erklaerung: Der zweite Spieler bekommt den Wert des ersten.
+    antworten:
+    - text: Alle lesen denselben Eintrag.
+      richtig: true
+    - text: Der Cache wird zu langsam.
+      richtig: false
+    - text: Die Tabelle wird gelöscht.
+      richtig: false
+  - frage: Was gehört in den Schlüssel für die Wochenwerte eines Spielers?
+    erklaerung: Alles, was den Wert bestimmt, hier Spieler-ID und Woche.
+    antworten:
+    - text: Nur der Name der Methode
+      richtig: false
+    - text: Spieler-ID und Woche
+      richtig: true
+    - text: Das Passwort des Spielers
+      richtig: false
+  - frage: Wann prüfst du die Berechtigung, wenn du mit einem Cache arbeitest?
+    erklaerung: Vor dem Cache-Zugriff. Ein Treffer ersetzt die Prüfung nicht.
+    antworten:
+    - text: Nach dem Lesen aus dem Cache
+      richtig: false
+    - text: Gar nicht, der Cache ist sicher
+      richtig: false
+    - text: Vor dem Cache-Zugriff
+      richtig: true
