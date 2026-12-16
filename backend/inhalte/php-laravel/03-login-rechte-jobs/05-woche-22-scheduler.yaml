@@ -1,0 +1,637 @@
+titel: 'Woche 22: Scheduler'
+zusammenfassung: Die sechste Woche der Stufe 3. Du lässt den Wochenbericht automatisch erstellen und lernst, wie du
+  geplante Aufgaben sicher betreibst und gestohlene Tokens unbrauchbar machst.
+woche: 22
+ziel: Du kannst Aufgaben im Scheduler anlegen, ihre Zeiten und Bedingungen festlegen, Überschneidungen und mehrere
+  Server beachten und aufräumen, wenn ein Token gestohlen wurde.
+sinn: Geplante Aufgaben laufen ohne dich und ohne angemeldeten Nutzer. Niemand prüft dort ein Token oder eine
+  Berechtigung für dich. Du musst selbst sicherstellen, dass nichts Geheimes in Ausgaben landet und dass alte
+  Tokens ablaufen.
+zeit: 5 Kapitel à 20 bis 30 Minuten, dazu der Projekttag am Freitag
+quellen:
+- titel: Laravel – Task Scheduling
+  url: https://laravel.com/docs/13.x/scheduling
+- titel: Laravel – Queues
+  url: https://laravel.com/docs/13.x/queues
+- titel: Laravel – Sanctum
+  url: https://laravel.com/docs/13.x/sanctum
+- titel: Laravel – Autorisierung
+  url: https://laravel.com/docs/13.x/authorization
+- titel: OWASP – Authentication Cheat Sheet
+  url: https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html
+projekttag:
+  titel: Gestohlene Tokens
+  bauteil: login-rollen-queue-wochenbericht
+  beschreibung: |
+    Du spielst durch, was passiert, wenn ein Token in falsche Hände gerät, und machst es unbrauchbar. Alles läuft
+    **nur auf deinem eigenen Rechner** mit erfundenen Daten. Unter Windows PowerShell schreibst du `curl.exe`.
+
+    **Aufgabe 1 – Wochenbericht planen:** Plane den Wochenbericht in `routes/console.php`, zum Beispiel
+    `Schedule::job(new WochenberichtJob)->weeklyOn(1, '6:00')->withoutOverlapping();` (Kapitel 2 bis 4). Prüfe
+    mit `php artisan schedule:list`, dass die Aufgabe mit ihrem nächsten Lauf erscheint.
+
+    **Aufgabe 2 – Token „stehlen“:** Lege einen erfundenen Spieler an und stelle ihm ein Token aus (Woche 17).
+    Kopiere das Token in eine zweite Shell, als hättest du es gefunden. Rufe `/api/me` mit `curl.exe` und diesem
+    Token ab. Es funktioniert, solange das Token gültig ist. Notiere, was ein Angreifer damit sehen könnte.
+
+    **Aufgabe 3 – Eingrenzen:** Prüfe, welche Fähigkeiten (`abilities`) das Token hat und wann es abläuft
+    (Woche 17). Stelle ein neues Token mit so wenig Fähigkeiten wie möglich und einem kurzen Ablauf aus.
+
+    **Aufgabe 4 – Widerrufen:** Mache das gestohlene Token unbrauchbar, zum Beispiel mit
+    `$user->tokens()->delete();`. Rufe `/api/me` noch einmal ab. Die Antwort muss jetzt `401` sein.
+
+    **Aufgabe 5 – Aufräumen planen:** Plane das Löschen abgelaufener Tokens als Aufgabe, zum Beispiel
+    `Schedule::command('sanctum:prune-expired --hours=24')->daily();`. Prüfe sie mit `php artisan schedule:list`.
+
+    **Aufgabe 6 – Ausgabe prüfen:** Hat eine geplante Aufgabe `sendOutputTo` oder `appendOutputTo`? Öffne die Datei
+    und suche nach Tokens, Passwörtern oder Gesundheitsdaten. Prüfe auch die Logs deiner Anwendung. Prüfe, ob der
+    `WochenberichtJob` nur IDs im Konstruktor hat (Woche 20).
+
+    **Aufgabe 7 – Bericht:** Schreibe eine Tabelle mit *Befund*, *Ort*, *Schwere* (hoch, mittel, niedrig) und
+    *Maßnahme*. Prüfe auch: Läuft der Bericht mit einem Nutzerkontext oder ohne? Sieht jeder Trainer nur sein
+    eigenes Team? Gibt es noch Tokens ohne Ablauf?
+
+    **Aufgabe 8 – Aufräumen:** Lösche deine Test-Tokens und Test-Spieler. Prüfe mit `git status`, dass keine
+    Zugangsdaten in Dateien stehen.
+abschnitte:
+- titel: Warum geplante Aufgaben?
+  schwierigkeit: 1
+  inhalt: |
+    Manche Aufgaben sollen von selbst laufen: der Wochenbericht jeden Montag früh, das Aufräumen alter Daten jede
+    Nacht. Du willst nicht jedes Mal selbst daran denken.
+
+    **Die Idee des Laravel-Schedulers:** Auf dem Server legst du laut Doku nur **einen einzigen** Cron-Eintrag an,
+    der jede Minute läuft. Alles Weitere beschreibst du im Code. Der Eintrag sieht so aus:
+
+    ```
+    * * * * * cd /pfad/zum/projekt && php artisan schedule:run >> /dev/null 2>&1
+    ```
+
+    * **Cron** ist ein Dienst des Betriebssystems, der Befehle zu festen Zeiten startet.
+    * `php artisan schedule:run` prüft laut Doku alle Aufgaben und startet die, die gerade fällig sind.
+    * Dadurch brauchst du keinen Cron-Eintrag pro Aufgabe. Die Zeiten stehen im Code und damit in der
+      Versionsverwaltung.
+
+    **Lokal entwickeln:** Die Doku empfiehlt, auf deinem Rechner keinen Cron-Eintrag anzulegen. Stattdessen startest
+    du `php artisan schedule:work`. Der Befehl läuft im Vordergrund und ruft den Scheduler jede Minute auf. Mit
+    Strg+C beendest du ihn.
+
+    **Dein Projektschritt:** Der Wochenbericht wird jeden Montag früh automatisch erstellt.
+
+    **Bild:** Ein Wecker, der jede Minute klingelt und nachsieht, welche Termine im Kalender gerade anstehen. Du
+    musst nicht für jeden Termin einen eigenen Wecker stellen.
+  quiz:
+  - frage: Wie viele Cron-Einträge braucht der Scheduler laut Doku?
+    erklaerung: Einen einzigen, der jede Minute `schedule:run` startet.
+    antworten:
+    - text: Einen Cron-Eintrag je Aufgabe
+      richtig: false
+    - text: Einen einzigen Cron-Eintrag
+      richtig: true
+    - text: Eine Tabelle für alle Aufgaben
+      richtig: false
+  - frage: Wo definierst du geplante Aufgaben typischerweise?
+    erklaerung: Laut Doku typischerweise in `routes/console.php`.
+    antworten:
+    - text: '`routes/web.php`'
+      richtig: false
+    - text: '`app/Policies`'
+      richtig: false
+    - text: '`routes/console.php`'
+      richtig: true
+  - frage: Welcher Befehl startet den Scheduler lokal im Vordergrund?
+    erklaerung: '`php artisan schedule:work` ruft den Scheduler jede Minute auf.'
+    antworten:
+    - text: '`php artisan schedule:work`'
+      richtig: true
+    - text: '`php artisan schedule:interrupt`'
+      richtig: false
+    - text: '`php artisan queue:work`'
+      richtig: false
+  aufgaben:
+  - typ: begriff_finden
+    anweisung: Welches Wort ist gemeint?
+    erklaerung: Cron startet Befehle zu festen Zeiten.
+    beschreibung: Ein Dienst des Betriebssystems, der Befehle zu festen Zeiten startet.
+    begriff: Cron
+    modus: auswahl
+    optionen:
+    - Worker
+    - Gate
+    - Cron
+  - typ: ausgabe_vorhersagen
+    anweisung: Was gibt dieser Code aus? (Er zählt, wie oft ein Cron-Eintrag pro Tag läuft, der jede Minute startet.)
+    erklaerung: Eine Stunde hat 60 Minuten, ein Tag 24 Stunden. 60 mal 24 ergibt 1440.
+    code: |-
+      $proTag = 60 * 24;
+      echo $proTag;
+    optionen:
+    - '24'
+    - '1440'
+    - '60'
+    richtig: 1
+  - typ: code_puzzle
+    anweisung: Ordne die Zeilen in der richtigen Reihenfolge.
+    erklaerung: Erst der PHP-Start, dann der Import der Klasse, dann die Aufgabe, die sie nutzt.
+    zeilen:
+    - <?php
+    - use Illuminate\Support\Facades\Schedule;
+    - Schedule::command('berichte:woche')->weeklyOn(1, '6:00');
+    ablenker:
+    - php artisan queue:work
+- titel: Aufgaben anlegen
+  schwierigkeit: 1
+  inhalt: |
+    Laut Doku stehen geplante Aufgaben typischerweise in `routes/console.php`. Du nutzt die Fassade `Schedule`:
+
+    ```php
+    use Illuminate\Support\Facades\Schedule;
+
+    Schedule::call(function () {
+        // Hier steht Code, der geplant läuft.
+    })->daily();
+    ```
+
+    **Vier Arten von Aufgaben laut Doku:**
+
+    * `Schedule::call(...)` führt eine Funktion aus. Auch ein Objekt mit `__invoke` ist erlaubt.
+    * `Schedule::command('emails:send Taylor --force')` startet einen Artisan-Befehl. Argumente kannst du in den
+      Text schreiben oder als Liste übergeben.
+    * `Schedule::job(new Heartbeat)` stellt einen **Job** in die Warteschlange (Woche 20). Optional gibst du
+      Queue-Name und Connection an.
+    * `Schedule::exec('node /home/forge/script.js')` führt einen Shell-Befehl aus.
+
+    **Was du für den Wochenbericht wählst (Folgerung):** `Schedule::job`, weil der Bericht länger dauern kann und
+    die Warteschlange ihn dann im Hintergrund abarbeitet. Der Job bekommt nur IDs, keine ganzen Objekte
+    (Datensparsamkeit, Woche 20).
+
+    **Aufgaben ansehen:** `php artisan schedule:list` zeigt laut Doku alle Aufgaben und ihren nächsten Lauf.
+
+    **Typischer Fehler:** Einen Job mit `Schedule::command` planen. Ein Job ist kein Artisan-Befehl, dafür gibt es
+    `Schedule::job`.
+
+    **Bild:** Ein Kalender mit vier Arten von Terminen: eine kurze Notiz (`call`), ein Anruf bei einem Kollegen
+    (`command`), ein Zettel für die Küche (`job`) und ein Auftrag an einen Handwerker (`exec`).
+  quiz:
+  - frage: Mit welcher Methode planst du einen Artisan-Befehl?
+    erklaerung: '`Schedule::command(...)`.'
+    antworten:
+    - text: '`Schedule::command(...)`'
+      richtig: true
+    - text: '`Schedule::policy(...)`'
+      richtig: false
+    - text: '`Schedule::gate(...)`'
+      richtig: false
+  - frage: Wie planst du einen Job für die Warteschlange?
+    erklaerung: '`Schedule::job(new Heartbeat)`.'
+    antworten:
+    - text: '`Schedule::worker(new Heartbeat)`'
+      richtig: false
+    - text: '`Schedule::job(new Heartbeat)`'
+      richtig: true
+    - text: '`Schedule::dispatchSync(new Heartbeat)`'
+      richtig: false
+  - frage: Was zeigt `php artisan schedule:list`?
+    erklaerung: Alle geplanten Aufgaben mit ihrem nächsten Lauf.
+    antworten:
+    - text: Alle fehlgeschlagenen Jobs
+      richtig: false
+    - text: Alle gespeicherten Tokens
+      richtig: false
+    - text: Alle Aufgaben und ihren nächsten Lauf
+      richtig: true
+  aufgaben:
+  - typ: begriff_finden
+    anweisung: Welches Wort ist gemeint?
+    erklaerung: '`schedule:work` läuft im Vordergrund und ruft den Scheduler jede Minute auf.'
+    beschreibung: Läuft im Vordergrund und ruft den Scheduler jede Minute auf, gedacht für die lokale Entwicklung.
+    begriff: schedule:work
+    modus: auswahl
+    optionen:
+    - schedule:run
+    - schedule:list
+    - schedule:work
+  - typ: ausgabe_vorhersagen
+    anweisung: Was gibt dieser Code aus? (Er zählt die vier Arten von Aufgaben.)
+    erklaerung: Die Liste hat vier Einträge, `count` gibt 4 zurück.
+    code: |-
+      $arten = ['call', 'command', 'job', 'exec'];
+      echo count($arten);
+    optionen:
+    - '2'
+    - '3'
+    - '4'
+    richtig: 2
+  - typ: fehler_finden
+    anweisung: `Heartbeat` ist ein Job. Tippe die Zeile an, die ihn falsch plant.
+    erklaerung: Ein Job wird mit `Schedule::job` geplant. `Schedule::command` ist für Artisan-Befehle.
+    code:
+    - use Illuminate\Support\Facades\Schedule;
+    - Schedule::command(new Heartbeat)->everyFiveMinutes();
+    fehlerzeile: 2
+- titel: Wann läuft die Aufgabe?
+  schwierigkeit: 2
+  inhalt: |
+    Hinter die Aufgabe hängst du die Häufigkeit. Die Doku nennt unter anderem:
+
+    * `->everyMinute()`, `->everyFiveMinutes()`, `->hourly()`
+    * `->daily()` (um Mitternacht), `->dailyAt('13:00')`
+    * `->weekly()` (sonntags um 00:00), `->weeklyOn(1, '8:00')` (montags um 8:00)
+    * `->monthly()`, `->monthlyOn(4, '15:00')`
+    * `->cron('* * * * *')` für einen eigenen Cron-Ausdruck
+    * Sekundentakte wie `->everyTenSeconds()`. Die Doku empfiehlt, solche Aufgaben nur Jobs oder Hintergrundbefehle
+      auslösen zu lassen.
+
+    **Einschränkungen:**
+
+    * `->weekdays()`, `->weekends()`, `->mondays()` und so weiter
+    * `->between('7:00', '22:00')` und `->unlessBetween('23:00', '4:00')`
+    * `->when(fn)` lässt die Aufgabe nur laufen, wenn die Funktion `true` liefert. `->skip(fn)` ist das
+      Gegenstück: Bei `true` läuft sie **nicht**.
+    * `->environments(['staging', 'production'])` beschränkt auf bestimmte Umgebungen (nach `APP_ENV`).
+
+    **Zeitzone:** Mit `->timezone('America/New_York')` legst du sie pro Aufgabe fest. Für alle gilt
+    `schedule_timezone` in der Konfiguration `app`. Die Doku warnt: Bei der Umstellung zwischen Sommer- und Winterzeit
+    können Aufgaben **doppelt oder gar nicht** laufen. Deshalb sollst du eigene Zeitzonen möglichst vermeiden.
+
+    **Typischer Fehler:** `->daily()` schreiben, wenn nur montags gemeint ist. `->weeklyOn(1, '8:00')` ist genauer.
+
+    **Merkhilfe:** `weekly` ohne Zusatz ist Sonntag, `weeklyOn(1, …)` ist Montag.
+
+    **Bild:** Ein Terminkalender. Du entscheidest nicht nur, was passiert, sondern auch an welchem Tag, zu welcher
+    Uhrzeit und unter welchen Bedingungen.
+  quiz:
+  - frage: Wann läuft `->weekly()` laut Doku?
+    erklaerung: Sonntags um 00:00.
+    antworten:
+    - text: Montags um 8:00
+      richtig: false
+    - text: Jeden Tag um Mitternacht
+      richtig: false
+    - text: Sonntags um 00:00
+      richtig: true
+  - frage: Was bewirkt `->weeklyOn(1, '8:00')`?
+    erklaerung: Montags um 8:00.
+    antworten:
+    - text: Montags um 8:00
+      richtig: true
+    - text: Sonntags um 8:00
+      richtig: false
+    - text: Jeden Tag um 1:00 und 8:00
+      richtig: false
+  - frage: Wovor warnt die Doku bei eigenen Zeitzonen?
+    erklaerung: Bei Sommer- und Winterzeit können Aufgaben doppelt oder gar nicht laufen.
+    antworten:
+    - text: Aufgaben laufen dann immer um Mitternacht
+      richtig: false
+    - text: Aufgaben können doppelt oder gar nicht laufen
+      richtig: true
+    - text: Zeitzonen gelten nur für Jobs der Warteschlange
+      richtig: false
+  aufgaben:
+  - typ: begriff_finden
+    anweisung: Welches Wort ist gemeint?
+    erklaerung: '`skip` lässt die Aufgabe nicht laufen, wenn die Funktion `true` liefert.'
+    beschreibung: Das Gegenstück zu `when`. Liefert die übergebene Funktion `true`, läuft die Aufgabe nicht.
+    begriff: skip
+    modus: auswahl
+    optionen:
+    - skip
+    - when
+    - between
+  - typ: ausgabe_vorhersagen
+    anweisung: Was gibt dieser Code aus? (Laravel zählt die Wochentage ab Sonntag mit 0, also Montag ist 1.)
+    erklaerung: Index 1 ist 'Mo', Montag.
+    code: |-
+      $tage = ['So', 'Mo', 'Di'];
+      echo $tage[1];
+    optionen:
+    - Mo
+    - Di
+    - So
+    richtig: 0
+  - typ: fehler_finden
+    anweisung: Der Bericht soll nur montags um 8:00 laufen. Tippe die Zeile an, die ihn jeden Tag laufen lässt.
+    erklaerung: '`daily()` bedeutet täglich. Für montags passt `weeklyOn(1, ''8:00'')`.'
+    code:
+    - Schedule::command('berichte:woche')
+    - '    ->daily()'
+    - '    ->at(''8:00'');'
+    fehlerzeile: 2
+- titel: Überschneidungen, mehrere Server und Hooks
+  schwierigkeit: 2
+  inhalt: |
+    **Überschneidung:** Läuft eine Aufgabe länger als ihr Abstand, startet standardmäßig die nächste, obwohl die
+    vorige noch läuft. Mit `->withoutOverlapping()` verhinderst du das. Der Lock dafür liegt im Cache der
+    Anwendung (Woche 21) und läuft laut Doku standardmäßig nach **24 Stunden** ab. Ein Parameter gibt die Minuten
+    an. Bleibt ein Lock nach einem Serverproblem hängen, löscht `php artisan schedule:clear-cache` die Locks.
+
+    **Mehrere Server:** Läuft deine Anwendung auf mehreren Servern, würde jeder die Aufgabe starten. Mit
+    `->onOneServer()` läuft sie laut Doku nur auf einem. Dafür brauchst du einen **zentralen Cache**, den alle
+    Server teilen: Der Standard-Treiber muss `database`, `memcached`, `dynamodb` oder `redis` sein. Eine Closure
+    ohne Namen läuft sonst auf jedem Server. Mit `->name('...')` gibst du ihr einen.
+
+    **Parallel laufen:** Standardmäßig laufen gleichzeitige Aufgaben nacheinander. `->runInBackground()` startet sie
+    parallel, gilt aber nur für `command` und `exec`.
+
+    **Wartungsmodus:** Im Wartungsmodus laufen geplante Aufgaben laut Doku nicht. Mit `->evenInMaintenanceMode()`
+    änderst du das für eine Aufgabe.
+
+    **Auf Ergebnisse reagieren:**
+
+    ```php
+    Schedule::command('emails:send')
+        ->daily()
+        ->onSuccess(function () { /* ... */ })
+        ->onFailure(function () { /* ... */ });
+    ```
+
+    Als Fehlschlag zählt laut Doku ein Exit-Code ungleich 0. `before` und `after` laufen davor und danach.
+
+    **Nach dem Deployment:** `php artisan schedule:interrupt` beendet laufende `schedule:run`-Instanzen, die bei
+    Sekundenaufgaben bis zum Minutenende weiterlaufen.
+
+    **Bild:** Ein Schichtplan. `withoutOverlapping` heißt: Die neue Schicht fängt erst an, wenn die alte fertig ist.
+    `onOneServer` heißt: Von mehreren Filialen macht nur eine die Inventur.
+  quiz:
+  - frage: Wie lange hält der Lock von `withoutOverlapping` standardmäßig?
+    erklaerung: Laut Doku läuft er nach 24 Stunden ab.
+    antworten:
+    - text: 10 Minuten
+      richtig: false
+    - text: 24 Stunden
+      richtig: true
+    - text: 1 Stunde
+      richtig: false
+  - frage: Was braucht `onOneServer` laut Doku?
+    erklaerung: Einen zentralen Cache, den alle Server teilen.
+    antworten:
+    - text: Einen gemeinsamen Cache
+      richtig: true
+    - text: Eine eigene Datei pro Server
+      richtig: false
+    - text: Einen Worker pro Server
+      richtig: false
+  - frage: Wann zählt eine geplante Aufgabe laut Doku als fehlgeschlagen?
+    erklaerung: Wenn der Artisan- oder Shell-Befehl mit einem Exit-Code ungleich 0 endet.
+    antworten:
+    - text: Wenn sie länger als eine Minute läuft
+      richtig: false
+    - text: Wenn keine Ausgabe entsteht
+      richtig: false
+    - text: Bei Exit-Code ungleich 0
+      richtig: true
+  aufgaben:
+  - typ: begriff_finden
+    anweisung: Welches Wort ist gemeint?
+    erklaerung: '`withoutOverlapping` verhindert den Start, solange die vorige Ausführung läuft.'
+    beschreibung: Verhindert, dass eine Aufgabe startet, solange ihre vorige Ausführung noch läuft.
+    begriff: withoutOverlapping
+    modus: auswahl
+    optionen:
+    - runInBackground
+    - onOneServer
+    - withoutOverlapping
+  - typ: ausgabe_vorhersagen
+    anweisung: Was gibt dieser Code aus?
+    erklaerung: Die Variable enthält 24, danach folgt ' Stunden'. Die Ausgabe ist '24 Stunden'.
+    code: |-
+      $sperre = 24;
+      echo $sperre . ' Stunden';
+    optionen:
+    - 24 Minuten
+    - 10 Stunden
+    - 24 Stunden
+    richtig: 2
+  - typ: fehler_finden
+    anweisung: Die Closure soll mit `onOneServer` nur auf einem Server laufen. Tippe die Zeile an, in der der Name fehlt.
+    erklaerung: Eine Closure braucht für `onOneServer` einen Namen mit `->name('...')`.
+    code:
+    - Schedule::call(function () {
+    - '    // Bericht erstellen'
+    - '})->weekly()->onOneServer();'
+    fehlerzeile: 3
+- titel: Gestohlene Tokens und sichere geplante Aufgaben
+  schwierigkeit: 3
+  inhalt: |
+    Geplante Aufgaben laufen **ohne angemeldeten Nutzer**. Dadurch gilt:
+
+    * **Kein Gate, keine Policy läuft von selbst.** Laut Doku läuft der Scheduler wie ein Artisan-Befehl. Der
+      Wochenbericht muss deshalb selbst darauf achten, dass jeder Trainer nur sein eigenes Team bekommt (Folgerung
+      aus Woche 18).
+    * **Der Job bekommt nur IDs.** Alles im Konstruktor landet in der Warteschlange (Woche 20). Ein Token hat dort
+      nichts verloren.
+    * **Ausgabe in Dateien oder E-Mails:** Laut Doku schreibt `sendOutputTo` in eine Datei (überschreibend),
+      `appendOutputTo` hängt an, `emailOutputTo` und `emailOutputOnFailure` schicken per E-Mail. Die Doku sagt
+      nichts zu Dateirechten oder zu sensiblem Inhalt. **Faustregel (kein Doku-Beleg):** Gib Tokens, Passwörter
+      und Gesundheitsdaten nie in die Ausgabe einer Aufgabe aus.
+
+    **Wenn ein Token gestohlen wird (Woche 17):**
+
+    1. **Widerrufen:** `$user->tokens()->delete();` löscht alle Tokens eines Nutzers. Mit
+       `$request->user()->currentAccessToken()->delete();` löschst du nur das benutzte.
+    2. **Eingrenzen:** Gib Tokens nur die Fähigkeiten, die sie brauchen (`abilities`).
+    3. **Ablaufen lassen:** Laut Doku laufen Sanctum-Tokens standardmäßig nie ab. Setze `expiration` oder ein
+       Ablaufdatum beim Ausstellen. Ein gestohlenes Token wird so irgendwann wertlos.
+    4. **Aufräumen planen:** `php artisan sanctum:prune-expired --hours=24` löscht abgelaufene Tokens. Du kannst
+       den Befehl selbst planen: `Schedule::command('sanctum:prune-expired --hours=24')->daily();`
+
+    **Merkhilfe:** *Eingrenzen, ablaufen lassen, widerrufen, aufräumen.*
+
+    **Bild:** Ein Schlüsselbund. Ein verlorener Schlüssel muss gesperrt werden (Widerruf), sollte nur eine Tür
+    öffnen (Fähigkeiten) und am besten nach einer Woche von selbst ungültig werden (Ablauf).
+  quiz:
+  - frage: Was gehört nicht in die Ausgabedatei einer geplanten Aufgabe?
+    erklaerung: Tokens und Passwörter gehören nie in Ausgaben (Faustregel).
+    antworten:
+    - text: Tokens und Passwörter
+      richtig: true
+    - text: Die Uhrzeit des Laufs
+      richtig: false
+    - text: Die Anzahl der Berichte
+      richtig: false
+  - frage: Wie machst du ein gestohlenes Token unbrauchbar?
+    erklaerung: Du widerrufst es, zum Beispiel mit `$user->tokens()->delete()`.
+    antworten:
+    - text: Den Server neu starten
+      richtig: false
+    - text: Die Route in `routes/api` verschieben
+      richtig: false
+    - text: Es widerrufen (löschen)
+      richtig: true
+  - frage: Wozu dient ein Ablaufdatum beim Token?
+    erklaerung: Ein gestohlenes Token wird irgendwann wertlos.
+    antworten:
+    - text: Das Token wird bei jeder Anfrage erneuert
+      richtig: false
+    - text: Ein gestohlenes Token wird wertlos
+      richtig: true
+    - text: Das Token gilt nur für einen Server
+      richtig: false
+  aufgaben:
+  - typ: begriff_finden
+    anweisung: Welches Wort ist gemeint?
+    erklaerung: Widerruf macht ein Token ungültig, bevor es abläuft.
+    beschreibung: Ein Token wird ungültig gemacht, bevor es von selbst abläuft.
+    begriff: Widerruf
+    modus: auswahl
+    optionen:
+    - Ablauf
+    - Widerruf
+    - Hash
+  - typ: fehler_finden
+    anweisung: Der Job soll nur IDs bekommen. Tippe die Zeile an, die ein Token in die Warteschlange legt.
+    erklaerung: Alles im Konstruktor landet in der Warteschlange. Ein Token gehört dort nicht hinein, nur die ID.
+    code:
+    - class WochenberichtJob implements ShouldQueue
+    - '{'
+    - '    public function __construct(public string $apiToken) {}'
+    - '}'
+    fehlerzeile: 3
+  - typ: code_puzzle
+    anweisung: Ein Token wurde gestohlen. Ordne die Zeilen in der richtigen Reihenfolge.
+    erklaerung: Erst alle alten Tokens löschen, dann ein neues mit Ablauf ausstellen, dann zurückgeben.
+    zeilen:
+    - '$user->tokens()->delete();'
+    - '$token = $user->createToken(''app'', [''sessions:read''], now()->plus(weeks: 1));'
+    - 'return [''token'' => $token->plainTextToken];'
+    ablenker:
+    - '$user->delete();'
+test:
+  zeitlimit_minuten: 30
+  fragen:
+  - frage: Wie viele Cron-Einträge braucht der Scheduler laut Doku?
+    erklaerung: Einen einzigen, der jede Minute `schedule:run` startet.
+    antworten:
+    - text: Einen je Aufgabe
+      richtig: false
+    - text: Einen einzigen
+      richtig: true
+    - text: Gar keinen
+      richtig: false
+  - frage: Wo stehen geplante Aufgaben typischerweise?
+    erklaerung: In `routes/console.php`.
+    antworten:
+    - text: '`routes/console.php`'
+      richtig: true
+    - text: '`routes/web.php`'
+      richtig: false
+    - text: '`app/Policies`'
+      richtig: false
+  - frage: Welcher Befehl startet den Scheduler lokal im Vordergrund?
+    erklaerung: '`php artisan schedule:work`.'
+    antworten:
+    - text: '`php artisan schedule:interrupt`'
+      richtig: false
+    - text: '`php artisan queue:work`'
+      richtig: false
+    - text: '`php artisan schedule:work`'
+      richtig: true
+  - frage: Wie planst du einen Job für die Warteschlange?
+    erklaerung: Mit `Schedule::job`.
+    antworten:
+    - text: '`Schedule::command(new Job)`'
+      richtig: false
+    - text: '`Schedule::job(new Job)`'
+      richtig: true
+    - text: '`Schedule::gate(new Job)`'
+      richtig: false
+  - frage: Was zeigt `php artisan schedule:list`?
+    erklaerung: Alle Aufgaben mit ihrem nächsten Lauf.
+    antworten:
+    - text: Alle Aufgaben und ihren nächsten Lauf
+      richtig: true
+    - text: Alle fehlgeschlagenen Jobs
+      richtig: false
+    - text: Alle abgelaufenen Tokens
+      richtig: false
+  - frage: Wann läuft `->weekly()` laut Doku?
+    erklaerung: Sonntags um 00:00.
+    antworten:
+    - text: Montags um 8:00
+      richtig: false
+    - text: Jeden Tag um 00:00
+      richtig: false
+    - text: Sonntags um 00:00
+      richtig: true
+  - frage: Was bewirkt `->weeklyOn(1, '8:00')`?
+    erklaerung: Montags um 8:00.
+    antworten:
+    - text: Sonntags um 1:00
+      richtig: false
+    - text: Montags um 8:00
+      richtig: true
+    - text: Jede Stunde ab 8:00
+      richtig: false
+  - frage: Was bewirkt `->skip(fn)`?
+    erklaerung: Liefert die Funktion `true`, läuft die Aufgabe nicht.
+    antworten:
+    - text: Läuft nur, wenn sie true liefert
+      richtig: false
+    - text: Läuft in jedem Fall zweimal
+      richtig: false
+    - text: Läuft nicht, wenn sie true liefert
+      richtig: true
+  - frage: Wovor warnt die Doku bei eigenen Zeitzonen?
+    erklaerung: Bei Sommer- und Winterzeit können Aufgaben doppelt oder gar nicht laufen.
+    antworten:
+    - text: Aufgaben können doppelt oder gar nicht laufen
+      richtig: true
+    - text: Aufgaben laufen immer in UTC
+      richtig: false
+    - text: Zeitzonen sind nur für Jobs erlaubt
+      richtig: false
+  - frage: Wie lange hält der Lock von `withoutOverlapping` standardmäßig?
+    erklaerung: 24 Stunden.
+    antworten:
+    - text: 10 Minuten
+      richtig: false
+    - text: 24 Stunden
+      richtig: true
+    - text: 1 Woche
+      richtig: false
+  - frage: Was braucht eine Closure für `onOneServer`?
+    erklaerung: Einen Namen mit `->name('...')`.
+    antworten:
+    - text: Einen eigenen Worker
+      richtig: false
+    - text: Ein Ablaufdatum
+      richtig: false
+    - text: Einen Namen
+      richtig: true
+  - frage: Wofür ist `->runInBackground()` gedacht?
+    erklaerung: Gleichzeitige Aufgaben laufen parallel statt nacheinander.
+    antworten:
+    - text: Aufgaben laufen parallel
+      richtig: true
+    - text: Aufgaben laufen nur nachts
+      richtig: false
+    - text: Aufgaben werden verschlüsselt
+      richtig: false
+  - frage: Was gilt im Wartungsmodus für geplante Aufgaben?
+    erklaerung: Sie laufen laut Doku nicht, außer mit `evenInMaintenanceMode`.
+    antworten:
+    - text: Sie laufen doppelt.
+      richtig: false
+    - text: Sie laufen nicht.
+      richtig: true
+    - text: Sie laufen nur nachts.
+      richtig: false
+  - frage: Was gehört nicht in die Ausgabe einer geplanten Aufgabe?
+    erklaerung: Tokens und Passwörter (Faustregel).
+    antworten:
+    - text: Die Uhrzeit des Laufs
+      richtig: false
+    - text: Die Anzahl der Berichte
+      richtig: false
+    - text: Tokens und Passwörter
+      richtig: true
+  - frage: Wie machst du ein gestohlenes Token unbrauchbar?
+    erklaerung: Du widerrufst es mit `$user->tokens()->delete()`.
+    antworten:
+    - text: Es widerrufen
+      richtig: true
+    - text: Den Cache leeren
+      richtig: false
+    - text: Die Route umbenennen
+      richtig: false
