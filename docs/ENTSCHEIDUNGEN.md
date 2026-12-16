@@ -529,3 +529,12 @@ Grundlage: `docs/NEUPLANUNG_2027.md`. Sie ergänzt die `CLAUDE.md`. Wo beide sic
 - **Folgerungen und Faustregeln:** Gekennzeichnet sind die Schlüsselbildung mit Spieler-ID und Woche, „Autorisieren vor dem Cache-Zugriff“ und „nur berechnete Zahlen ablegen“. Die Doku sagt dazu nichts.
 - **Projekttag:** Ein fester Schlüssel lässt Ben die Werte von Anna sehen. Der Schlüssel wird repariert, `Gate::authorize` steht vor dem Cache-Zugriff, `CalculateLoadJob` nutzt `Cache::forget` statt `flush`.
 - **Prüfung:** `quellenpruefer`: FREIGABE (alle Doku-Aussagen gegen die Cache-Seite belegt). `reviewer`: Runde 1 ÜBERARBEITEN (zu lange richtige Antworten, schwache Treiber-Optionen, Gesundheitsdaten als Einschätzung kennzeichnen, Hilfsfunktion für den Schlüssel im Projekttag, Schlüssel im Puzzle mit Woche, Formulierung `flexible`), Runde 2 FREIGABE. Die Änderungen nach der Quellenprüfung betrafen nur Antwortformulierungen.
+
+## 2026-12-16 – G14 Woche 22 (Stufe 3)
+
+- **Quellen:** Laravel 13.x Task Scheduling (vollständig gelesen), dazu Queues, Sanctum und Autorisierung für Verweise (Inhalte aus Woche 17, 18 und 20) sowie das OWASP Authentication Cheat Sheet als weiterführender Verweis.
+- **Weggelassen, weil nicht belegt:** `schedule:test` (steht nicht in der Doku), Windows-Aufgabenplanung statt Cron, Dateirechte und sensible Inhalte bei `sendOutputTo`, Schutz vor Shell-Injection bei `exec`.
+- **Folgerungen und Faustregeln:** Gekennzeichnet sind „Schedule::job für den Wochenbericht“, „kein Gate und keine Policy läuft von selbst im Scheduler“, „nie Tokens, Passwörter oder Gesundheitsdaten in die Ausgabe schreiben“ und das Planen von `sanctum:prune-expired` (der Befehl stammt aus Woche 17).
+- **Projekttag:** Ein Token wird „gestohlen“, mit `curl.exe` benutzt, eingegrenzt, widerrufen und das Aufräumen als geplante Aufgabe eingerichtet. Danach werden Ausgaben und Job-Konstruktor auf Geheimnisse geprüft.
+- **Fehler beim Bau:** Eine Zeile mit Backtick am Anfang ohne Anführungszeichen ließ den Import scheitern. Der Test hat es gezeigt, behoben.
+- **Prüfung:** `quellenpruefer`: Runde 1 NACHBESSERN (9 kleine Punkte: Zuschreibung „laut Doku“, prune-expired-Wortlaut, Ausgabe-Methoden nur bei command/exec, withoutOverlapping bei Jobs, Accept-Header), Runde 2 FREIGABE; die Closure ohne Namen bei `onOneServer` ist wörtlich belegt. `reviewer`: Runde 1 ÜBERARBEITEN (fehlender `WochenberichtJob` im Projekttag, zu simple Ausgabe-Aufgaben, schwache Antwortoptionen, Test zu schwach auf Kapitel 5), Runde 2 FREIGABE.
