@@ -26,24 +26,28 @@ projekttag:
     Du spielst durch, was passiert, wenn ein Token in falsche Hände gerät, und machst es unbrauchbar. Alles läuft
     **nur auf deinem eigenen Rechner** mit erfundenen Daten. Unter Windows PowerShell schreibst du `curl.exe`.
 
-    **Aufgabe 1 – Wochenbericht planen:** Plane den Wochenbericht in `routes/console.php`, zum Beispiel
-    `Schedule::job(new WochenberichtJob)->weeklyOn(1, '6:00')->withoutOverlapping();` (Kapitel 2 bis 4). Prüfe
-    mit `php artisan schedule:list`, dass die Aufgabe mit ihrem nächsten Lauf erscheint.
+    **Aufgabe 1 – Wochenbericht bauen und planen:** Lege den Job an: `php artisan make:job WochenberichtJob`
+    (Woche 20). Er bekommt im Konstruktor nur IDs und schreibt für einen erfundenen Spieler eine einfache
+    Zeile ins Log, zum Beispiel „Bericht für Spieler 7 erstellt“. Plane ihn in `routes/console.php` mit
+    `Schedule::job(new WochenberichtJob(7))->weeklyOn(1, '6:00');` (Kapitel 2 und 3). Prüfe mit
+    `php artisan schedule:list`, dass die Aufgabe mit ihrem nächsten Lauf erscheint. Zum Ausprobieren stellst du die
+    Zeit kurz auf `->everyMinute()`, startest in einer Shell `php artisan schedule:work` und in einer zweiten
+    `php artisan queue:work`. Stelle danach die Zeit wieder zurück.
 
     **Aufgabe 2 – Token „stehlen“:** Lege einen erfundenen Spieler an und stelle ihm ein Token aus (Woche 17).
-    Kopiere das Token in eine zweite Shell, als hättest du es gefunden. Rufe `/api/me` mit `curl.exe` und diesem
+    Kopiere das Token in eine zweite Shell, als hättest du es gefunden. Rufe `/api/me` mit `curl.exe`, dem Header `Accept: application/json` und diesem
     Token ab. Es funktioniert, solange das Token gültig ist. Notiere, was ein Angreifer damit sehen könnte.
 
     **Aufgabe 3 – Eingrenzen:** Prüfe, welche Fähigkeiten (`abilities`) das Token hat und wann es abläuft
     (Woche 17). Stelle ein neues Token mit so wenig Fähigkeiten wie möglich und einem kurzen Ablauf aus.
 
     **Aufgabe 4 – Widerrufen:** Mache das gestohlene Token unbrauchbar, zum Beispiel mit
-    `$user->tokens()->delete();`. Rufe `/api/me` noch einmal ab. Die Antwort muss jetzt `401` sein.
+    `$user->tokens()->delete();`. Rufe `/api/me` noch einmal mit `Accept: application/json` ab. Die Antwort muss jetzt `401` sein.
 
-    **Aufgabe 5 – Aufräumen planen:** Plane das Löschen abgelaufener Tokens als Aufgabe, zum Beispiel
+    **Aufgabe 5 – Aufräumen planen:** Plane das Löschen von Tokens, die seit mindestens 24 Stunden abgelaufen sind, als Aufgabe, zum Beispiel
     `Schedule::command('sanctum:prune-expired --hours=24')->daily();`. Prüfe sie mit `php artisan schedule:list`.
 
-    **Aufgabe 6 – Ausgabe prüfen:** Hat eine geplante Aufgabe `sendOutputTo` oder `appendOutputTo`? Öffne die Datei
+    **Aufgabe 6 – Ausgabe prüfen:** Hat eine geplante Aufgabe `sendOutputTo` oder `appendOutputTo` (die gehen nur bei `command` und `exec`, nicht bei `Schedule::job`)? Öffne die Datei
     und suche nach Tokens, Passwörtern oder Gesundheitsdaten. Prüfe auch die Logs deiner Anwendung. Prüfe, ob der
     `WochenberichtJob` nur IDs im Konstruktor hat (Woche 20).
 
@@ -120,15 +124,20 @@ abschnitte:
     - Gate
     - Cron
   - typ: ausgabe_vorhersagen
-    anweisung: Was gibt dieser Code aus? (Er zählt, wie oft ein Cron-Eintrag pro Tag läuft, der jede Minute startet.)
-    erklaerung: Eine Stunde hat 60 Minuten, ein Tag 24 Stunden. 60 mal 24 ergibt 1440.
+    anweisung: Was gibt dieser Code aus? (Er ahmt nach, wie `schedule:run` jede Minute nachsieht, was fällig ist.)
+    erklaerung: Es ist 03:00. Nur die Aufgabe mit der Zeit 03:00 ist fällig, also startet nur `aufraeumen`.
     code: |-
-      $proTag = 60 * 24;
-      echo $proTag;
+      $aufgaben = ['bericht' => '06:00', 'aufraeumen' => '03:00'];
+      $jetzt = '03:00';
+      foreach ($aufgaben as $name => $zeit) {
+          if ($zeit === $jetzt) {
+              echo $name;
+          }
+      }
     optionen:
-    - '24'
-    - '1440'
-    - '60'
+    - bericht
+    - aufraeumen
+    - bericht aufraeumen
     richtig: 1
   - typ: code_puzzle
     anweisung: Ordne die Zeilen in der richtigen Reihenfolge.
@@ -155,8 +164,8 @@ abschnitte:
     **Vier Arten von Aufgaben laut Doku:**
 
     * `Schedule::call(...)` führt eine Funktion aus. Auch ein Objekt mit `__invoke` ist erlaubt.
-    * `Schedule::command('emails:send Taylor --force')` startet einen Artisan-Befehl. Argumente kannst du in den
-      Text schreiben oder als Liste übergeben.
+    * `Schedule::command('emails:send Taylor --force')` startet einen Artisan-Befehl. Argumente schreibst du in den
+      Text oder übergibst sie als Liste, wenn du die Klasse des Befehls angibst.
     * `Schedule::job(new Heartbeat)` stellt einen **Job** in die Warteschlange (Woche 20). Optional gibst du
       Queue-Name und Connection an.
     * `Schedule::exec('node /home/forge/script.js')` führt einen Shell-Befehl aus.
@@ -174,22 +183,22 @@ abschnitte:
     (`command`), ein Zettel für die Küche (`job`) und ein Auftrag an einen Handwerker (`exec`).
   quiz:
   - frage: Mit welcher Methode planst du einen Artisan-Befehl?
-    erklaerung: '`Schedule::command(...)`.'
+    erklaerung: '`Schedule::command(...)` ist für Artisan-Befehle, `call` für Funktionen und `job` für Jobs.'
     antworten:
     - text: '`Schedule::command(...)`'
       richtig: true
-    - text: '`Schedule::policy(...)`'
+    - text: '`Schedule::call(...)`'
       richtig: false
-    - text: '`Schedule::gate(...)`'
+    - text: '`Schedule::job(...)`'
       richtig: false
   - frage: Wie planst du einen Job für die Warteschlange?
     erklaerung: '`Schedule::job(new Heartbeat)`.'
     antworten:
-    - text: '`Schedule::worker(new Heartbeat)`'
+    - text: '`Schedule::command(new Heartbeat)`'
       richtig: false
     - text: '`Schedule::job(new Heartbeat)`'
       richtig: true
-    - text: '`Schedule::dispatchSync(new Heartbeat)`'
+    - text: '`Schedule::exec(new Heartbeat)`'
       richtig: false
   - frage: Was zeigt `php artisan schedule:list`?
     erklaerung: Alle geplanten Aufgaben mit ihrem nächsten Lauf.
@@ -212,18 +221,20 @@ abschnitte:
     - schedule:list
     - schedule:work
   - typ: ausgabe_vorhersagen
-    anweisung: Was gibt dieser Code aus? (Er zählt die vier Arten von Aufgaben.)
-    erklaerung: Die Liste hat vier Einträge, `count` gibt 4 zurück.
+    anweisung: 'Was gibt dieser Code aus? (Er ahmt `Schedule::job` nach: Der Job wird nur eingereiht.)'
+    erklaerung: Der Job liegt nur in der Warteschlange. Ausgeführt hat ihn noch niemand, `$erledigt` bleibt leer, also 0.
     code: |-
-      $arten = ['call', 'command', 'job', 'exec'];
-      echo count($arten);
+      $warteschlange = [];
+      $erledigt = [];
+      $warteschlange[] = 'Bericht';
+      echo count($erledigt);
     optionen:
+    - '0'
+    - '1'
     - '2'
-    - '3'
-    - '4'
-    richtig: 2
+    richtig: 0
   - typ: fehler_finden
-    anweisung: `Heartbeat` ist ein Job. Tippe die Zeile an, die ihn falsch plant.
+    anweisung: '`Heartbeat` ist ein Job. Tippe die Zeile an, die ihn falsch plant.'
     erklaerung: Ein Job wird mit `Schedule::job` geplant. `Schedule::command` ist für Artisan-Befehle.
     code:
     - use Illuminate\Support\Facades\Schedule;
@@ -264,7 +275,7 @@ abschnitte:
   - frage: Wann läuft `->weekly()` laut Doku?
     erklaerung: Sonntags um 00:00.
     antworten:
-    - text: Montags um 8:00
+    - text: Samstags um 12:00
       richtig: false
     - text: Jeden Tag um Mitternacht
       richtig: false
@@ -321,10 +332,10 @@ abschnitte:
 - titel: Überschneidungen, mehrere Server und Hooks
   schwierigkeit: 2
   inhalt: |
-    **Überschneidung:** Läuft eine Aufgabe länger als ihr Abstand, startet standardmäßig die nächste, obwohl die
+    **Überschneidung (bei Artisan-Befehlen und Funktionen):** Läuft eine Aufgabe länger als ihr Abstand, startet standardmäßig die nächste, obwohl die
     vorige noch läuft. Mit `->withoutOverlapping()` verhinderst du das. Der Lock dafür liegt im Cache der
     Anwendung (Woche 21) und läuft laut Doku standardmäßig nach **24 Stunden** ab. Ein Parameter gibt die Minuten
-    an. Bleibt ein Lock nach einem Serverproblem hängen, löscht `php artisan schedule:clear-cache` die Locks.
+    an. Bleibt ein Lock nach einem Serverproblem hängen, löscht `php artisan schedule:clear-cache` die Locks. Ob `withoutOverlapping` bei `Schedule::job` auch den Lauf des Jobs in der Warteschlange schützt, sagt die Scheduling-Doku nicht. Dafür gibt es Mittel in der Queues-Doku.
 
     **Mehrere Server:** Läuft deine Anwendung auf mehreren Servern, würde jeder die Aufgabe starten. Mit
     `->onOneServer()` läuft sie laut Doku nur auf einem. Dafür brauchst du einen **zentralen Cache**, den alle
@@ -393,16 +404,20 @@ abschnitte:
     - onOneServer
     - withoutOverlapping
   - typ: ausgabe_vorhersagen
-    anweisung: Was gibt dieser Code aus?
-    erklaerung: Die Variable enthält 24, danach folgt ' Stunden'. Die Ausgabe ist '24 Stunden'.
+    anweisung: Was gibt dieser Code aus? (Er ahmt `withoutOverlapping` nach.)
+    erklaerung: Die Sperre der vorigen Ausführung besteht noch, also wird die neue übersprungen, wie bei `withoutOverlapping`.
     code: |-
-      $sperre = 24;
-      echo $sperre . ' Stunden';
+      $sperre = true;
+      if ($sperre) {
+          echo 'übersprungen';
+      } else {
+          echo 'gestartet';
+      }
     optionen:
-    - 24 Minuten
-    - 10 Stunden
-    - 24 Stunden
-    richtig: 2
+    - gestartet
+    - übersprungen
+    - beides
+    richtig: 1
   - typ: fehler_finden
     anweisung: Die Closure soll mit `onOneServer` nur auf einem Server laufen. Tippe die Zeile an, in der der Name fehlt.
     erklaerung: Eine Closure braucht für `onOneServer` einen Namen mit `->name('...')`.
@@ -416,13 +431,13 @@ abschnitte:
   inhalt: |
     Geplante Aufgaben laufen **ohne angemeldeten Nutzer**. Dadurch gilt:
 
-    * **Kein Gate, keine Policy läuft von selbst.** Laut Doku läuft der Scheduler wie ein Artisan-Befehl. Der
-      Wochenbericht muss deshalb selbst darauf achten, dass jeder Trainer nur sein eigenes Team bekommt (Folgerung
+    * **Kein Gate, keine Policy läuft von selbst.** Gates und Policies laufen laut Autorisierungs-Doku nur, wenn dein Code
+      sie aufruft. Im Scheduler tut das niemand für dich. Der Wochenbericht muss deshalb selbst darauf achten, dass jeder Trainer nur sein eigenes Team bekommt (Folgerung
       aus Woche 18).
-    * **Der Job bekommt nur IDs.** Alles im Konstruktor landet in der Warteschlange (Woche 20). Ein Token hat dort
+    * **Der Job bekommt nur IDs.** Was du dem Job im Konstruktor gibst, wird mit ihm gespeichert (Folgerung aus Woche 20). Ein Token hat dort
       nichts verloren.
-    * **Ausgabe in Dateien oder E-Mails:** Laut Doku schreibt `sendOutputTo` in eine Datei (überschreibend),
-      `appendOutputTo` hängt an, `emailOutputTo` und `emailOutputOnFailure` schicken per E-Mail. Die Doku sagt
+    * **Ausgabe in Dateien oder E-Mails:** Laut Doku schreibt `sendOutputTo` in eine Datei, `appendOutputTo` hängt an, `emailOutputTo` und `emailOutputOnFailure` schicken per E-Mail. Alle vier gehen laut Doku
+      **nur bei `command` und `exec`**, nicht bei `Schedule::job`. Die Doku sagt
       nichts zu Dateirechten oder zu sensiblem Inhalt. **Faustregel (kein Doku-Beleg):** Gib Tokens, Passwörter
       und Gesundheitsdaten nie in die Ausgabe einer Aufgabe aus.
 
@@ -433,7 +448,7 @@ abschnitte:
     2. **Eingrenzen:** Gib Tokens nur die Fähigkeiten, die sie brauchen (`abilities`).
     3. **Ablaufen lassen:** Laut Doku laufen Sanctum-Tokens standardmäßig nie ab. Setze `expiration` oder ein
        Ablaufdatum beim Ausstellen. Ein gestohlenes Token wird so irgendwann wertlos.
-    4. **Aufräumen planen:** `php artisan sanctum:prune-expired --hours=24` löscht abgelaufene Tokens. Du kannst
+    4. **Aufräumen planen:** `php artisan sanctum:prune-expired --hours=24` löscht laut Doku Tokens, die seit mindestens 24 Stunden abgelaufen sind. Du kannst
        den Befehl selbst planen: `Schedule::command('sanctum:prune-expired --hours=24')->daily();`
 
     **Merkhilfe:** *Eingrenzen, ablaufen lassen, widerrufen, aufräumen.*
@@ -441,7 +456,7 @@ abschnitte:
     **Bild:** Ein Schlüsselbund. Ein verlorener Schlüssel muss gesperrt werden (Widerruf), sollte nur eine Tür
     öffnen (Fähigkeiten) und am besten nach einer Woche von selbst ungültig werden (Ablauf).
   quiz:
-  - frage: Was gehört nicht in die Ausgabedatei einer geplanten Aufgabe?
+  - frage: Was gehört nach der Faustregel nicht in die Ausgabedatei einer geplanten Aufgabe?
     erklaerung: Tokens und Passwörter gehören nie in Ausgaben (Faustregel).
     antworten:
     - text: Tokens und Passwörter
@@ -453,11 +468,11 @@ abschnitte:
   - frage: Wie machst du ein gestohlenes Token unbrauchbar?
     erklaerung: Du widerrufst es, zum Beispiel mit `$user->tokens()->delete()`.
     antworten:
-    - text: Den Server neu starten
+    - text: '`sanctum:prune-expired` ausführen'
       richtig: false
-    - text: Die Route in `routes/api` verschieben
+    - text: Den Cache mit `flush()` leeren
       richtig: false
-    - text: Es widerrufen (löschen)
+    - text: Es mit `tokens()->delete()` löschen
       richtig: true
   - frage: Wozu dient ein Ablaufdatum beim Token?
     erklaerung: Ein gestohlenes Token wird irgendwann wertlos.
@@ -466,7 +481,7 @@ abschnitte:
       richtig: false
     - text: Ein gestohlenes Token wird wertlos
       richtig: true
-    - text: Das Token gilt nur für einen Server
+    - text: Das Token erhält mehr Fähigkeiten
       richtig: false
   aufgaben:
   - typ: begriff_finden
@@ -534,7 +549,7 @@ test:
       richtig: false
     - text: '`Schedule::job(new Job)`'
       richtig: true
-    - text: '`Schedule::gate(new Job)`'
+    - text: '`Schedule::exec(new Job)`'
       richtig: false
   - frage: Was zeigt `php artisan schedule:list`?
     erklaerung: Alle Aufgaben mit ihrem nächsten Lauf.
@@ -548,7 +563,7 @@ test:
   - frage: Wann läuft `->weekly()` laut Doku?
     erklaerung: Sonntags um 00:00.
     antworten:
-    - text: Montags um 8:00
+    - text: Samstags um 12:00
       richtig: false
     - text: Jeden Tag um 00:00
       richtig: false
@@ -568,7 +583,7 @@ test:
     antworten:
     - text: Läuft nur, wenn sie true liefert
       richtig: false
-    - text: Läuft in jedem Fall zweimal
+    - text: Läuft immer, aber ohne Ausgabe
       richtig: false
     - text: Läuft nicht, wenn sie true liefert
       richtig: true
@@ -599,25 +614,25 @@ test:
       richtig: false
     - text: Einen Namen
       richtig: true
-  - frage: Wofür ist `->runInBackground()` gedacht?
-    erklaerung: Gleichzeitige Aufgaben laufen parallel statt nacheinander.
+  - frage: Welche Einstellung lässt Sanctum-Tokens ablaufen?
+    erklaerung: '`expiration` in der Sanctum-Konfiguration (oder ein Ablaufdatum beim Ausstellen). Standardmäßig laufen Tokens nie ab.'
     antworten:
-    - text: Aufgaben laufen parallel
+    - text: '`APP_DEBUG` auf false'
+      richtig: false
+    - text: '`expiration` in der Sanctum-Konfiguration'
       richtig: true
-    - text: Aufgaben laufen nur nachts
+    - text: '`QUEUE_CONNECTION` auf sync'
       richtig: false
-    - text: Aufgaben werden verschlüsselt
-      richtig: false
-  - frage: Was gilt im Wartungsmodus für geplante Aufgaben?
-    erklaerung: Sie laufen laut Doku nicht, außer mit `evenInMaintenanceMode`.
+  - frage: Was löscht `php artisan sanctum:prune-expired --hours=24`?
+    erklaerung: Tokens, die seit mindestens 24 Stunden abgelaufen sind.
     antworten:
-    - text: Sie laufen doppelt.
+    - text: Alle Tokens aller Spieler
       richtig: false
-    - text: Sie laufen nicht.
+    - text: Alle Jobs der letzten 24 Stunden
+      richtig: false
+    - text: Seit 24 Stunden abgelaufene Tokens
       richtig: true
-    - text: Sie laufen nur nachts.
-      richtig: false
-  - frage: Was gehört nicht in die Ausgabe einer geplanten Aufgabe?
+  - frage: Was gehört nach der Faustregel nicht in die Ausgabe einer geplanten Aufgabe?
     erklaerung: Tokens und Passwörter (Faustregel).
     antworten:
     - text: Die Uhrzeit des Laufs
@@ -631,7 +646,7 @@ test:
     antworten:
     - text: Es widerrufen
       richtig: true
-    - text: Den Cache leeren
+    - text: '`sanctum:prune-expired` ausführen'
       richtig: false
-    - text: Die Route umbenennen
+    - text: Den Server neu starten
       richtig: false
