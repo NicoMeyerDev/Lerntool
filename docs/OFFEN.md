@@ -6,14 +6,17 @@ Punkte, die eine Entscheidung oder Aktion des Nutzers brauchen.
 
 Der Nutzer will zuerst das Tool fertigstellen und Frontend-Feinschliff, danach weitere Inhaltswochen. Rückfragen sammle ich hier.
 
-- **Stand der App (geprüft 2026-12-16):** Frontend: Lint, Build und 120 Tests grün. Backend: 572 Tests, `ruff` und `mypy` grün. Playwright-Durchläufe in der CI grün.
-- **Woche 22 (Scheduler) ist nur ein Entwurf:** Er liegt lokal als Commit `0da659c` auf `feature/woche-22` (nicht gepusht). Es fehlen: Test `test_woche_22.py`, `quellenpruefer`, `reviewer`, Doku-Einträge. Wochen 23 und 24 folgen danach. Aufgenommen wird das, sobald der Nutzer die Inhalte wieder freigibt.
+- **Stand der App (geprüft 2026-12-16, nach Merge von #87 und #88):** Frontend: Lint, Typprüfung, Build und 133 Tests grün. Backend: 578 Tests, `ruff` und `mypy` grün. Playwright-Durchläufe in der CI grün. Woche 17 bis 22 sind gebaut und gemergt (Woche 22 als PR #76).
+- **Woche 22 (Scheduler) ist erledigt** (PR #76, gemergt). Wochen 23 und 24 folgen laut Backlog G14.
 - **Unklar: „das Tool bauen“.** Ich habe das als „Tool zuerst, Inhalte danach“ gelesen. Welche Funktionen oder Seiten fehlen konkret? Der Backlog enthält dazu nichts außer G12 (Hosting, wartet auf deine Entscheidung) und den Punkten unter „Später“.
+- **Als Tool-Arbeit umgesetzt (Entscheidung des Assistenten, bitte bestätigen oder korrigieren):** Fehler aus dem manuellen Test (#77 bis #79, PR #87), Lernen-Seite mit „Weiter“-Karte (PR #88), Projekt-Übersicht mit Fortschrittsring (PR #89). Noch offen aus dem Backlog: H3c Lernpfad mit Status je Woche (braucht Kapitelzahlen im Backend), Abzeichen („Erfolge“, braucht Meilenstein-Daten im Backend), Issues #80 bis #82, #85, #86.
 - **Frontend-Feinschliff:** Bitte Liste der Stellen liefern (Seite, was stört). Bis dahin baue ich nichts ungefragt (CLAUDE.md, Abschnitt 3: nur, was im Backlog steht).
 - **Vorschläge, noch nicht gebaut:**
   - Der Build meldet ein Bündel über 500 kB (563 kB, gzip 168 kB). Aufteilen mit dynamischen Imports pro Reiter (Code-Splitting) würde die Ladezeit am Handy verbessern.
   - Antworten im Frontend mischen (steht unter „Später“, löst auch das Problem der erratbaren Positionen).
 - **Quelle prüfen (Woche 21):** Der OWASP-Link `https://owasp.org/Top10/A01_2021-Broken_Access_Control/` leitet auf `top10.owasp.org` weiter. Bei Gelegenheit auf die Zieladresse umstellen und `QUELLEN_PRAEFIXE` in den Wochentests ergänzen.
+- **Entscheidung nötig (Nutzer): „Serie“ im Heimweg-Quiz.** Die Seite `HeimwegSeite.tsx` zeigt eine Serie (richtige Antworten in Folge innerhalb einer Runde). CLAUDE.md Abschnitt 4 und die Neuplanung 2027 sehen keine Serien vor. Soll die Anzeige bleiben oder entfallen? Das gilt auch für Issue #85 (Streak).
+- **Entscheidung nötig (Nutzer): Issue #80** (falsche Übungsantworten aus dem manuellen Test zurücksetzen) betrifft Daten des Nutzers und wird nur nach ausdrücklicher Freigabe angefasst.
 
 ## 2026-12-12 – Neuplanung 2027: offene Entscheidungen des Lernenden
 
